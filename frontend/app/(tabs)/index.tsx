@@ -1,0 +1,451 @@
+import React, { useState, useEffect } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  TextInput,
+  Platform,
+  KeyboardAvoidingView,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { theme } from '../../src/utils/theme';
+import { SyringeVisual } from '../../src/components/SyringeVisual';
+import { peptidesAPI } from '../../src/services/api';
+import { Peptide } from '../../src/types';
+
+type CalculatorMode = 'reconstitution' | 'dosage';
+
+const VIAL_SIZES = [2, 5, 10, 15, 30]; // mg
+const BAC_VOLUMES = [1, 2, 3, 5]; // mL
+const SYRINGE_SIZES = [0.5, 1] as const;
+
+export default function CalculatorScreen() {
+  const [mode, setMode] = useState<CalculatorMode>('reconstitution');
+  
+  // Reconstitution state
+  const [vialSize, setVialSize] = useState(5);
+  const [bacVolume, setBacVolume] = useState(2);
+  
+  // Dosage state
+  const [peptides, setPeptides] = useState<Peptide[]>([]);
+  const [selectedPeptide, setSelectedPeptide] = useState<Peptide | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showSearch, setShowSearch] = useState(false);
+  const [desiredDose, setDesiredDose] = useState('');
+  const [customConcentration, setCustomConcentration] = useState('');
+  const [syringeSize, setSyringeSize] = useState<0.5 | 1>(0.5);
+  
+  useEffect(() => {
+    loadPeptides();
+  }, []);
+  
+  const loadPeptides = async () => {
+    try {
+      const data = await peptidesAPI.getAll();
+      setPeptides(data);
+    } catch (error) {
+      console.error('Failed to load peptides:', error);
+    }
+  };
+  
+  // Reconstitution calculations
+  const concentrationPerUnit = (vialSize * 1000) / (bacVolume * 100); // mcg per 0.01mL (1 unit)
+  
+  // Dosage calculations
+  const concentration = customConcentration ? parseFloat(customConcentration) : concentrationPerUnit;
+  const doseValue = parseFloat(desiredDose) || 0;
+  const unitsToInject = concentration > 0 ? doseValue / concentration : 0;
+  const mlToInject = unitsToInject / 100;
+  
+  const filteredPeptides = peptides.filter(p =>
+    p.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+  
+  return (
+    <SafeAreaView style={styles.container} edges={['top']}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={styles.flex}
+      >
+        <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+          {/* Mode Toggle */}
+          <View style={styles.modeToggle}>
+            <TouchableOpacity
+              style={[styles.modeButton, mode === 'reconstitution' && styles.modeButtonActive]}
+              onPress={() => setMode('reconstitution')}
+            >
+              <Text style={[styles.modeButtonText, mode === 'reconstitution' && styles.modeButtonTextActive]}>
+                Reconstitution
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.modeButton, mode === 'dosage' && styles.modeButtonActive]}
+              onPress={() => setMode('dosage')}
+            >
+              <Text style={[styles.modeButtonText, mode === 'dosage' && styles.modeButtonTextActive]}>
+                Dosage
+              </Text>
+            </TouchableOpacity>
+          </View>
+          
+          {mode === 'reconstitution' ? (
+            <>
+              {/* Vial Size */}
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>Peptide Vial Size (mg)</Text>
+                <View style={styles.optionRow}>
+                  {VIAL_SIZES.map((size) => (
+                    <TouchableOpacity
+                      key={size}
+                      style={[styles.optionButton, vialSize === size && styles.optionButtonActive]}
+                      onPress={() => setVialSize(size)}
+                    >
+                      <Text style={[styles.optionText, vialSize === size && styles.optionTextActive]}>
+                        {size}mg
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+              
+              {/* BAC Water Volume */}
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>BAC Water Volume (mL)</Text>
+                <View style={styles.optionRow}>
+                  {BAC_VOLUMES.map((vol) => (
+                    <TouchableOpacity
+                      key={vol}
+                      style={[styles.optionButton, bacVolume === vol && styles.optionButtonActive]}
+                      onPress={() => setBacVolume(vol)}
+                    >
+                      <Text style={[styles.optionText, bacVolume === vol && styles.optionTextActive]}>
+                        {vol}mL
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+              
+              {/* Result */}
+              <View style={styles.resultCard}>
+                <Text style={styles.resultLabel}>Concentration</Text>
+                <Text style={styles.resultValue}>
+                  {concentrationPerUnit.toFixed(1)} mcg
+                </Text>
+                <Text style={styles.resultSubtext}>per 0.01mL (1 unit on insulin syringe)</Text>
+              </View>
+              
+              <View style={styles.infoCard}>
+                <Ionicons name="information-circle" size={20} color={theme.colors.accent} />
+                <Text style={styles.infoText}>
+                  Mix {bacVolume}mL BAC water with {vialSize}mg peptide.
+                  Each unit mark on your insulin syringe = {concentrationPerUnit.toFixed(1)} mcg.
+                </Text>
+              </View>
+            </>
+          ) : (
+            <>
+              {/* Peptide Selection */}
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>Select Peptide</Text>
+                <TouchableOpacity
+                  style={styles.selectButton}
+                  onPress={() => setShowSearch(!showSearch)}
+                >
+                  <Text style={styles.selectButtonText}>
+                    {selectedPeptide ? selectedPeptide.name : 'Choose peptide...'}
+                  </Text>
+                  <Ionicons
+                    name={showSearch ? 'chevron-up' : 'chevron-down'}
+                    size={20}
+                    color={theme.colors.textSecondary}
+                  />
+                </TouchableOpacity>
+                
+                {showSearch && (
+                  <View style={styles.searchContainer}>
+                    <TextInput
+                      style={styles.searchInput}
+                      placeholder="Search peptides..."
+                      placeholderTextColor={theme.colors.textMuted}
+                      value={searchQuery}
+                      onChangeText={setSearchQuery}
+                    />
+                    <ScrollView style={styles.searchResults} nestedScrollEnabled>
+                      {filteredPeptides.map((peptide) => (
+                        <TouchableOpacity
+                          key={peptide.id}
+                          style={styles.searchResultItem}
+                          onPress={() => {
+                            setSelectedPeptide(peptide);
+                            setShowSearch(false);
+                            setSearchQuery('');
+                          }}
+                        >
+                          <Text style={styles.searchResultText}>{peptide.name}</Text>
+                          <Text style={styles.searchResultSubtext}>{peptide.common_dose_range}</Text>
+                        </TouchableOpacity>
+                      ))}
+                    </ScrollView>
+                  </View>
+                )}
+              </View>
+              
+              {/* Concentration Input */}
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>Your Concentration (mcg per unit)</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder={`Default: ${concentrationPerUnit.toFixed(1)}`}
+                  placeholderTextColor={theme.colors.textMuted}
+                  keyboardType="decimal-pad"
+                  value={customConcentration}
+                  onChangeText={setCustomConcentration}
+                />
+                <Text style={styles.inputHint}>Leave empty to use reconstitution value</Text>
+              </View>
+              
+              {/* Desired Dose */}
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>Desired Dose (mcg)</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Enter dose in mcg"
+                  placeholderTextColor={theme.colors.textMuted}
+                  keyboardType="decimal-pad"
+                  value={desiredDose}
+                  onChangeText={setDesiredDose}
+                />
+                {selectedPeptide && (
+                  <Text style={styles.inputHint}>
+                    Typical: {selectedPeptide.common_dose_range}
+                  </Text>
+                )}
+              </View>
+              
+              {/* Syringe Size */}
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>Syringe Size</Text>
+                <View style={styles.optionRow}>
+                  {SYRINGE_SIZES.map((size) => (
+                    <TouchableOpacity
+                      key={size}
+                      style={[styles.optionButton, syringeSize === size && styles.optionButtonActive]}
+                      onPress={() => setSyringeSize(size)}
+                    >
+                      <Text style={[styles.optionText, syringeSize === size && styles.optionTextActive]}>
+                        {size}mL
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+              
+              {/* Syringe Visual */}
+              {doseValue > 0 && concentration > 0 && (
+                <View style={styles.syringeContainer}>
+                  <SyringeVisual
+                    syringeSize={syringeSize}
+                    drawAmount={mlToInject}
+                  />
+                </View>
+              )}
+              
+              {/* Result */}
+              {doseValue > 0 && (
+                <View style={styles.resultCard}>
+                  <Text style={styles.resultLabel}>Draw Amount</Text>
+                  <Text style={styles.resultValue}>
+                    {unitsToInject.toFixed(1)} units
+                  </Text>
+                  <Text style={styles.resultSubtext}>
+                    {(mlToInject * 1000).toFixed(2)} µL / {mlToInject.toFixed(4)} mL
+                  </Text>
+                </View>
+              )}
+            </>
+          )}
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: theme.colors.background,
+  },
+  flex: {
+    flex: 1,
+  },
+  scroll: {
+    flex: 1,
+  },
+  scrollContent: {
+    padding: theme.spacing.md,
+  },
+  modeToggle: {
+    flexDirection: 'row',
+    backgroundColor: theme.colors.card,
+    borderRadius: theme.borderRadius.md,
+    padding: 4,
+    marginBottom: theme.spacing.lg,
+  },
+  modeButton: {
+    flex: 1,
+    paddingVertical: theme.spacing.sm,
+    borderRadius: theme.borderRadius.sm,
+    alignItems: 'center',
+  },
+  modeButtonActive: {
+    backgroundColor: theme.colors.accent,
+  },
+  modeButtonText: {
+    color: theme.colors.textSecondary,
+    fontSize: theme.fontSize.md,
+    fontWeight: '600',
+  },
+  modeButtonTextActive: {
+    color: theme.colors.background,
+  },
+  section: {
+    marginBottom: theme.spacing.lg,
+  },
+  sectionTitle: {
+    color: theme.colors.text,
+    fontSize: theme.fontSize.md,
+    fontWeight: '600',
+    marginBottom: theme.spacing.sm,
+  },
+  optionRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: theme.spacing.sm,
+  },
+  optionButton: {
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
+    backgroundColor: theme.colors.card,
+    borderRadius: theme.borderRadius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+  },
+  optionButtonActive: {
+    backgroundColor: theme.colors.accent,
+    borderColor: theme.colors.accent,
+  },
+  optionText: {
+    color: theme.colors.text,
+    fontSize: theme.fontSize.md,
+  },
+  optionTextActive: {
+    color: theme.colors.background,
+    fontWeight: '600',
+  },
+  input: {
+    backgroundColor: theme.colors.card,
+    borderRadius: theme.borderRadius.md,
+    padding: theme.spacing.md,
+    color: theme.colors.text,
+    fontSize: theme.fontSize.lg,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+  },
+  inputHint: {
+    color: theme.colors.textSecondary,
+    fontSize: theme.fontSize.sm,
+    marginTop: theme.spacing.xs,
+  },
+  selectButton: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: theme.colors.card,
+    borderRadius: theme.borderRadius.md,
+    padding: theme.spacing.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+  },
+  selectButtonText: {
+    color: theme.colors.text,
+    fontSize: theme.fontSize.lg,
+  },
+  searchContainer: {
+    backgroundColor: theme.colors.card,
+    borderRadius: theme.borderRadius.md,
+    marginTop: theme.spacing.sm,
+    overflow: 'hidden',
+  },
+  searchInput: {
+    padding: theme.spacing.md,
+    color: theme.colors.text,
+    fontSize: theme.fontSize.md,
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.border,
+  },
+  searchResults: {
+    maxHeight: 200,
+  },
+  searchResultItem: {
+    padding: theme.spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.border,
+  },
+  searchResultText: {
+    color: theme.colors.text,
+    fontSize: theme.fontSize.md,
+  },
+  searchResultSubtext: {
+    color: theme.colors.textSecondary,
+    fontSize: theme.fontSize.sm,
+    marginTop: 2,
+  },
+  resultCard: {
+    backgroundColor: theme.colors.card,
+    borderRadius: theme.borderRadius.lg,
+    padding: theme.spacing.lg,
+    alignItems: 'center',
+    marginTop: theme.spacing.md,
+    borderWidth: 1,
+    borderColor: theme.colors.accent,
+  },
+  resultLabel: {
+    color: theme.colors.textSecondary,
+    fontSize: theme.fontSize.md,
+    marginBottom: theme.spacing.xs,
+  },
+  resultValue: {
+    color: theme.colors.accent,
+    fontSize: theme.fontSize.xxxl,
+    fontWeight: 'bold',
+  },
+  resultSubtext: {
+    color: theme.colors.textSecondary,
+    fontSize: theme.fontSize.sm,
+    marginTop: theme.spacing.xs,
+  },
+  infoCard: {
+    flexDirection: 'row',
+    backgroundColor: theme.colors.card,
+    borderRadius: theme.borderRadius.md,
+    padding: theme.spacing.md,
+    marginTop: theme.spacing.md,
+    gap: theme.spacing.sm,
+  },
+  infoText: {
+    flex: 1,
+    color: theme.colors.textSecondary,
+    fontSize: theme.fontSize.sm,
+    lineHeight: 20,
+  },
+  syringeContainer: {
+    backgroundColor: theme.colors.card,
+    borderRadius: theme.borderRadius.lg,
+    padding: theme.spacing.md,
+    marginTop: theme.spacing.md,
+  },
+});
