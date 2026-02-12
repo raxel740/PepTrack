@@ -19,7 +19,7 @@ import {
   getScheduledNotifications, 
   cancelAllNotifications,
   registerForPushNotifications 
-} from '../../src/services/notifications';
+} from '../src/services/notifications';
 
 interface NotificationSettings {
   doseReminders: boolean;
