@@ -101,3 +101,206 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: "Build PepTrack - a peptide reconstitution and dosage calculator app with social accountability features"
+
+backend:
+  - task: "User Authentication (Register/Login)"
+    implemented: true
+    working: true
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "JWT auth with bcrypt password hashing, register/login tested via curl"
+
+  - task: "Peptide Database API"
+    implemented: true
+    working: true
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "12 peptides seeded on startup, GET /api/peptides returns all peptides"
+
+  - task: "Protocol CRUD APIs"
+    implemented: true
+    working: NA
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: NA
+        agent: "main"
+        comment: "Create, read, update, delete protocols implemented - needs testing"
+
+  - task: "Dose Logging APIs"
+    implemented: true
+    working: NA
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: NA
+        agent: "main"
+        comment: "Log dose, get doses, delete dose implemented - needs testing"
+
+  - task: "Friends System APIs"
+    implemented: true
+    working: NA
+    file: "server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: NA
+        agent: "main"
+        comment: "Friend requests, accept/decline, search users implemented - needs testing"
+
+  - task: "Motivations APIs"
+    implemented: true
+    working: NA
+    file: "server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: NA
+        agent: "main"
+        comment: "Send motivation (with 3/day limit), get received motivations - needs testing"
+
+  - task: "Dashboard API"
+    implemented: true
+    working: NA
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: NA
+        agent: "main"
+        comment: "Dashboard returns scheduled doses, streak, user stats - needs testing"
+
+  - task: "Leaderboard API"
+    implemented: true
+    working: NA
+    file: "server.py"
+    stuck_count: 0
+    priority: "low"
+    needs_retesting: true
+    status_history:
+      - working: NA
+        agent: "main"
+        comment: "Streak and adherence leaderboards - needs testing"
+
+frontend:
+  - task: "Login/Register Screens"
+    implemented: true
+    working: true
+    file: "app/auth/login.tsx, app/auth/register.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Dark theme login screen visible, beautiful design confirmed via screenshot"
+
+  - task: "Calculator Tab (Reconstitution & Dosage)"
+    implemented: true
+    working: NA
+    file: "app/(tabs)/index.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: NA
+        agent: "main"
+        comment: "Both calculator modes with syringe visualization - needs testing"
+
+  - task: "Protocol Tab (Dashboard & Protocol Management)"
+    implemented: true
+    working: NA
+    file: "app/(tabs)/protocol.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: NA
+        agent: "main"
+        comment: "Streak card, today's doses, protocol list view - needs testing"
+
+  - task: "Social Tab (Friends Feed)"
+    implemented: true
+    working: NA
+    file: "app/(tabs)/social.tsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: NA
+        agent: "main"
+        comment: "Friend cards with motivation button - needs testing"
+
+  - task: "Profile Tab"
+    implemented: true
+    working: NA
+    file: "app/(tabs)/profile.tsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: NA
+        agent: "main"
+        comment: "Stats, privacy toggles, logout - needs testing"
+
+  - task: "Create/Edit Protocol Screens"
+    implemented: true
+    working: NA
+    file: "app/protocol/create.tsx, app/protocol/[id].tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: NA
+        agent: "main"
+        comment: "Protocol creation with peptide selection, schedule options - needs testing"
+
+  - task: "Social Sub-screens (Search, Requests, Leaderboard)"
+    implemented: true
+    working: NA
+    file: "app/social/search.tsx, app/social/requests.tsx, app/social/leaderboard.tsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: NA
+        agent: "main"
+        comment: "User search, friend requests, leaderboard views - needs testing"
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 1
+  run_ui: false
+
+test_plan:
+  current_focus:
+    - "Protocol CRUD APIs"
+    - "Dose Logging APIs"
+    - "Dashboard API"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+  - agent: "main"
+    message: "Built complete PepTrack MVP with all core features. Backend has JWT auth, peptide database (12 peptides), protocols, dose logging, friends, motivations, dashboard, and leaderboard. Frontend has dark theme with cyan accent, 4-tab navigation, calculator with syringe visualization, protocol management, social features, and profile. Need backend API testing first."
