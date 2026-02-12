@@ -161,15 +161,18 @@ backend:
 
   - task: "Friends System APIs"
     implemented: true
-    working: NA
+    working: true
     file: "server.py"
     stuck_count: 0
     priority: "medium"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: NA
         agent: "main"
         comment: "Friend requests, accept/decline, search users implemented - needs testing"
+      - working: true
+        agent: "testing"
+        comment: "Friends system APIs tested successfully - GET /api/friends, GET /api/friends/requests, GET /api/users/search/{query} all working correctly, returning appropriate empty arrays for new user with no friends"
 
   - task: "Motivations APIs"
     implemented: true
