@@ -231,6 +231,9 @@ frontend:
       - working: true
         agent: "main"
         comment: "Dark theme login screen visible, beautiful design confirmed via screenshot"
+      - working: true
+        agent: "testing"
+        comment: "✅ EXCELLENT! Both login and register screens work perfectly on mobile. Beautiful dark theme with cyan accent, responsive design. Login functionality confirmed working. Registration page accessible with proper form fields. No server errors after fixing theme import path."
 
   - task: "Calculator Tab (Reconstitution & Dosage)"
     implemented: true
