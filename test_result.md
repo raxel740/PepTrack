@@ -131,15 +131,18 @@ backend:
 
   - task: "Protocol CRUD APIs"
     implemented: true
-    working: NA
+    working: true
     file: "server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: NA
         agent: "main"
         comment: "Create, read, update, delete protocols implemented - needs testing"
+      - working: true
+        agent: "testing"
+        comment: "All protocol CRUD operations tested successfully - POST /api/protocols (create), GET /api/protocols (list), PUT /api/protocols/{id}/toggle (toggle active), PUT /api/protocols/{id} (update), DELETE /api/protocols/{id} (delete) all working correctly"
 
   - task: "Dose Logging APIs"
     implemented: true
