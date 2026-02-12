@@ -16,6 +16,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../../src/utils/theme';
 import { peptidesAPI, protocolsAPI } from '../../src/services/api';
 import { Peptide, ProtocolPeptide } from '../../src/types';
+import { scheduleDoseReminder, scheduleNudgeReminder } from '../../src/services/notifications';
 
 const SCHEDULE_OPTIONS = [
   { value: 'daily', label: 'Daily' },
