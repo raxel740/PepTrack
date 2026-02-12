@@ -312,9 +312,9 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Protocol CRUD APIs"
-    - "Dose Logging APIs"
-    - "Dashboard API"
+    - "Calculator Tab (Reconstitution & Dosage)"
+    - "Protocol Tab (Dashboard & Protocol Management)" 
+    - "Create/Edit Protocol Screens"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
@@ -322,3 +322,5 @@ test_plan:
 agent_communication:
   - agent: "main"
     message: "Built complete PepTrack MVP with all core features. Backend has JWT auth, peptide database (12 peptides), protocols, dose logging, friends, motivations, dashboard, and leaderboard. Frontend has dark theme with cyan accent, 4-tab navigation, calculator with syringe visualization, protocol management, social features, and profile. Need backend API testing first."
+  - agent: "testing"
+    message: "✅ Backend API testing COMPLETED. All high-priority backend APIs are working correctly: Authentication (login, get user), Peptides (12 peptides confirmed), Protocols (full CRUD), Doses (log/retrieve), Dashboard (complete data), Friends/Social (all endpoints), Motivations, and Leaderboard. Total: 19/19 backend tests passed. Backend is production-ready. Recommend main agent to proceed with frontend testing or summarize completion."
