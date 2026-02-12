@@ -146,15 +146,18 @@ backend:
 
   - task: "Dose Logging APIs"
     implemented: true
-    working: NA
+    working: true
     file: "server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: NA
         agent: "main"
         comment: "Log dose, get doses, delete dose implemented - needs testing"
+      - working: true
+        agent: "testing"
+        comment: "Dose logging APIs tested successfully - POST /api/doses (log dose), GET /api/doses (get all doses), DELETE /api/doses/{id} (delete dose) all working correctly with proper user stats updates"
 
   - task: "Friends System APIs"
     implemented: true
