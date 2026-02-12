@@ -1,17 +1,51 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, ActivityIndicator, StyleSheet, Platform } from 'react-native';
 import { useAuthStore } from '../src/store/authStore';
 import { theme } from '../src/utils/theme';
+import { registerForPushNotifications, setupNotificationListeners } from '../src/services/notifications';
+import * as Notifications from 'expo-notifications';
 
 export default function RootLayout() {
   const { isLoading, isAuthenticated, checkAuth } = useAuthStore();
   const segments = useSegments();
   const router = useRouter();
+  const notificationListener = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     checkAuth();
+    
+    // Initialize push notifications
+    const initNotifications = async () => {
+      if (Platform.OS !== 'web') {
+        await registerForPushNotifications();
+      }
+    };
+    initNotifications();
+
+    // Setup notification listeners
+    notificationListener.current = setupNotificationListeners(
+      (notification) => {
+        // Handle notification received while app is open
+        console.log('Notification received:', notification.request.content);
+      },
+      (response) => {
+        // Handle notification tap
+        const data = response.notification.request.content.data;
+        if (data?.type === 'dose_reminder' || data?.type === 'nudge_reminder') {
+          router.push('/(tabs)/protocol');
+        } else if (data?.type === 'motivation') {
+          router.push('/(tabs)/social');
+        }
+      }
+    );
+
+    return () => {
+      if (notificationListener.current) {
+        notificationListener.current();
+      }
+    };
   }, []);
 
   useEffect(() => {
