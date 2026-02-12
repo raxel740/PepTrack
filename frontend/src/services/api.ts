@@ -1,0 +1,243 @@
+import axios from 'axios';
+import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+const API_BASE = process.env.EXPO_PUBLIC_BACKEND_URL || '';
+
+const api = axios.create({
+  baseURL: `${API_BASE}/api`,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+// Token storage helpers
+const getToken = async (): Promise<string | null> => {
+  if (Platform.OS === 'web') {
+    return await AsyncStorage.getItem('auth_token');
+  }
+  return await SecureStore.getItemAsync('auth_token');
+};
+
+const setToken = async (token: string): Promise<void> => {
+  if (Platform.OS === 'web') {
+    await AsyncStorage.setItem('auth_token', token);
+  } else {
+    await SecureStore.setItemAsync('auth_token', token);
+  }
+};
+
+const removeToken = async (): Promise<void> => {
+  if (Platform.OS === 'web') {
+    await AsyncStorage.removeItem('auth_token');
+  } else {
+    await SecureStore.deleteItemAsync('auth_token');
+  }
+};
+
+// Request interceptor to add auth token
+api.interceptors.request.use(
+  async (config) => {
+    const token = await getToken();
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+// Auth API
+export const authAPI = {
+  register: async (email: string, password: string, display_name: string) => {
+    const response = await api.post('/auth/register', { email, password, display_name });
+    await setToken(response.data.access_token);
+    return response.data;
+  },
+  
+  login: async (email: string, password: string) => {
+    const response = await api.post('/auth/login', { email, password });
+    await setToken(response.data.access_token);
+    return response.data;
+  },
+  
+  getMe: async () => {
+    const response = await api.get('/auth/me');
+    return response.data;
+  },
+  
+  updateProfile: async (updates: any) => {
+    const response = await api.put('/auth/profile', updates);
+    return response.data;
+  },
+  
+  logout: async () => {
+    await removeToken();
+  },
+  
+  isLoggedIn: async () => {
+    const token = await getToken();
+    return !!token;
+  },
+};
+
+// Peptides API
+export const peptidesAPI = {
+  getAll: async () => {
+    const response = await api.get('/peptides');
+    return response.data;
+  },
+  
+  getById: async (id: string) => {
+    const response = await api.get(`/peptides/${id}`);
+    return response.data;
+  },
+  
+  search: async (query: string) => {
+    const response = await api.get(`/peptides/search/${query}`);
+    return response.data;
+  },
+};
+
+// Favorites API
+export const favoritesAPI = {
+  getAll: async () => {
+    const response = await api.get('/favorites');
+    return response.data;
+  },
+  
+  add: async (peptideId: string) => {
+    const response = await api.post(`/favorites/${peptideId}`);
+    return response.data;
+  },
+  
+  remove: async (peptideId: string) => {
+    const response = await api.delete(`/favorites/${peptideId}`);
+    return response.data;
+  },
+};
+
+// Protocols API
+export const protocolsAPI = {
+  getAll: async () => {
+    const response = await api.get('/protocols');
+    return response.data;
+  },
+  
+  create: async (data: { name: string; peptides: any[] }) => {
+    const response = await api.post('/protocols', data);
+    return response.data;
+  },
+  
+  update: async (id: string, data: { name: string; peptides: any[] }) => {
+    const response = await api.put(`/protocols/${id}`, data);
+    return response.data;
+  },
+  
+  delete: async (id: string) => {
+    const response = await api.delete(`/protocols/${id}`);
+    return response.data;
+  },
+  
+  toggle: async (id: string) => {
+    const response = await api.put(`/protocols/${id}/toggle`);
+    return response.data;
+  },
+};
+
+// Doses API
+export const dosesAPI = {
+  getAll: async (startDate?: string, endDate?: string) => {
+    const params = new URLSearchParams();
+    if (startDate) params.append('start_date', startDate);
+    if (endDate) params.append('end_date', endDate);
+    const response = await api.get(`/doses?${params.toString()}`);
+    return response.data;
+  },
+  
+  log: async (data: {
+    protocol_id: string;
+    peptide_id: string;
+    peptide_name: string;
+    dose_mcg: number;
+    scheduled_date?: string;
+  }) => {
+    const response = await api.post('/doses', data);
+    return response.data;
+  },
+  
+  delete: async (id: string) => {
+    const response = await api.delete(`/doses/${id}`);
+    return response.data;
+  },
+};
+
+// Friends API
+export const friendsAPI = {
+  getAll: async () => {
+    const response = await api.get('/friends');
+    return response.data;
+  },
+  
+  getRequests: async () => {
+    const response = await api.get('/friends/requests');
+    return response.data;
+  },
+  
+  sendRequest: async (userId: string) => {
+    const response = await api.post(`/friends/request/${userId}`);
+    return response.data;
+  },
+  
+  acceptRequest: async (requestId: string) => {
+    const response = await api.put(`/friends/request/${requestId}/accept`);
+    return response.data;
+  },
+  
+  declineRequest: async (requestId: string) => {
+    const response = await api.put(`/friends/request/${requestId}/decline`);
+    return response.data;
+  },
+  
+  remove: async (friendId: string) => {
+    const response = await api.delete(`/friends/${friendId}`);
+    return response.data;
+  },
+  
+  searchUsers: async (query: string) => {
+    const response = await api.get(`/users/search/${query}`);
+    return response.data;
+  },
+};
+
+// Motivations API
+export const motivationsAPI = {
+  send: async (toUserId: string, message: string) => {
+    const response = await api.post('/motivations', { to_user_id: toUserId, message });
+    return response.data;
+  },
+  
+  getReceived: async () => {
+    const response = await api.get('/motivations/received');
+    return response.data;
+  },
+};
+
+// Leaderboard API
+export const leaderboardAPI = {
+  get: async () => {
+    const response = await api.get('/leaderboard');
+    return response.data;
+  },
+};
+
+// Dashboard API
+export const dashboardAPI = {
+  get: async () => {
+    const response = await api.get('/dashboard');
+    return response.data;
+  },
+};
+
+export default api;
