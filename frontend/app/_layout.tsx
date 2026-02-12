@@ -87,6 +87,7 @@ export default function RootLayout() {
         <Stack.Screen name="social/search" options={{ title: 'Find Friends', presentation: 'modal' }} />
         <Stack.Screen name="social/requests" options={{ title: 'Friend Requests', presentation: 'modal' }} />
         <Stack.Screen name="social/leaderboard" options={{ title: 'Leaderboard' }} />
+        <Stack.Screen name="settings" options={{ headerShown: false, presentation: 'modal' }} />
         <Stack.Screen name="index" options={{ headerShown: false }} />
       </Stack>
     </>
