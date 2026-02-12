@@ -99,6 +99,28 @@ export default function CreateProtocolScreen() {
         name: name.trim(),
         peptides: selectedPeptides,
       });
+      
+      // Schedule notifications for each peptide with reminder time
+      if (Platform.OS !== 'web') {
+        for (const peptide of selectedPeptides) {
+          if (peptide.reminder_time) {
+            await scheduleDoseReminder(
+              peptide.peptide_name,
+              peptide.dose_mcg,
+              peptide.reminder_time,
+              peptide.schedule_type
+            );
+            // Also schedule nudge reminder 30 min later
+            await scheduleNudgeReminder(
+              peptide.peptide_name,
+              peptide.dose_mcg,
+              peptide.reminder_time
+            );
+          }
+        }
+        Alert.alert('Success', 'Protocol created with reminders scheduled!');
+      }
+      
       router.back();
     } catch (error) {
       Alert.alert('Error', 'Failed to create protocol');
