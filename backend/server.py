@@ -1,15 +1,17 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field
-from typing import List
+from pydantic import BaseModel, Field, EmailStr
+from typing import List, Optional, Dict, Any
 import uuid
-from datetime import datetime
-
+from datetime import datetime, timedelta
+import bcrypt
+import jwt
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -17,40 +19,952 @@ load_dotenv(ROOT_DIR / '.env')
 # MongoDB connection
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
+db = client[os.environ.get('DB_NAME', 'peptrack_db')]
 
-# Create the main app without a prefix
-app = FastAPI()
+# JWT Config
+JWT_SECRET = os.environ.get('JWT_SECRET', 'peptrack-secret-key-2025')
+JWT_ALGORITHM = 'HS256'
+JWT_EXPIRATION_HOURS = 168  # 7 days
+
+# Create the main app
+app = FastAPI(title="PepTrack API")
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
+# Security
+security = HTTPBearer()
 
-# Define Models
-class StatusCheck(BaseModel):
+# Configure logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+# ============== MODELS ==============
+
+class UserCreate(BaseModel):
+    email: EmailStr
+    password: str
+    display_name: str
+
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+class UserProfile(BaseModel):
+    id: str
+    email: str
+    display_name: str
+    bio: Optional[str] = ""
+    avatar: Optional[str] = None
+    total_doses_logged: int = 0
+    longest_streak: int = 0
+    current_streak: int = 0
+    total_days_tracked: int = 0
+    created_at: datetime
+    # Privacy settings
+    show_peptides_to_friends: bool = True
+    show_only_streak_data: bool = False
+    appear_on_leaderboards: bool = True
+    allow_motivations: bool = True
+
+class UserUpdate(BaseModel):
+    display_name: Optional[str] = None
+    bio: Optional[str] = None
+    avatar: Optional[str] = None
+    show_peptides_to_friends: Optional[bool] = None
+    show_only_streak_data: Optional[bool] = None
+    appear_on_leaderboards: Optional[bool] = None
+    allow_motivations: Optional[bool] = None
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserProfile
+
+class Peptide(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
+    name: str
+    description: str
+    common_dose_range: str
+    frequency: str
+    timing: str
+    half_life: str
+    storage: str
+    category: str
+    notes: Optional[str] = None
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class ProtocolPeptide(BaseModel):
+    peptide_id: str
+    peptide_name: str
+    dose_mcg: float
+    schedule_type: str  # daily, eod, 5on2off, weekly, custom
+    custom_days: Optional[List[int]] = None  # 0-6 for custom schedule
+    reminder_time: Optional[str] = None  # HH:MM format
+    reconstitution_ratio: Optional[float] = None  # mcg per 0.01mL
 
-# Add your routes to the router instead of directly to app
+class Protocol(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    name: str
+    peptides: List[ProtocolPeptide]
+    is_active: bool = True
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+class ProtocolCreate(BaseModel):
+    name: str
+    peptides: List[ProtocolPeptide]
+
+class DoseLog(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    protocol_id: str
+    peptide_id: str
+    peptide_name: str
+    dose_mcg: float
+    logged_at: datetime = Field(default_factory=datetime.utcnow)
+    scheduled_date: str  # YYYY-MM-DD
+
+class DoseLogCreate(BaseModel):
+    protocol_id: str
+    peptide_id: str
+    peptide_name: str
+    dose_mcg: float
+    scheduled_date: Optional[str] = None
+
+class FriendRequest(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    from_user_id: str
+    to_user_id: str
+    status: str = "pending"  # pending, accepted, declined
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+class Motivation(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    from_user_id: str
+    from_user_name: str
+    to_user_id: str
+    message: str
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+class MotivationCreate(BaseModel):
+    to_user_id: str
+    message: str
+
+class FavoritePeptide(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    peptide_id: str
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+# ============== HELPER FUNCTIONS ==============
+
+def hash_password(password: str) -> str:
+    return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+
+def verify_password(password: str, hashed: str) -> bool:
+    return bcrypt.checkpw(password.encode(), hashed.encode())
+
+def create_token(user_id: str) -> str:
+    payload = {
+        "user_id": user_id,
+        "exp": datetime.utcnow() + timedelta(hours=JWT_EXPIRATION_HOURS)
+    }
+    return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)) -> dict:
+    try:
+        payload = jwt.decode(credentials.credentials, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        user_id = payload.get("user_id")
+        if not user_id:
+            raise HTTPException(status_code=401, detail="Invalid token")
+        
+        user = await db.users.find_one({"id": user_id})
+        if not user:
+            raise HTTPException(status_code=401, detail="User not found")
+        return user
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token expired")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Invalid token")
+
+def user_to_profile(user: dict) -> UserProfile:
+    return UserProfile(
+        id=user["id"],
+        email=user["email"],
+        display_name=user["display_name"],
+        bio=user.get("bio", ""),
+        avatar=user.get("avatar"),
+        total_doses_logged=user.get("total_doses_logged", 0),
+        longest_streak=user.get("longest_streak", 0),
+        current_streak=user.get("current_streak", 0),
+        total_days_tracked=user.get("total_days_tracked", 0),
+        created_at=user["created_at"],
+        show_peptides_to_friends=user.get("show_peptides_to_friends", True),
+        show_only_streak_data=user.get("show_only_streak_data", False),
+        appear_on_leaderboards=user.get("appear_on_leaderboards", True),
+        allow_motivations=user.get("allow_motivations", True)
+    )
+
+# ============== AUTH ROUTES ==============
+
+@api_router.post("/auth/register", response_model=TokenResponse)
+async def register(user_data: UserCreate):
+    # Check if email exists
+    existing = await db.users.find_one({"email": user_data.email.lower()})
+    if existing:
+        raise HTTPException(status_code=400, detail="Email already registered")
+    
+    user_id = str(uuid.uuid4())
+    user = {
+        "id": user_id,
+        "email": user_data.email.lower(),
+        "password_hash": hash_password(user_data.password),
+        "display_name": user_data.display_name,
+        "bio": "",
+        "avatar": None,
+        "total_doses_logged": 0,
+        "longest_streak": 0,
+        "current_streak": 0,
+        "total_days_tracked": 0,
+        "created_at": datetime.utcnow(),
+        "show_peptides_to_friends": True,
+        "show_only_streak_data": False,
+        "appear_on_leaderboards": True,
+        "allow_motivations": True
+    }
+    
+    await db.users.insert_one(user)
+    token = create_token(user_id)
+    
+    return TokenResponse(access_token=token, user=user_to_profile(user))
+
+@api_router.post("/auth/login", response_model=TokenResponse)
+async def login(credentials: UserLogin):
+    user = await db.users.find_one({"email": credentials.email.lower()})
+    if not user or not verify_password(credentials.password, user["password_hash"]):
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+    
+    token = create_token(user["id"])
+    return TokenResponse(access_token=token, user=user_to_profile(user))
+
+@api_router.get("/auth/me", response_model=UserProfile)
+async def get_me(current_user: dict = Depends(get_current_user)):
+    return user_to_profile(current_user)
+
+@api_router.put("/auth/profile", response_model=UserProfile)
+async def update_profile(updates: UserUpdate, current_user: dict = Depends(get_current_user)):
+    update_data = {k: v for k, v in updates.dict().items() if v is not None}
+    if update_data:
+        await db.users.update_one({"id": current_user["id"]}, {"$set": update_data})
+    
+    updated_user = await db.users.find_one({"id": current_user["id"]})
+    return user_to_profile(updated_user)
+
+# ============== PEPTIDE DATABASE ROUTES ==============
+
+@api_router.get("/peptides", response_model=List[Peptide])
+async def get_peptides():
+    peptides = await db.peptides.find().to_list(1000)
+    return [Peptide(**p) for p in peptides]
+
+@api_router.get("/peptides/{peptide_id}", response_model=Peptide)
+async def get_peptide(peptide_id: str):
+    peptide = await db.peptides.find_one({"id": peptide_id})
+    if not peptide:
+        raise HTTPException(status_code=404, detail="Peptide not found")
+    return Peptide(**peptide)
+
+@api_router.get("/peptides/search/{query}")
+async def search_peptides(query: str):
+    peptides = await db.peptides.find({
+        "name": {"$regex": query, "$options": "i"}
+    }).to_list(100)
+    return [Peptide(**p) for p in peptides]
+
+# ============== FAVORITES ROUTES ==============
+
+@api_router.get("/favorites", response_model=List[str])
+async def get_favorites(current_user: dict = Depends(get_current_user)):
+    favorites = await db.favorites.find({"user_id": current_user["id"]}).to_list(100)
+    return [f["peptide_id"] for f in favorites]
+
+@api_router.post("/favorites/{peptide_id}")
+async def add_favorite(peptide_id: str, current_user: dict = Depends(get_current_user)):
+    existing = await db.favorites.find_one({
+        "user_id": current_user["id"],
+        "peptide_id": peptide_id
+    })
+    if not existing:
+        await db.favorites.insert_one({
+            "id": str(uuid.uuid4()),
+            "user_id": current_user["id"],
+            "peptide_id": peptide_id,
+            "created_at": datetime.utcnow()
+        })
+    return {"success": True}
+
+@api_router.delete("/favorites/{peptide_id}")
+async def remove_favorite(peptide_id: str, current_user: dict = Depends(get_current_user)):
+    await db.favorites.delete_one({
+        "user_id": current_user["id"],
+        "peptide_id": peptide_id
+    })
+    return {"success": True}
+
+# ============== PROTOCOL ROUTES ==============
+
+@api_router.get("/protocols", response_model=List[Protocol])
+async def get_protocols(current_user: dict = Depends(get_current_user)):
+    protocols = await db.protocols.find({"user_id": current_user["id"]}).to_list(100)
+    return [Protocol(**p) for p in protocols]
+
+@api_router.post("/protocols", response_model=Protocol)
+async def create_protocol(protocol_data: ProtocolCreate, current_user: dict = Depends(get_current_user)):
+    protocol = Protocol(
+        user_id=current_user["id"],
+        name=protocol_data.name,
+        peptides=protocol_data.peptides
+    )
+    await db.protocols.insert_one(protocol.dict())
+    return protocol
+
+@api_router.put("/protocols/{protocol_id}", response_model=Protocol)
+async def update_protocol(protocol_id: str, protocol_data: ProtocolCreate, current_user: dict = Depends(get_current_user)):
+    protocol = await db.protocols.find_one({"id": protocol_id, "user_id": current_user["id"]})
+    if not protocol:
+        raise HTTPException(status_code=404, detail="Protocol not found")
+    
+    update_data = {
+        "name": protocol_data.name,
+        "peptides": [p.dict() for p in protocol_data.peptides]
+    }
+    await db.protocols.update_one({"id": protocol_id}, {"$set": update_data})
+    
+    updated = await db.protocols.find_one({"id": protocol_id})
+    return Protocol(**updated)
+
+@api_router.delete("/protocols/{protocol_id}")
+async def delete_protocol(protocol_id: str, current_user: dict = Depends(get_current_user)):
+    result = await db.protocols.delete_one({"id": protocol_id, "user_id": current_user["id"]})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Protocol not found")
+    return {"success": True}
+
+@api_router.put("/protocols/{protocol_id}/toggle")
+async def toggle_protocol(protocol_id: str, current_user: dict = Depends(get_current_user)):
+    protocol = await db.protocols.find_one({"id": protocol_id, "user_id": current_user["id"]})
+    if not protocol:
+        raise HTTPException(status_code=404, detail="Protocol not found")
+    
+    new_status = not protocol.get("is_active", True)
+    await db.protocols.update_one({"id": protocol_id}, {"$set": {"is_active": new_status}})
+    return {"is_active": new_status}
+
+# ============== DOSE LOGGING ROUTES ==============
+
+@api_router.get("/doses")
+async def get_doses(
+    start_date: Optional[str] = None,
+    end_date: Optional[str] = None,
+    current_user: dict = Depends(get_current_user)
+):
+    query = {"user_id": current_user["id"]}
+    if start_date:
+        query["scheduled_date"] = {"$gte": start_date}
+    if end_date:
+        if "scheduled_date" in query:
+            query["scheduled_date"]["$lte"] = end_date
+        else:
+            query["scheduled_date"] = {"$lte": end_date}
+    
+    doses = await db.doses.find(query).sort("logged_at", -1).to_list(1000)
+    return [DoseLog(**d) for d in doses]
+
+@api_router.post("/doses", response_model=DoseLog)
+async def log_dose(dose_data: DoseLogCreate, current_user: dict = Depends(get_current_user)):
+    scheduled_date = dose_data.scheduled_date or datetime.utcnow().strftime("%Y-%m-%d")
+    
+    dose = DoseLog(
+        user_id=current_user["id"],
+        protocol_id=dose_data.protocol_id,
+        peptide_id=dose_data.peptide_id,
+        peptide_name=dose_data.peptide_name,
+        dose_mcg=dose_data.dose_mcg,
+        scheduled_date=scheduled_date
+    )
+    await db.doses.insert_one(dose.dict())
+    
+    # Update user stats
+    await db.users.update_one(
+        {"id": current_user["id"]},
+        {"$inc": {"total_doses_logged": 1}}
+    )
+    
+    # Update streak
+    await update_user_streak(current_user["id"])
+    
+    return dose
+
+@api_router.delete("/doses/{dose_id}")
+async def delete_dose(dose_id: str, current_user: dict = Depends(get_current_user)):
+    result = await db.doses.delete_one({"id": dose_id, "user_id": current_user["id"]})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Dose not found")
+    
+    await db.users.update_one(
+        {"id": current_user["id"]},
+        {"$inc": {"total_doses_logged": -1}}
+    )
+    return {"success": True}
+
+async def update_user_streak(user_id: str):
+    """Calculate and update user's streak based on dose logs"""
+    today = datetime.utcnow().date()
+    
+    # Get unique logged dates
+    doses = await db.doses.find({"user_id": user_id}).to_list(10000)
+    logged_dates = set(d["scheduled_date"] for d in doses)
+    
+    # Calculate current streak
+    current_streak = 0
+    check_date = today
+    while True:
+        date_str = check_date.strftime("%Y-%m-%d")
+        if date_str in logged_dates:
+            current_streak += 1
+            check_date -= timedelta(days=1)
+        else:
+            # Allow checking yesterday if today hasn't been logged yet
+            if check_date == today:
+                check_date -= timedelta(days=1)
+                continue
+            break
+    
+    # Get user's longest streak
+    user = await db.users.find_one({"id": user_id})
+    longest_streak = max(user.get("longest_streak", 0), current_streak)
+    total_days = len(logged_dates)
+    
+    await db.users.update_one(
+        {"id": user_id},
+        {"$set": {
+            "current_streak": current_streak,
+            "longest_streak": longest_streak,
+            "total_days_tracked": total_days
+        }}
+    )
+
+# ============== FRIEND ROUTES ==============
+
+@api_router.get("/friends")
+async def get_friends(current_user: dict = Depends(get_current_user)):
+    # Get accepted friend requests where user is either sender or receiver
+    requests = await db.friend_requests.find({
+        "$or": [
+            {"from_user_id": current_user["id"], "status": "accepted"},
+            {"to_user_id": current_user["id"], "status": "accepted"}
+        ]
+    }).to_list(1000)
+    
+    friend_ids = []
+    for req in requests:
+        if req["from_user_id"] == current_user["id"]:
+            friend_ids.append(req["to_user_id"])
+        else:
+            friend_ids.append(req["from_user_id"])
+    
+    friends = await db.users.find({"id": {"$in": friend_ids}}).to_list(1000)
+    
+    # Get friend activity data
+    result = []
+    for friend in friends:
+        # Get this week's doses
+        week_start = (datetime.utcnow() - timedelta(days=7)).strftime("%Y-%m-%d")
+        doses_this_week = await db.doses.count_documents({
+            "user_id": friend["id"],
+            "scheduled_date": {"$gte": week_start}
+        })
+        
+        # Get active protocols
+        protocols = await db.protocols.find({
+            "user_id": friend["id"],
+            "is_active": True
+        }).to_list(10)
+        
+        peptide_names = []
+        for p in protocols:
+            for pep in p.get("peptides", []):
+                if pep.get("peptide_name") not in peptide_names:
+                    peptide_names.append(pep.get("peptide_name"))
+        
+        # Calculate weekly adherence (simplified)
+        expected_doses = 7 * len(peptide_names) if peptide_names else 7
+        adherence = min(100, round((doses_this_week / expected_doses) * 100)) if expected_doses > 0 else 0
+        
+        # Count missed days this week
+        missed_days = max(0, 7 - doses_this_week) if peptide_names else 0
+        
+        friend_data = {
+            "id": friend["id"],
+            "display_name": friend["display_name"],
+            "avatar": friend.get("avatar"),
+            "current_streak": friend.get("current_streak", 0),
+            "missed_this_week": missed_days,
+            "weekly_adherence": adherence,
+            "peptides": peptide_names if friend.get("show_peptides_to_friends", True) and not friend.get("show_only_streak_data", False) else [],
+            "allow_motivations": friend.get("allow_motivations", True)
+        }
+        result.append(friend_data)
+    
+    return result
+
+@api_router.get("/friends/requests")
+async def get_friend_requests(current_user: dict = Depends(get_current_user)):
+    # Get pending requests sent to current user
+    requests = await db.friend_requests.find({
+        "to_user_id": current_user["id"],
+        "status": "pending"
+    }).to_list(100)
+    
+    result = []
+    for req in requests:
+        from_user = await db.users.find_one({"id": req["from_user_id"]})
+        if from_user:
+            result.append({
+                "id": req["id"],
+                "from_user": {
+                    "id": from_user["id"],
+                    "display_name": from_user["display_name"],
+                    "avatar": from_user.get("avatar")
+                },
+                "created_at": req["created_at"]
+            })
+    
+    return result
+
+@api_router.post("/friends/request/{user_id}")
+async def send_friend_request(user_id: str, current_user: dict = Depends(get_current_user)):
+    if user_id == current_user["id"]:
+        raise HTTPException(status_code=400, detail="Cannot add yourself as friend")
+    
+    # Check if target user exists
+    target_user = await db.users.find_one({"id": user_id})
+    if not target_user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    # Check for existing request
+    existing = await db.friend_requests.find_one({
+        "$or": [
+            {"from_user_id": current_user["id"], "to_user_id": user_id},
+            {"from_user_id": user_id, "to_user_id": current_user["id"]}
+        ]
+    })
+    if existing:
+        raise HTTPException(status_code=400, detail="Friend request already exists")
+    
+    request = FriendRequest(
+        from_user_id=current_user["id"],
+        to_user_id=user_id
+    )
+    await db.friend_requests.insert_one(request.dict())
+    return {"success": True, "request_id": request.id}
+
+@api_router.put("/friends/request/{request_id}/accept")
+async def accept_friend_request(request_id: str, current_user: dict = Depends(get_current_user)):
+    request = await db.friend_requests.find_one({
+        "id": request_id,
+        "to_user_id": current_user["id"],
+        "status": "pending"
+    })
+    if not request:
+        raise HTTPException(status_code=404, detail="Friend request not found")
+    
+    await db.friend_requests.update_one(
+        {"id": request_id},
+        {"$set": {"status": "accepted"}}
+    )
+    return {"success": True}
+
+@api_router.put("/friends/request/{request_id}/decline")
+async def decline_friend_request(request_id: str, current_user: dict = Depends(get_current_user)):
+    request = await db.friend_requests.find_one({
+        "id": request_id,
+        "to_user_id": current_user["id"],
+        "status": "pending"
+    })
+    if not request:
+        raise HTTPException(status_code=404, detail="Friend request not found")
+    
+    await db.friend_requests.update_one(
+        {"id": request_id},
+        {"$set": {"status": "declined"}}
+    )
+    return {"success": True}
+
+@api_router.delete("/friends/{friend_id}")
+async def remove_friend(friend_id: str, current_user: dict = Depends(get_current_user)):
+    result = await db.friend_requests.delete_one({
+        "$or": [
+            {"from_user_id": current_user["id"], "to_user_id": friend_id, "status": "accepted"},
+            {"from_user_id": friend_id, "to_user_id": current_user["id"], "status": "accepted"}
+        ]
+    })
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Friend not found")
+    return {"success": True}
+
+@api_router.get("/users/search/{query}")
+async def search_users(query: str, current_user: dict = Depends(get_current_user)):
+    users = await db.users.find({
+        "display_name": {"$regex": query, "$options": "i"},
+        "id": {"$ne": current_user["id"]}
+    }).to_list(20)
+    
+    return [{
+        "id": u["id"],
+        "display_name": u["display_name"],
+        "avatar": u.get("avatar")
+    } for u in users]
+
+# ============== MOTIVATION ROUTES ==============
+
+@api_router.post("/motivations", response_model=Motivation)
+async def send_motivation(motivation_data: MotivationCreate, current_user: dict = Depends(get_current_user)):
+    # Check if target user exists and allows motivations
+    target = await db.users.find_one({"id": motivation_data.to_user_id})
+    if not target:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    if not target.get("allow_motivations", True):
+        raise HTTPException(status_code=400, detail="User has disabled motivations")
+    
+    # Check daily limit (3 per friend per day)
+    today_start = datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
+    count = await db.motivations.count_documents({
+        "from_user_id": current_user["id"],
+        "to_user_id": motivation_data.to_user_id,
+        "created_at": {"$gte": today_start}
+    })
+    if count >= 3:
+        raise HTTPException(status_code=400, detail="Daily motivation limit reached for this friend")
+    
+    motivation = Motivation(
+        from_user_id=current_user["id"],
+        from_user_name=current_user["display_name"],
+        to_user_id=motivation_data.to_user_id,
+        message=motivation_data.message[:100]  # Limit to 100 chars
+    )
+    await db.motivations.insert_one(motivation.dict())
+    return motivation
+
+@api_router.get("/motivations/received")
+async def get_received_motivations(current_user: dict = Depends(get_current_user)):
+    week_start = datetime.utcnow() - timedelta(days=7)
+    motivations = await db.motivations.find({
+        "to_user_id": current_user["id"],
+        "created_at": {"$gte": week_start}
+    }).sort("created_at", -1).to_list(100)
+    
+    return {
+        "count_this_week": len(motivations),
+        "motivations": [Motivation(**m) for m in motivations[:20]]
+    }
+
+# ============== LEADERBOARD ROUTES ==============
+
+@api_router.get("/leaderboard")
+async def get_leaderboard(current_user: dict = Depends(get_current_user)):
+    # Get friends who appear on leaderboards
+    friends_data = await get_friends(current_user)
+    
+    # Add current user to the mix
+    current_user_data = {
+        "id": current_user["id"],
+        "display_name": current_user["display_name"],
+        "avatar": current_user.get("avatar"),
+        "current_streak": current_user.get("current_streak", 0),
+        "weekly_adherence": 100,  # Calculate properly
+        "is_current_user": True
+    }
+    
+    # Calculate current user's weekly adherence
+    week_start = (datetime.utcnow() - timedelta(days=7)).strftime("%Y-%m-%d")
+    doses_this_week = await db.doses.count_documents({
+        "user_id": current_user["id"],
+        "scheduled_date": {"$gte": week_start}
+    })
+    
+    protocols = await db.protocols.find({
+        "user_id": current_user["id"],
+        "is_active": True
+    }).to_list(10)
+    
+    peptide_count = sum(len(p.get("peptides", [])) for p in protocols)
+    expected_doses = 7 * peptide_count if peptide_count > 0 else 7
+    current_user_data["weekly_adherence"] = min(100, round((doses_this_week / expected_doses) * 100)) if expected_doses > 0 else 0
+    
+    # Filter friends who appear on leaderboards
+    leaderboard_users = [current_user_data]
+    for f in friends_data:
+        friend_user = await db.users.find_one({"id": f["id"]})
+        if friend_user and friend_user.get("appear_on_leaderboards", True):
+            leaderboard_users.append({
+                **f,
+                "is_current_user": False
+            })
+    
+    # Sort by streak
+    streak_leaderboard = sorted(leaderboard_users, key=lambda x: x["current_streak"], reverse=True)[:10]
+    
+    # Sort by adherence
+    adherence_leaderboard = sorted(leaderboard_users, key=lambda x: x.get("weekly_adherence", 0), reverse=True)[:10]
+    
+    return {
+        "streak_leaderboard": streak_leaderboard,
+        "adherence_leaderboard": adherence_leaderboard
+    }
+
+# ============== DASHBOARD ROUTES ==============
+
+@api_router.get("/dashboard")
+async def get_dashboard(current_user: dict = Depends(get_current_user)):
+    today = datetime.utcnow().strftime("%Y-%m-%d")
+    
+    # Get today's scheduled doses from active protocols
+    protocols = await db.protocols.find({
+        "user_id": current_user["id"],
+        "is_active": True
+    }).to_list(100)
+    
+    # Get today's logged doses
+    logged_today = await db.doses.find({
+        "user_id": current_user["id"],
+        "scheduled_date": today
+    }).to_list(100)
+    logged_peptide_ids = set(d["peptide_id"] for d in logged_today)
+    
+    # Determine which doses are due today
+    day_of_week = datetime.utcnow().weekday()  # 0 = Monday
+    scheduled_today = []
+    
+    for protocol in protocols:
+        for peptide in protocol.get("peptides", []):
+            schedule = peptide.get("schedule_type", "daily")
+            is_due = False
+            
+            if schedule == "daily":
+                is_due = True
+            elif schedule == "eod":  # Every other day
+                # Simple: odd days
+                is_due = datetime.utcnow().day % 2 == 1
+            elif schedule == "5on2off":
+                is_due = day_of_week < 5  # Mon-Fri
+            elif schedule == "weekly":
+                is_due = day_of_week == 0  # Monday
+            elif schedule == "custom":
+                custom_days = peptide.get("custom_days", [])
+                is_due = day_of_week in custom_days
+            
+            if is_due:
+                scheduled_today.append({
+                    "protocol_id": protocol["id"],
+                    "protocol_name": protocol["name"],
+                    "peptide_id": peptide["peptide_id"],
+                    "peptide_name": peptide["peptide_name"],
+                    "dose_mcg": peptide["dose_mcg"],
+                    "reminder_time": peptide.get("reminder_time"),
+                    "is_logged": peptide["peptide_id"] in logged_peptide_ids
+                })
+    
+    # Get motivations this week
+    week_start = datetime.utcnow() - timedelta(days=7)
+    motivation_count = await db.motivations.count_documents({
+        "to_user_id": current_user["id"],
+        "created_at": {"$gte": week_start}
+    })
+    
+    # Get pending friend requests
+    pending_requests = await db.friend_requests.count_documents({
+        "to_user_id": current_user["id"],
+        "status": "pending"
+    })
+    
+    return {
+        "user": user_to_profile(current_user),
+        "scheduled_today": scheduled_today,
+        "completed_today": len(logged_peptide_ids),
+        "total_today": len(scheduled_today),
+        "motivations_this_week": motivation_count,
+        "pending_friend_requests": pending_requests
+    }
+
+# ============== SEED PEPTIDE DATABASE ==============
+
+@api_router.post("/seed-peptides")
+async def seed_peptides():
+    """Seed the database with common peptides"""
+    peptides = [
+        {
+            "id": str(uuid.uuid4()),
+            "name": "BPC-157",
+            "description": "Body Protection Compound-157 is a synthetic peptide derived from a protein found in gastric juice. Known for healing properties.",
+            "common_dose_range": "250-500 mcg",
+            "frequency": "1-2x daily",
+            "timing": "Morning or before bed, can be taken with food",
+            "half_life": "~4 hours",
+            "storage": "Refrigerate after reconstitution. Stable for 4-6 weeks.",
+            "category": "Healing",
+            "notes": "Can be injected subcutaneously near injury site or systemically."
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "name": "TB-500",
+            "description": "Thymosin Beta-4 is a naturally occurring peptide that promotes tissue repair, cell migration, and reduces inflammation.",
+            "common_dose_range": "2-5 mg per week",
+            "frequency": "2-3x weekly",
+            "timing": "Any time, not meal dependent",
+            "half_life": "~2-3 hours (effects last longer)",
+            "storage": "Refrigerate after reconstitution. Use within 2-3 weeks.",
+            "category": "Healing",
+            "notes": "Often stacked with BPC-157 for enhanced healing."
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "name": "Semaglutide",
+            "description": "GLP-1 receptor agonist used for weight management and blood sugar control. Reduces appetite and slows gastric emptying.",
+            "common_dose_range": "0.25-2.4 mg weekly",
+            "frequency": "Once weekly",
+            "timing": "Same day each week, any time",
+            "half_life": "~7 days",
+            "storage": "Refrigerate. Stable for 4 weeks at room temp after first use.",
+            "category": "Metabolic",
+            "notes": "Start low and titrate up slowly to minimize GI side effects."
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "name": "Tirzepatide",
+            "description": "Dual GIP/GLP-1 receptor agonist for weight loss and glucose control. More effective than single-receptor agonists.",
+            "common_dose_range": "2.5-15 mg weekly",
+            "frequency": "Once weekly",
+            "timing": "Same day each week, any time",
+            "half_life": "~5 days",
+            "storage": "Refrigerate. Use within 21 days after first use.",
+            "category": "Metabolic",
+            "notes": "Titrate slowly: 2.5mg → 5mg → 7.5mg → 10mg → 12.5mg → 15mg"
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "name": "CJC-1295",
+            "description": "Growth hormone releasing hormone (GHRH) analog that stimulates natural GH release. Often used with Ipamorelin.",
+            "common_dose_range": "100-300 mcg",
+            "frequency": "1-3x daily",
+            "timing": "Before bed on empty stomach, or morning fasted",
+            "half_life": "~30 min (DAC version: 6-8 days)",
+            "storage": "Refrigerate after reconstitution. Use within 4 weeks.",
+            "category": "Growth Hormone",
+            "notes": "Best combined with a GHRP like Ipamorelin for synergistic effect."
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "name": "Ipamorelin",
+            "description": "Selective growth hormone secretagogue (GHRP) that stimulates GH release without affecting cortisol or prolactin.",
+            "common_dose_range": "100-300 mcg",
+            "frequency": "1-3x daily",
+            "timing": "Before bed on empty stomach, or morning fasted",
+            "half_life": "~2 hours",
+            "storage": "Refrigerate after reconstitution. Use within 4 weeks.",
+            "category": "Growth Hormone",
+            "notes": "Can be used alone or stacked with CJC-1295 for enhanced GH release."
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "name": "GHK-Cu",
+            "description": "Copper peptide with regenerative properties. Promotes collagen synthesis, skin healing, and anti-aging effects.",
+            "common_dose_range": "1-2 mg daily",
+            "frequency": "Daily",
+            "timing": "Any time, not meal dependent",
+            "half_life": "~1-2 hours",
+            "storage": "Refrigerate after reconstitution. Use within 2-3 weeks.",
+            "category": "Anti-Aging",
+            "notes": "Can be used topically or injected subcutaneously."
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "name": "PT-141",
+            "description": "Bremelanotide is a melanocortin receptor agonist used for sexual dysfunction. Works on the central nervous system.",
+            "common_dose_range": "0.5-2 mg",
+            "frequency": "As needed, max 1x per 24 hours",
+            "timing": "45-60 minutes before activity",
+            "half_life": "~2.5 hours",
+            "storage": "Refrigerate after reconstitution. Use within 4 weeks.",
+            "category": "Sexual Health",
+            "notes": "May cause nausea. Start with lower dose. Max 8 doses/month."
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "name": "MOTS-c",
+            "description": "Mitochondrial-derived peptide that regulates metabolic homeostasis. Enhances exercise capacity and insulin sensitivity.",
+            "common_dose_range": "5-10 mg weekly",
+            "frequency": "1-3x weekly",
+            "timing": "Morning or pre-workout",
+            "half_life": "~3-4 hours",
+            "storage": "Refrigerate after reconstitution. Use within 3 weeks.",
+            "category": "Metabolic",
+            "notes": "Research peptide. Works well for metabolic optimization."
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "name": "Epithalon",
+            "description": "Tetrapeptide that activates telomerase, potentially extending telomere length. Anti-aging properties.",
+            "common_dose_range": "5-10 mg daily",
+            "frequency": "Daily for 10-20 days, then break",
+            "timing": "Any time",
+            "half_life": "~30 minutes",
+            "storage": "Refrigerate after reconstitution. Use within 2 weeks.",
+            "category": "Anti-Aging",
+            "notes": "Typically used in cycles: 10-20 days on, then 4-6 months off."
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "name": "Selank",
+            "description": "Synthetic peptide with anxiolytic and nootropic effects. Modulates GABA and enhances cognitive function.",
+            "common_dose_range": "250-500 mcg",
+            "frequency": "1-3x daily",
+            "timing": "Morning or as needed for anxiety",
+            "half_life": "~20-30 minutes",
+            "storage": "Refrigerate. Use within 2-3 weeks.",
+            "category": "Nootropic",
+            "notes": "Often used intranasally. Effects are cumulative over time."
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "name": "Semax",
+            "description": "Neuroprotective peptide that enhances BDNF and cognitive function. Originally developed for stroke recovery.",
+            "common_dose_range": "300-900 mcg",
+            "frequency": "1-3x daily",
+            "timing": "Morning for cognitive benefits",
+            "half_life": "~2-3 minutes (effects last hours)",
+            "storage": "Refrigerate. Use within 2 weeks.",
+            "category": "Nootropic",
+            "notes": "Usually administered intranasally. Start with lower dose."
+        }
+    ]
+    
+    # Clear existing and insert new
+    await db.peptides.delete_many({})
+    await db.peptides.insert_many(peptides)
+    
+    return {"message": f"Seeded {len(peptides)} peptides", "count": len(peptides)}
+
+# ============== ROOT ROUTE ==============
+
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "PepTrack API v1.0", "status": "healthy"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.dict()
-    status_obj = StatusCheck(**status_dict)
-    _ = await db.status_checks.insert_one(status_obj.dict())
-    return status_obj
-
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    status_checks = await db.status_checks.find().to_list(1000)
-    return [StatusCheck(**status_check) for status_check in status_checks]
+@api_router.get("/health")
+async def health():
+    return {"status": "healthy", "database": "connected"}
 
 # Include the router in the main app
 app.include_router(api_router)
@@ -63,12 +977,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
+@app.on_event("startup")
+async def startup_event():
+    # Seed peptides on startup if database is empty
+    count = await db.peptides.count_documents({})
+    if count == 0:
+        logger.info("Seeding peptide database...")
+        await seed_peptides()
+        logger.info("Peptide database seeded!")
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
