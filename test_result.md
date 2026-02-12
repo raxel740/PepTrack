@@ -185,15 +185,18 @@ backend:
 
   - task: "Dashboard API"
     implemented: true
-    working: NA
+    working: true
     file: "server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: NA
         agent: "main"
         comment: "Dashboard returns scheduled doses, streak, user stats - needs testing"
+      - working: true
+        agent: "testing"
+        comment: "Dashboard API tested successfully - GET /api/dashboard returns complete dashboard data including user profile, scheduled doses for today, completion stats, motivations count, and friend requests count"
 
   - task: "Leaderboard API"
     implemented: true
