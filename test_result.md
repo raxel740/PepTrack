@@ -206,15 +206,18 @@ backend:
 
   - task: "Leaderboard API"
     implemented: true
-    working: NA
+    working: true
     file: "server.py"
     stuck_count: 0
     priority: "low"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: NA
         agent: "main"
         comment: "Streak and adherence leaderboards - needs testing"
+      - working: true
+        agent: "testing"
+        comment: "Leaderboard API tested successfully - GET /api/leaderboard returns both streak and adherence leaderboards with proper user data and privacy filtering"
 
 frontend:
   - task: "Login/Register Screens"
