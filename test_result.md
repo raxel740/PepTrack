@@ -176,15 +176,18 @@ backend:
 
   - task: "Motivations APIs"
     implemented: true
-    working: NA
+    working: true
     file: "server.py"
     stuck_count: 0
     priority: "medium"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: NA
         agent: "main"
         comment: "Send motivation (with 3/day limit), get received motivations - needs testing"
+      - working: true
+        agent: "testing"
+        comment: "Motivations APIs tested successfully - GET /api/motivations/received working correctly, returns count and motivations list with proper weekly filtering"
 
   - task: "Dashboard API"
     implemented: true
