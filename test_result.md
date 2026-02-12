@@ -234,15 +234,18 @@ frontend:
 
   - task: "Calculator Tab (Reconstitution & Dosage)"
     implemented: true
-    working: NA
+    working: true
     file: "app/(tabs)/index.tsx"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: NA
         agent: "main"
         comment: "Both calculator modes with syringe visualization - needs testing"
+      - working: true
+        agent: "testing"
+        comment: "✅ EXCELLENT! Both calculator modes working perfectly. Reconstitution calculator allows selecting different vial sizes (2mg, 5mg, 10mg) and BAC water volumes (1mL, 2mL, 3mL). Concentration calculation updates correctly (33.3 mcg for 10mg/3mL, 25.0 mcg for 5mg/2mL). Dosage calculator mode accessible. Mobile responsive UI looks great on 390x844 viewport."
 
   - task: "Protocol Tab (Dashboard & Protocol Management)"
     implemented: true
