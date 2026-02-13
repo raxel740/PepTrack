@@ -307,6 +307,82 @@ async def login(credentials: UserLogin):
     token = create_token(user["id"])
     return TokenResponse(access_token=token, user=user_to_profile(user))
 
+class GoogleAuthRequest(BaseModel):
+    session_id: str
+
+@api_router.post("/auth/google", response_model=TokenResponse)
+async def google_auth(data: GoogleAuthRequest):
+    """Process Google OAuth session from Emergent Auth"""
+    try:
+        # Call Emergent Auth to get user data
+        async with httpx.AsyncClient() as client:
+            response = await client.get(
+                "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data",
+                headers={"X-Session-ID": data.session_id},
+                timeout=10.0
+            )
+            
+            if response.status_code != 200:
+                logger.error(f"Emergent Auth error: {response.text}")
+                raise HTTPException(status_code=401, detail="Invalid session")
+            
+            google_data = response.json()
+            
+        email = google_data.get("email", "").lower()
+        name = google_data.get("name", "")
+        picture = google_data.get("picture", "")
+        
+        if not email:
+            raise HTTPException(status_code=400, detail="No email from Google")
+        
+        # Check if user exists
+        existing_user = await db.users.find_one({"email": email})
+        
+        if existing_user:
+            # Update profile picture if changed
+            if picture and not existing_user.get("profile_picture"):
+                await db.users.update_one(
+                    {"id": existing_user["id"]},
+                    {"$set": {"profile_picture": picture, "google_id": google_data.get("id")}}
+                )
+                existing_user = await db.users.find_one({"email": email})
+            
+            token = create_token(existing_user["id"])
+            return TokenResponse(access_token=token, user=user_to_profile(existing_user))
+        
+        # Create new user from Google data
+        user_id = str(uuid.uuid4())
+        user = {
+            "id": user_id,
+            "email": email,
+            "display_name": name or email.split("@")[0],
+            "password_hash": "",  # No password for Google users
+            "google_id": google_data.get("id"),
+            "profile_picture": picture,
+            "total_doses_logged": 0,
+            "longest_streak": 0,
+            "current_streak": 0,
+            "total_days_tracked": 0,
+            "created_at": datetime.utcnow(),
+            "show_peptides_to_friends": True,
+            "show_only_streak_data": False,
+            "appear_on_leaderboards": True,
+            "allow_motivations": True,
+            "friends_list_public": False,
+            "onboarding_completed": False,
+            "selected_peptides": [],
+            "interested_peptides": [],
+        }
+        
+        await db.users.insert_one(user)
+        token = create_token(user_id)
+        
+        return TokenResponse(access_token=token, user=user_to_profile(user))
+        
+    except httpx.RequestError as e:
+        logger.error(f"Google auth request error: {e}")
+        raise HTTPException(status_code=500, detail="Authentication service unavailable")
+
 @api_router.get("/auth/me", response_model=UserProfile)
 async def get_me(current_user: dict = Depends(get_current_user)):
     return user_to_profile(current_user)
