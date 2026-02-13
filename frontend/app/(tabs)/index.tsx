@@ -14,7 +14,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { theme } from '../../src/utils/theme';
+import { theme, useTheme } from '../../src/utils/theme';
 import { SyringeVisual } from '../../src/components/SyringeVisual';
 import { peptidesAPI } from '../../src/services/api';
 import { useAuthStore } from '../../src/store/authStore';
@@ -30,6 +30,7 @@ const SYRINGE_SIZES = [0.5, 1] as const;
 export default function CalculatorScreen() {
   const router = useRouter();
   const { user } = useAuthStore();
+  const t = useTheme();
   const [mode, setMode] = useState<CalculatorMode>('reconstitution');
 
   // Peptide dropdown state
