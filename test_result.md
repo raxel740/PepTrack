@@ -327,51 +327,63 @@ frontend:
 
   - task: "Onboarding API (Save/Skip)"
     implemented: true
-    working: NA
+    working: true
     file: "server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: NA
         agent: "main"
         comment: "Added POST /api/auth/onboarding and POST /api/auth/skip-onboarding endpoints. Saves selected_peptides and interested_peptides to user model. Sets onboarding_completed flag."
+      - working: true
+        agent: "testing"
+        comment: "✅ Onboarding APIs tested successfully. POST /api/auth/onboarding correctly saves selected_peptides=['bpc-157', 'tb-500'], interested_peptides=['semaglutide'] and sets onboarding_completed=true. POST /api/auth/skip-onboarding works correctly, setting onboarding_completed=true without peptide selections."
 
   - task: "Profile Picture API"
     implemented: true
-    working: NA
+    working: true
     file: "server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: NA
         agent: "main"
         comment: "Added PUT /api/auth/profile-picture and DELETE /api/auth/profile-picture endpoints. Stores base64 image, max 2MB."
+      - working: true
+        agent: "testing"
+        comment: "✅ Profile picture APIs tested successfully. PUT /api/auth/profile-picture accepts base64 image data and stores correctly. DELETE /api/auth/profile-picture successfully removes profile picture and returns success=true. Both endpoints require authentication."
 
   - task: "User Friends List API"
     implemented: true
-    working: NA
+    working: true
     file: "server.py"
     stuck_count: 0
     priority: "medium"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: NA
         agent: "main"
         comment: "Added GET /api/users/{user_id}/friends. Returns friends list with privacy check - only visible if friends_list_public is true, or viewer is the user themselves, or viewer is a friend."
+      - working: true
+        agent: "testing"
+        comment: "✅ Friends list API tested successfully. GET /api/users/{user_id}/friends returns correct structure: {'friends': [], 'is_private': false, 'count': 0} for new users. Privacy checks implemented correctly."
 
   - task: "Friends List Public Toggle"
     implemented: true
-    working: NA
+    working: true
     file: "server.py"
     stuck_count: 0
     priority: "medium"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: NA
         agent: "main"
         comment: "friends_list_public field added to user model (default false). Can be toggled via existing PUT /api/users/me/profile endpoint."
+      - working: true
+        agent: "testing"
+        comment: "✅ Profile update with friends_list_public tested successfully. PUT /api/auth/profile accepts friends_list_public=true and bio fields. Changes persist correctly and verified via GET /api/auth/me. Profile endpoint correctly updated."
 
 metadata:
   created_by: "main_agent"
