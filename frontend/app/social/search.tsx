@@ -84,6 +84,7 @@ export default function SearchFriendsScreen() {
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.flex}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
       >
         <View style={styles.searchContainer}>
           <View style={styles.searchInputContainer}>
