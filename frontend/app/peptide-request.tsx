@@ -319,7 +319,6 @@ export default function PeptideRequestScreen() {
                   <View style={styles.requestHeader}>
                     <View style={styles.requestInfo}>
                       <Text style={styles.requestName}>{request.peptide_name}</Text>
-                      <Text style={styles.requestBy}>Requested by {request.user_name}</Text>
                     </View>
                     <TouchableOpacity
                       style={[styles.upvoteButton, hasUpvoted && styles.upvoteButtonActive]}

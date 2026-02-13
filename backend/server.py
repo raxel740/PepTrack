@@ -1241,12 +1241,23 @@ async def get_peptide_requests(current_user: dict = Depends(get_current_user)):
 
 @api_router.get("/peptide-requests/all")
 async def get_all_peptide_requests(current_user: dict = Depends(get_current_user)):
-    """Get all pending peptide requests (for community view)"""
+    """Get all pending peptide requests (for community view) - requestor identity hidden"""
     requests = await db.peptide_requests.find({
         "status": "pending"
     }).sort("created_at", -1).to_list(100)
     
-    return [PeptideRequest(**r) for r in requests]
+    # Hide requestor identity for privacy - only show peptide info
+    return [{
+        "id": r["id"],
+        "peptide_name": r["peptide_name"],
+        "description": r.get("description"),
+        "common_dose_range": r.get("common_dose_range"),
+        "category": r.get("category"),
+        "notes": r.get("notes"),
+        "status": r["status"],
+        "created_at": r["created_at"].isoformat() if isinstance(r["created_at"], datetime) else r["created_at"],
+        "upvotes": r.get("upvotes", [])
+    } for r in requests]
 
 @api_router.post("/peptide-requests/{request_id}/upvote")
 async def upvote_peptide_request(request_id: str, current_user: dict = Depends(get_current_user)):
