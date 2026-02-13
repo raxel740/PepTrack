@@ -476,26 +476,42 @@ async def get_friends(current_user: dict = Depends(get_current_user)):
         else:
             friend_ids.append(req["from_user_id"])
     
+    if not friend_ids:
+        return []
+    
     friends = await db.users.find({"id": {"$in": friend_ids}}).to_list(1000)
     
-    # Get friend activity data
+    # Batch fetch all friend data to avoid N+1 queries
+    week_start = (datetime.utcnow() - timedelta(days=7)).strftime("%Y-%m-%d")
+    
+    # Batch get doses count for all friends
+    doses_pipeline = [
+        {"$match": {"user_id": {"$in": friend_ids}, "scheduled_date": {"$gte": week_start}}},
+        {"$group": {"_id": "$user_id", "count": {"$sum": 1}}}
+    ]
+    doses_results = await db.doses.aggregate(doses_pipeline).to_list(1000)
+    doses_by_user = {d["_id"]: d["count"] for d in doses_results}
+    
+    # Batch get protocols for all friends
+    all_protocols = await db.protocols.find({
+        "user_id": {"$in": friend_ids},
+        "is_active": True
+    }).to_list(1000)
+    protocols_by_user = {}
+    for p in all_protocols:
+        if p["user_id"] not in protocols_by_user:
+            protocols_by_user[p["user_id"]] = []
+        protocols_by_user[p["user_id"]].append(p)
+    
+    # Build friend activity data
     result = []
     for friend in friends:
-        # Get this week's doses
-        week_start = (datetime.utcnow() - timedelta(days=7)).strftime("%Y-%m-%d")
-        doses_this_week = await db.doses.count_documents({
-            "user_id": friend["id"],
-            "scheduled_date": {"$gte": week_start}
-        })
+        friend_id = friend["id"]
+        doses_this_week = doses_by_user.get(friend_id, 0)
         
-        # Get active protocols
-        protocols = await db.protocols.find({
-            "user_id": friend["id"],
-            "is_active": True
-        }).to_list(10)
-        
+        # Get peptide names from protocols
         peptide_names = []
-        for p in protocols:
+        for p in protocols_by_user.get(friend_id, []):
             for pep in p.get("peptides", []):
                 if pep.get("peptide_name") not in peptide_names:
                     peptide_names.append(pep.get("peptide_name"))
