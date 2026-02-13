@@ -228,8 +228,9 @@ export default function ProtocolScreen() {
             </TouchableOpacity>
             
             {protocols.length > 0 ? (
-              protocols.map((protocol) => (
-                <View key={protocol.id} style={styles.protocolCard}>
+              protocols.map((protocol, index) => (
+                <AnimatedCard key={protocol.id} delay={100 + index * 60}>
+                  <View style={styles.protocolCard}>
                   <View style={styles.protocolHeader}>
                     <View style={styles.protocolInfo}>
                       <Text style={styles.protocolName}>{protocol.name}</Text>
