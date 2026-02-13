@@ -1,4 +1,6 @@
-export const theme = {
+import { useThemeStore, THEME_PRESETS } from '../store/themeStore';
+
+const baseTheme = {
   colors: {
     background: '#0D0D0D',
     card: '#1A1A1A',
@@ -39,3 +41,38 @@ export const theme = {
     xxxl: 32,
   },
 };
+
+// Static theme for imports that don't use hooks (StyleSheet.create, etc.)
+// This is a default that gets overridden at runtime by getTheme()
+export const theme = baseTheme;
+
+// Dynamic theme getter - call this inside components
+export function getTheme() {
+  const preset = useThemeStore.getState().getPreset();
+  return {
+    ...baseTheme,
+    colors: {
+      ...baseTheme.colors,
+      accent: preset.accent,
+      accentDark: preset.accentDark,
+      success: preset.success,
+      warning: preset.warning,
+    },
+  };
+}
+
+// Hook for reactive theme in components
+export function useTheme() {
+  const presetId = useThemeStore((s) => s.activePresetId);
+  const preset = THEME_PRESETS.find(p => p.id === presetId) || THEME_PRESETS[0];
+  return {
+    ...baseTheme,
+    colors: {
+      ...baseTheme.colors,
+      accent: preset.accent,
+      accentDark: preset.accentDark,
+      success: preset.success,
+      warning: preset.warning,
+    },
+  };
+}
