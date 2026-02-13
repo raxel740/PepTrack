@@ -227,6 +227,39 @@ def user_to_profile(user: dict) -> UserProfile:
         interested_peptides=user.get("interested_peptides", []),
     )
 
+# ============== PUSH NOTIFICATION HELPER ==============
+
+async def send_expo_push_notification(push_token: str, title: str, body: str, data: dict = None):
+    """Send a push notification via Expo's push notification service"""
+    if not push_token or not push_token.startswith("ExponentPushToken"):
+        logger.info(f"Invalid or missing push token: {push_token}")
+        return False
+    
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.post(
+                "https://exp.host/--/api/v2/push/send",
+                json={
+                    "to": push_token,
+                    "sound": "default",
+                    "title": title,
+                    "body": body,
+                    "data": data or {},
+                    "priority": "high",
+                },
+                headers={"Content-Type": "application/json"},
+                timeout=10.0
+            )
+            if response.status_code == 200:
+                logger.info(f"Push notification sent successfully to {push_token[:20]}...")
+                return True
+            else:
+                logger.error(f"Push notification failed: {response.text}")
+                return False
+    except Exception as e:
+        logger.error(f"Error sending push notification: {e}")
+        return False
+
 # ============== AUTH ROUTES ==============
 
 @api_router.post("/auth/register", response_model=TokenResponse)
