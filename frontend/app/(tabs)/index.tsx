@@ -373,9 +373,9 @@ export default function CalculatorScreen() {
 
               {/* Result */}
               {doseValue > 0 && (
-                <View style={styles.resultCard}>
+                <View style={[styles.resultCard, { borderColor: t.colors.accent }]}>
                   <Text style={styles.resultLabel}>Draw Amount</Text>
-                  <Text style={styles.resultValue}>
+                  <Text style={[styles.resultValue, { color: t.colors.accent }]}>
                     {unitsToInject.toFixed(1)} units
                   </Text>
                   <Text style={styles.resultSubtext}>
