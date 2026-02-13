@@ -458,4 +458,32 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.xs,
     marginTop: theme.spacing.xs,
   },
+  colorGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    padding: theme.spacing.md,
+    gap: theme.spacing.md,
+    justifyContent: 'flex-start',
+  },
+  colorOption: {
+    alignItems: 'center',
+    width: 68,
+  },
+  colorSwatch: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 6,
+  },
+  colorSwatchActive: {
+    borderWidth: 3,
+    borderColor: '#FFFFFF',
+  },
+  colorLabel: {
+    color: theme.colors.textSecondary,
+    fontSize: 10,
+    textAlign: 'center',
+  },
 });
