@@ -277,6 +277,7 @@ export default function ProtocolScreen() {
                     ))}
                   </View>
                 </View>
+              </AnimatedCard>
               ))
             ) : (
               <View style={styles.emptyState}>
