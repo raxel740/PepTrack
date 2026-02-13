@@ -294,7 +294,7 @@ export default function CalculatorScreen() {
                         }}
                       >
                         <Ionicons name="add-circle-outline" size={16} color={theme.colors.accent} />
-                        <Text style={styles.requestPeptideText}>Can't find your peptide? Request it</Text>
+                        <Text style={styles.requestPeptideText}>Cannot find your peptide? Request it</Text>
                       </TouchableOpacity>
                     </ScrollView>
                   </View>

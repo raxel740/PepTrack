@@ -106,7 +106,7 @@ export default function LoginScreen() {
             </TouchableOpacity>
             
             <View style={styles.signupContainer}>
-              <Text style={styles.signupText}>Don't have an account? </Text>
+              <Text style={styles.signupText}>Do not have an account? </Text>
               <Link href="/auth/register" asChild>
                 <TouchableOpacity>
                   <Text style={styles.signupLink}>Sign Up</Text>

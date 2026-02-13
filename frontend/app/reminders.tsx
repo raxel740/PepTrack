@@ -358,7 +358,7 @@ export default function RemindersScreen() {
           </View>
           <View style={styles.infoItem}>
             <Ionicons name="alarm" size={16} color={theme.colors.warning} />
-            <Text style={styles.infoText}>Smart nudge 30 min later if dose isn't logged</Text>
+            <Text style={styles.infoText}>Smart nudge 30 min later if dose is not logged</Text>
           </View>
           <View style={styles.infoItem}>
             <Ionicons name="checkmark-circle" size={16} color={theme.colors.success} />
