@@ -1386,6 +1386,156 @@ async def get_user_friends(user_id: str, current_user: dict = Depends(get_curren
 async def root():
     return {"message": "PepTrack API v1.0", "status": "healthy"}
 
+# ============== ANALYTICS ROUTES ==============
+
+@api_router.get("/analytics/dose-history")
+async def get_dose_history(
+    start_date: str,
+    end_date: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get daily dose counts for a date range"""
+    doses = await db.doses.find({
+        "user_id": current_user["id"],
+        "scheduled_date": {"$gte": start_date, "$lte": end_date}
+    }, {"scheduled_date": 1, "peptide_name": 1, "dose_mcg": 1, "_id": 0}).to_list(10000)
+
+    # Group by date
+    daily_counts: Dict[str, int] = {}
+    peptide_counts: Dict[str, int] = {}
+    for d in doses:
+        date = d["scheduled_date"]
+        daily_counts[date] = daily_counts.get(date, 0) + 1
+        pname = d.get("peptide_name", "Unknown")
+        peptide_counts[pname] = peptide_counts.get(pname, 0) + 1
+
+    # Fill missing dates with 0
+    from datetime import date as date_type
+    start = datetime.strptime(start_date, "%Y-%m-%d").date()
+    end = datetime.strptime(end_date, "%Y-%m-%d").date()
+    filled = []
+    current = start
+    while current <= end:
+        ds = current.strftime("%Y-%m-%d")
+        filled.append({"date": ds, "count": daily_counts.get(ds, 0)})
+        current += timedelta(days=1)
+
+    # Get active protocols for expected daily count
+    protocols = await db.protocols.find({
+        "user_id": current_user["id"],
+        "is_active": True
+    }).to_list(100)
+    expected_daily = sum(len(p.get("peptides", [])) for p in protocols) or 1
+
+    total_doses = len(doses)
+    total_days = (end - start).days + 1
+    days_with_doses = sum(1 for d in filled if d["count"] > 0)
+    adherence = round((days_with_doses / total_days) * 100, 1) if total_days > 0 else 0
+
+    # Top peptides
+    top_peptides = sorted(peptide_counts.items(), key=lambda x: x[1], reverse=True)[:5]
+
+    # Best day of week
+    dow_counts = [0] * 7
+    dow_totals = [0] * 7
+    for d in filled:
+        dt = datetime.strptime(d["date"], "%Y-%m-%d")
+        dow = dt.weekday()
+        dow_totals[dow] += 1
+        dow_counts[dow] += d["count"]
+    dow_names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    dow_avg = [round(dow_counts[i] / max(1, dow_totals[i]), 1) for i in range(7)]
+    best_day_idx = dow_avg.index(max(dow_avg))
+
+    return {
+        "daily_data": filled,
+        "summary": {
+            "total_doses": total_doses,
+            "total_days": total_days,
+            "days_with_doses": days_with_doses,
+            "adherence_percent": adherence,
+            "expected_daily": expected_daily,
+            "top_peptides": [{"name": n, "count": c} for n, c in top_peptides],
+            "best_day": dow_names[best_day_idx],
+            "doses_by_day_of_week": [{"day": dow_names[i], "avg": dow_avg[i]} for i in range(7)],
+        }
+    }
+
+@api_router.get("/analytics/share-card")
+async def get_share_card(
+    period: str = "7d",
+    current_user: dict = Depends(get_current_user)
+):
+    """Generate shareable stats for the user"""
+    today = datetime.utcnow().date()
+    if period == "7d":
+        start = today - timedelta(days=6)
+    elif period == "30d":
+        start = today - timedelta(days=29)
+    elif period == "90d":
+        start = today - timedelta(days=89)
+    else:
+        start = today - timedelta(days=6)
+
+    start_str = start.strftime("%Y-%m-%d")
+    end_str = today.strftime("%Y-%m-%d")
+
+    doses = await db.doses.count_documents({
+        "user_id": current_user["id"],
+        "scheduled_date": {"$gte": start_str, "$lte": end_str}
+    })
+
+    unique_dates = await db.doses.distinct("scheduled_date", {
+        "user_id": current_user["id"],
+        "scheduled_date": {"$gte": start_str, "$lte": end_str}
+    })
+
+    total_days = (today - start).days + 1
+    adherence = round((len(unique_dates) / total_days) * 100, 1) if total_days > 0 else 0
+
+    return {
+        "display_name": current_user["display_name"],
+        "period": period,
+        "total_doses": doses,
+        "active_days": len(unique_dates),
+        "total_days": total_days,
+        "adherence_percent": adherence,
+        "current_streak": current_user.get("current_streak", 0),
+        "longest_streak": current_user.get("longest_streak", 0),
+    }
+
+# ============== REMINDER PREFERENCES ROUTES ==============
+
+@api_router.get("/reminders")
+async def get_reminders(current_user: dict = Depends(get_current_user)):
+    """Get user's reminder settings"""
+    reminders = await db.reminders.find(
+        {"user_id": current_user["id"]},
+        {"_id": 0}
+    ).to_list(100)
+    return reminders
+
+@api_router.put("/reminders")
+async def update_reminders(
+    reminders: List[Dict[str, Any]],
+    current_user: dict = Depends(get_current_user)
+):
+    """Save user's reminder settings (bulk upsert)"""
+    await db.reminders.delete_many({"user_id": current_user["id"]})
+    if reminders:
+        docs = []
+        for r in reminders:
+            docs.append({
+                "user_id": current_user["id"],
+                "peptide_id": r.get("peptide_id", ""),
+                "peptide_name": r.get("peptide_name", ""),
+                "time": r.get("time", "08:00"),
+                "enabled": r.get("enabled", True),
+                "updated_at": datetime.utcnow().isoformat()
+            })
+        await db.reminders.insert_many(docs)
+    return {"success": True, "count": len(reminders)}
+
 @api_router.get("/health")
 async def health():
     return {"status": "healthy", "database": "connected"}
