@@ -48,7 +48,7 @@ export default function RegisterScreen() {
     setLoading(true);
     try {
       await register(email.trim(), password, displayName.trim());
-      router.replace('/(tabs)');
+      router.replace('/onboarding');
     } catch (error: any) {
       const message = error.response?.data?.detail || 'Registration failed';
       Alert.alert('Error', message);
