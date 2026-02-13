@@ -83,6 +83,7 @@ class UserUpdate(BaseModel):
     allow_motivations: Optional[bool] = None
     friends_list_public: Optional[bool] = None
     profile_picture: Optional[str] = None
+    push_token: Optional[str] = None  # Expo push token for notifications
 
 class OnboardingData(BaseModel):
     selected_peptides: List[str] = []  # peptide IDs currently using
