@@ -956,6 +956,109 @@ async def seed_peptides():
     
     return {"message": f"Seeded {len(peptides)} peptides", "count": len(peptides)}
 
+# ============== PEPTIDE REQUEST ROUTES ==============
+
+class PeptideRequest(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    user_name: str
+    peptide_name: str
+    description: Optional[str] = None
+    common_dose_range: Optional[str] = None
+    category: Optional[str] = None
+    notes: Optional[str] = None
+    status: str = "pending"  # pending, approved, rejected
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+class PeptideRequestCreate(BaseModel):
+    peptide_name: str
+    description: Optional[str] = None
+    common_dose_range: Optional[str] = None
+    category: Optional[str] = None
+    notes: Optional[str] = None
+
+@api_router.post("/peptide-requests", response_model=PeptideRequest)
+async def submit_peptide_request(
+    request_data: PeptideRequestCreate,
+    current_user: dict = Depends(get_current_user)
+):
+    """Submit a request to add a new peptide to the database"""
+    # Check if peptide already exists
+    existing = await db.peptides.find_one({
+        "name": {"$regex": f"^{request_data.peptide_name}$", "$options": "i"}
+    })
+    if existing:
+        raise HTTPException(status_code=400, detail="This peptide already exists in the database")
+    
+    # Check if there's already a pending request for this peptide
+    pending = await db.peptide_requests.find_one({
+        "peptide_name": {"$regex": f"^{request_data.peptide_name}$", "$options": "i"},
+        "status": "pending"
+    })
+    if pending:
+        raise HTTPException(status_code=400, detail="A request for this peptide is already pending")
+    
+    request = PeptideRequest(
+        user_id=current_user["id"],
+        user_name=current_user["display_name"],
+        peptide_name=request_data.peptide_name,
+        description=request_data.description,
+        common_dose_range=request_data.common_dose_range,
+        category=request_data.category,
+        notes=request_data.notes
+    )
+    
+    await db.peptide_requests.insert_one(request.dict())
+    return request
+
+@api_router.get("/peptide-requests")
+async def get_peptide_requests(current_user: dict = Depends(get_current_user)):
+    """Get all peptide requests (user sees their own, shows count of total pending)"""
+    # Get user's own requests
+    user_requests = await db.peptide_requests.find({
+        "user_id": current_user["id"]
+    }).sort("created_at", -1).to_list(100)
+    
+    # Get total pending count
+    pending_count = await db.peptide_requests.count_documents({"status": "pending"})
+    
+    return {
+        "my_requests": [PeptideRequest(**r) for r in user_requests],
+        "total_pending": pending_count
+    }
+
+@api_router.get("/peptide-requests/all")
+async def get_all_peptide_requests(current_user: dict = Depends(get_current_user)):
+    """Get all pending peptide requests (for community view)"""
+    requests = await db.peptide_requests.find({
+        "status": "pending"
+    }).sort("created_at", -1).to_list(100)
+    
+    return [PeptideRequest(**r) for r in requests]
+
+@api_router.post("/peptide-requests/{request_id}/upvote")
+async def upvote_peptide_request(request_id: str, current_user: dict = Depends(get_current_user)):
+    """Upvote a peptide request to show interest"""
+    request = await db.peptide_requests.find_one({"id": request_id})
+    if not request:
+        raise HTTPException(status_code=404, detail="Request not found")
+    
+    # Check if user already upvoted
+    upvotes = request.get("upvotes", [])
+    if current_user["id"] in upvotes:
+        # Remove upvote
+        upvotes.remove(current_user["id"])
+    else:
+        # Add upvote
+        upvotes.append(current_user["id"])
+    
+    await db.peptide_requests.update_one(
+        {"id": request_id},
+        {"$set": {"upvotes": upvotes}}
+    )
+    
+    return {"upvote_count": len(upvotes), "user_upvoted": current_user["id"] in upvotes}
+
 # ============== ROOT ROUTE ==============
 
 @api_router.get("/")
