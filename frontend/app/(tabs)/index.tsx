@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { theme } from '../../src/utils/theme';
 import { SyringeVisual } from '../../src/components/SyringeVisual';
 import { peptidesAPI } from '../../src/services/api';
