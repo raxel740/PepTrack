@@ -4,6 +4,7 @@ export interface User {
   display_name: string;
   bio?: string;
   avatar?: string | null;
+  profile_picture?: string | null;
   total_doses_logged: number;
   longest_streak: number;
   current_streak: number;
@@ -13,6 +14,10 @@ export interface User {
   show_only_streak_data: boolean;
   appear_on_leaderboards: boolean;
   allow_motivations: boolean;
+  friends_list_public: boolean;
+  onboarding_completed: boolean;
+  selected_peptides: string[];
+  interested_peptides: string[];
 }
 
 export interface Peptide {
