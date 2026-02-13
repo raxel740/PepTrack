@@ -116,16 +116,16 @@ export default function CalculatorScreen() {
     ? (parseFloat(customBacVolume) || 0)
     : (bacVolume || 0);
 
-  // Reconstitution calculations
-  const concentrationPerUnit = effectiveBacVolume > 0
-    ? (effectiveVialSize * 1000) / (effectiveBacVolume * 100)
+  // Reconstitution calculations — concentration in mcg per mL
+  const concentrationPerML = effectiveBacVolume > 0
+    ? (effectiveVialSize * 1000) / effectiveBacVolume
     : 0;
 
-  // Dosage calculations
-  const concentration = customConcentration ? parseFloat(customConcentration) : concentrationPerUnit;
+  // Dosage calculations — all in mL
+  const concentration = customConcentration ? parseFloat(customConcentration) : concentrationPerML;
   const doseValue = parseFloat(desiredDose) || 0;
-  const unitsToInject = concentration > 0 ? doseValue / concentration : 0;
-  const mlToInject = unitsToInject / 100;
+  const mlToInject = concentration > 0 ? doseValue / concentration : 0;
+  const unitsEquivalent = mlToInject * 100; // syringe unit marks (1 unit = 0.01 mL)
 
   const handleVialSelect = (size: number) => {
     setVialSize(size);
@@ -309,9 +309,9 @@ export default function CalculatorScreen() {
                   <View style={[styles.resultCard, { borderColor: t.colors.accent }]}>
                     <Text style={styles.resultLabel}>Concentration</Text>
                     <Text style={[styles.resultValue, { color: t.colors.accent }]}>
-                      {concentrationPerUnit.toFixed(1)} mcg
+                      {concentrationPerML.toFixed(1)} mcg/mL
                     </Text>
-                    <Text style={styles.resultSubtext}>per 0.01mL (1 unit on insulin syringe)</Text>
+                    <Text style={styles.resultSubtext}>per milliliter of reconstituted solution</Text>
                   </View>
                 </AnimatedCard>
               )}
@@ -320,8 +320,9 @@ export default function CalculatorScreen() {
                 <View style={styles.infoCard}>
                   <Ionicons name="information-circle" size={20} color={theme.colors.accent} />
                   <Text style={styles.infoText}>
-                    Mix {effectiveBacVolume}mL BAC water with {effectiveVialSize}mg peptide.
-                    Each unit mark on your insulin syringe = {concentrationPerUnit.toFixed(1)} mcg.
+                    Mix {effectiveBacVolume} mL BAC water with {effectiveVialSize} mg peptide.{'\n'}
+                    Concentration: {concentrationPerML.toFixed(1)} mcg/mL.{'\n'}
+                    Each 0.01 mL mark = {(concentrationPerML / 100).toFixed(2)} mcg.
                   </Text>
                 </View>
               )}
@@ -330,10 +331,10 @@ export default function CalculatorScreen() {
             <>
               {/* Concentration Input */}
               <View style={styles.section}>
-                <Text style={styles.sectionTitle}>Your Concentration (mcg per unit)</Text>
+                <Text style={styles.sectionTitle}>Your Concentration (mcg/mL)</Text>
                 <TextInput
                   style={styles.input}
-                  placeholder={`Default: ${concentrationPerUnit.toFixed(1)}`}
+                  placeholder={`Default: ${concentrationPerML.toFixed(1)} mcg/mL`}
                   placeholderTextColor={theme.colors.textMuted}
                   keyboardType="decimal-pad"
                   value={customConcentration}
@@ -394,10 +395,10 @@ export default function CalculatorScreen() {
                   <View style={[styles.resultCard, { borderColor: t.colors.accent }]}>
                     <Text style={styles.resultLabel}>Draw Amount</Text>
                     <Text style={[styles.resultValue, { color: t.colors.accent }]}>
-                      {unitsToInject.toFixed(1)} units
+                      {mlToInject.toFixed(2)} mL
                     </Text>
                     <Text style={styles.resultSubtext}>
-                      {(mlToInject * 1000).toFixed(2)} µL / {mlToInject.toFixed(4)} mL
+                      {unitsEquivalent.toFixed(1)} units ({(mlToInject * 1000).toFixed(1)} µL)
                     </Text>
                   </View>
                 </AnimatedCard>
