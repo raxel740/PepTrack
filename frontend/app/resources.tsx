@@ -87,7 +87,7 @@ export default function ResourcesScreen() {
             <Text style={styles.bulletItem}>• No COA provided or COA looks altered/fake</Text>
             <Text style={styles.bulletItem}>• Prices significantly below market rate</Text>
             <Text style={styles.bulletItem}>• Unusual powder color or texture</Text>
-            <Text style={styles.bulletItem}>• Peptide doesn't dissolve properly in BAC water</Text>
+            <Text style={styles.bulletItem}>• Peptide doesn&apos;t dissolve properly in BAC water</Text>
             <Text style={styles.bulletItem}>• No batch/lot numbers on vials</Text>
             <Text style={styles.bulletItem}>• Broken or missing seals on vials</Text>
           </View>
@@ -113,7 +113,7 @@ export default function ResourcesScreen() {
           <View style={styles.warningBox}>
             <Ionicons name="alert-circle" size={20} color={theme.colors.error} />
             <Text style={styles.warningText}>
-              If you suspect you've received a counterfeit product, discontinue use immediately and consult a healthcare provider.
+              If you suspect you&apos;ve received a counterfeit product, discontinue use immediately and consult a healthcare provider.
             </Text>
           </View>
         </View>
@@ -184,7 +184,7 @@ export default function ResourcesScreen() {
 
           <Text style={styles.subheading}>Research Peptides</Text>
           <Text style={styles.paragraph}>
-            Many peptides are sold legally as "research chemicals" not for human consumption:
+            Many peptides are sold legally as &quot;research chemicals&quot; not for human consumption:
           </Text>
           <View style={styles.bulletList}>
             <Text style={styles.bulletItem}>• BPC-157, TB-500, and most healing peptides</Text>
