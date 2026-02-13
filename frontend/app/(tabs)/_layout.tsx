@@ -35,9 +35,19 @@ export default function TabLayout() {
       <Tabs.Screen
         name="protocol"
         options={{
-          title: 'My Protocol',
+          title: 'Protocol',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="calendar-outline" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="analytics"
+        options={{
+          title: 'Analytics',
+          headerShown: false,
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="bar-chart-outline" size={size} color={color} />
           ),
         }}
       />
