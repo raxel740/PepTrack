@@ -200,7 +200,7 @@ export default function ProfileScreen() {
             {user.profile_picture ? (
               <Image source={{ uri: user.profile_picture }} style={styles.avatarImage} />
             ) : (
-              <View style={styles.avatar}>
+              <View style={[styles.avatar, { backgroundColor: t.colors.accent }]}>
                 <Text style={styles.avatarText}>
                   {user.display_name.charAt(0).toUpperCase()}
                 </Text>
