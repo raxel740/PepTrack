@@ -8,6 +8,8 @@ import {
   TextInput,
   Platform,
   KeyboardAvoidingView,
+  Modal,
+  FlatList,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -15,6 +17,7 @@ import { useRouter } from 'expo-router';
 import { theme } from '../../src/utils/theme';
 import { SyringeVisual } from '../../src/components/SyringeVisual';
 import { peptidesAPI } from '../../src/services/api';
+import { useAuthStore } from '../../src/store/authStore';
 import { Peptide } from '../../src/types';
 
 type CalculatorMode = 'reconstitution' | 'dosage';
@@ -26,8 +29,15 @@ const SYRINGE_SIZES = [0.5, 1] as const;
 
 export default function CalculatorScreen() {
   const router = useRouter();
+  const { user } = useAuthStore();
   const [mode, setMode] = useState<CalculatorMode>('reconstitution');
-  
+
+  // Peptide dropdown state
+  const [peptides, setPeptides] = useState<Peptide[]>([]);
+  const [selectedPeptide, setSelectedPeptide] = useState<Peptide | null>(null);
+  const [showPeptideModal, setShowPeptideModal] = useState(false);
+  const [peptideSearch, setPeptideSearch] = useState('');
+
   // Reconstitution state
   const [vialSize, setVialSize] = useState<number | null>(5);
   const [customVialSize, setCustomVialSize] = useState('');
@@ -35,20 +45,16 @@ export default function CalculatorScreen() {
   const [bacVolume, setBacVolume] = useState<number | null>(2);
   const [customBacVolume, setCustomBacVolume] = useState('');
   const [showCustomBac, setShowCustomBac] = useState(false);
-  
+
   // Dosage state
-  const [peptides, setPeptides] = useState<Peptide[]>([]);
-  const [selectedPeptide, setSelectedPeptide] = useState<Peptide | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [showSearch, setShowSearch] = useState(false);
   const [desiredDose, setDesiredDose] = useState('');
   const [customConcentration, setCustomConcentration] = useState('');
   const [syringeSize, setSyringeSize] = useState<0.5 | 1>(0.5);
-  
+
   useEffect(() => {
     loadPeptides();
   }, []);
-  
+
   const loadPeptides = async () => {
     try {
       const data = await peptidesAPI.getAll();
@@ -57,54 +63,85 @@ export default function CalculatorScreen() {
       console.error('Failed to load peptides:', error);
     }
   };
-  
+
+  // Sort peptides: user's selected first, then interested, then rest
+  const sortedPeptides = (() => {
+    const userSelected = user?.selected_peptides || [];
+    const userInterested = user?.interested_peptides || [];
+
+    return [...peptides].sort((a, b) => {
+      const aInSelected = userSelected.includes(a.id);
+      const bInSelected = userSelected.includes(b.id);
+      const aInInterested = userInterested.includes(a.id);
+      const bInInterested = userInterested.includes(b.id);
+
+      if (aInSelected && !bInSelected) return -1;
+      if (!aInSelected && bInSelected) return 1;
+      if (aInInterested && !bInInterested) return -1;
+      if (!aInInterested && bInInterested) return 1;
+      return a.name.localeCompare(b.name);
+    });
+  })();
+
+  const filteredPeptides = peptideSearch
+    ? sortedPeptides.filter(p =>
+        p.name.toLowerCase().includes(peptideSearch.toLowerCase()) ||
+        p.category.toLowerCase().includes(peptideSearch.toLowerCase())
+      )
+    : sortedPeptides;
+
   // Get effective vial size (from selection or custom input)
-  const effectiveVialSize = showCustomVial 
-    ? (parseFloat(customVialSize) || 0) 
+  const effectiveVialSize = showCustomVial
+    ? (parseFloat(customVialSize) || 0)
     : (vialSize || 0);
-  
+
   // Get effective BAC volume (from selection or custom input)
-  const effectiveBacVolume = showCustomBac 
-    ? (parseFloat(customBacVolume) || 0) 
+  const effectiveBacVolume = showCustomBac
+    ? (parseFloat(customBacVolume) || 0)
     : (bacVolume || 0);
-  
+
   // Reconstitution calculations
-  const concentrationPerUnit = effectiveBacVolume > 0 
-    ? (effectiveVialSize * 1000) / (effectiveBacVolume * 100) 
-    : 0; // mcg per 0.01mL (1 unit)
-  
+  const concentrationPerUnit = effectiveBacVolume > 0
+    ? (effectiveVialSize * 1000) / (effectiveBacVolume * 100)
+    : 0;
+
   // Dosage calculations
   const concentration = customConcentration ? parseFloat(customConcentration) : concentrationPerUnit;
   const doseValue = parseFloat(desiredDose) || 0;
   const unitsToInject = concentration > 0 ? doseValue / concentration : 0;
   const mlToInject = unitsToInject / 100;
-  
-  const filteredPeptides = peptides.filter(p =>
-    p.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-  
+
   const handleVialSelect = (size: number) => {
     setVialSize(size);
     setShowCustomVial(false);
     setCustomVialSize('');
   };
-  
+
   const handleCustomVialToggle = () => {
     setShowCustomVial(true);
     setVialSize(null);
   };
-  
+
   const handleBacSelect = (vol: number) => {
     setBacVolume(vol);
     setShowCustomBac(false);
     setCustomBacVolume('');
   };
-  
+
   const handleCustomBacToggle = () => {
     setShowCustomBac(true);
     setBacVolume(null);
   };
-  
+
+  const handleSelectPeptide = (peptide: Peptide) => {
+    setSelectedPeptide(peptide);
+    setShowPeptideModal(false);
+    setPeptideSearch('');
+  };
+
+  const userSelected = user?.selected_peptides || [];
+  const userInterested = user?.interested_peptides || [];
+
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <KeyboardAvoidingView
@@ -112,6 +149,34 @@ export default function CalculatorScreen() {
         style={styles.flex}
       >
         <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+          {/* Peptide Selector Dropdown */}
+          <TouchableOpacity
+            style={styles.peptideSelector}
+            onPress={() => setShowPeptideModal(true)}
+          >
+            <View style={styles.peptideSelectorLeft}>
+              <Ionicons name="flask" size={20} color={theme.colors.accent} />
+              <View>
+                <Text style={styles.peptideSelectorLabel}>Peptide</Text>
+                <Text style={styles.peptideSelectorValue}>
+                  {selectedPeptide ? selectedPeptide.name : 'Select a peptide...'}
+                </Text>
+              </View>
+            </View>
+            <Ionicons name="chevron-down" size={20} color={theme.colors.textSecondary} />
+          </TouchableOpacity>
+
+          {/* Selected Peptide Info */}
+          {selectedPeptide && (
+            <View style={styles.peptideInfoBar}>
+              <View style={styles.peptideInfoChip}>
+                <Text style={styles.peptideInfoChipText}>{selectedPeptide.category}</Text>
+              </View>
+              <Text style={styles.peptideInfoDose}>{selectedPeptide.common_dose_range}</Text>
+              <Text style={styles.peptideInfoFreq}>{selectedPeptide.frequency}</Text>
+            </View>
+          )}
+
           {/* Mode Toggle */}
           <View style={styles.modeToggle}>
             <TouchableOpacity
@@ -131,7 +196,7 @@ export default function CalculatorScreen() {
               </Text>
             </TouchableOpacity>
           </View>
-          
+
           {mode === 'reconstitution' ? (
             <>
               {/* Vial Size */}
@@ -153,10 +218,10 @@ export default function CalculatorScreen() {
                     style={[styles.optionButton, styles.customButton, showCustomVial && styles.optionButtonActive]}
                     onPress={handleCustomVialToggle}
                   >
-                    <Ionicons 
-                      name="create-outline" 
-                      size={16} 
-                      color={showCustomVial ? theme.colors.background : theme.colors.accent} 
+                    <Ionicons
+                      name="create-outline"
+                      size={16}
+                      color={showCustomVial ? theme.colors.background : theme.colors.accent}
                     />
                     <Text style={[styles.optionText, showCustomVial && styles.optionTextActive]}>
                       Other
@@ -177,7 +242,7 @@ export default function CalculatorScreen() {
                   </View>
                 )}
               </View>
-              
+
               {/* BAC Water Volume */}
               <View style={styles.section}>
                 <Text style={styles.sectionTitle}>BAC Water Volume (mL)</Text>
@@ -197,10 +262,10 @@ export default function CalculatorScreen() {
                     style={[styles.optionButton, styles.customButton, showCustomBac && styles.optionButtonActive]}
                     onPress={handleCustomBacToggle}
                   >
-                    <Ionicons 
-                      name="create-outline" 
-                      size={16} 
-                      color={showCustomBac ? theme.colors.background : theme.colors.accent} 
+                    <Ionicons
+                      name="create-outline"
+                      size={16}
+                      color={showCustomBac ? theme.colors.background : theme.colors.accent}
                     />
                     <Text style={[styles.optionText, showCustomBac && styles.optionTextActive]}>
                       Other
@@ -221,7 +286,7 @@ export default function CalculatorScreen() {
                   </View>
                 )}
               </View>
-              
+
               {/* Result */}
               {effectiveVialSize > 0 && effectiveBacVolume > 0 && (
                 <View style={styles.resultCard}>
@@ -232,7 +297,7 @@ export default function CalculatorScreen() {
                   <Text style={styles.resultSubtext}>per 0.01mL (1 unit on insulin syringe)</Text>
                 </View>
               )}
-              
+
               {effectiveVialSize > 0 && effectiveBacVolume > 0 && (
                 <View style={styles.infoCard}>
                   <Ionicons name="information-circle" size={20} color={theme.colors.accent} />
@@ -245,62 +310,6 @@ export default function CalculatorScreen() {
             </>
           ) : (
             <>
-              {/* Peptide Selection */}
-              <View style={styles.section}>
-                <Text style={styles.sectionTitle}>Select Peptide</Text>
-                <TouchableOpacity
-                  style={styles.selectButton}
-                  onPress={() => setShowSearch(!showSearch)}
-                >
-                  <Text style={styles.selectButtonText}>
-                    {selectedPeptide ? selectedPeptide.name : 'Choose peptide...'}
-                  </Text>
-                  <Ionicons
-                    name={showSearch ? 'chevron-up' : 'chevron-down'}
-                    size={20}
-                    color={theme.colors.textSecondary}
-                  />
-                </TouchableOpacity>
-                
-                {showSearch && (
-                  <View style={styles.searchContainer}>
-                    <TextInput
-                      style={styles.searchInput}
-                      placeholder="Search peptides..."
-                      placeholderTextColor={theme.colors.textMuted}
-                      value={searchQuery}
-                      onChangeText={setSearchQuery}
-                    />
-                    <ScrollView style={styles.searchResults} nestedScrollEnabled>
-                      {filteredPeptides.map((peptide) => (
-                        <TouchableOpacity
-                          key={peptide.id}
-                          style={styles.searchResultItem}
-                          onPress={() => {
-                            setSelectedPeptide(peptide);
-                            setShowSearch(false);
-                            setSearchQuery('');
-                          }}
-                        >
-                          <Text style={styles.searchResultText}>{peptide.name}</Text>
-                          <Text style={styles.searchResultSubtext}>{peptide.common_dose_range}</Text>
-                        </TouchableOpacity>
-                      ))}
-                      <TouchableOpacity
-                        style={styles.requestPeptideLink}
-                        onPress={() => {
-                          setShowSearch(false);
-                          router.push('/peptide-request');
-                        }}
-                      >
-                        <Ionicons name="add-circle-outline" size={16} color={theme.colors.accent} />
-                        <Text style={styles.requestPeptideText}>Cannot find your peptide? Request it</Text>
-                      </TouchableOpacity>
-                    </ScrollView>
-                  </View>
-                )}
-              </View>
-              
               {/* Concentration Input */}
               <View style={styles.section}>
                 <Text style={styles.sectionTitle}>Your Concentration (mcg per unit)</Text>
@@ -314,7 +323,7 @@ export default function CalculatorScreen() {
                 />
                 <Text style={styles.inputHint}>Leave empty to use reconstitution value</Text>
               </View>
-              
+
               {/* Desired Dose */}
               <View style={styles.section}>
                 <Text style={styles.sectionTitle}>Desired Dose (mcg)</Text>
@@ -332,7 +341,7 @@ export default function CalculatorScreen() {
                   </Text>
                 )}
               </View>
-              
+
               {/* Syringe Size */}
               <View style={styles.section}>
                 <Text style={styles.sectionTitle}>Syringe Size</Text>
@@ -350,7 +359,7 @@ export default function CalculatorScreen() {
                   ))}
                 </View>
               </View>
-              
+
               {/* Syringe Visual */}
               {doseValue > 0 && concentration > 0 && (
                 <View style={styles.syringeContainer}>
@@ -360,7 +369,7 @@ export default function CalculatorScreen() {
                   />
                 </View>
               )}
-              
+
               {/* Result */}
               {doseValue > 0 && (
                 <View style={styles.resultCard}>
@@ -377,6 +386,88 @@ export default function CalculatorScreen() {
           )}
         </ScrollView>
       </KeyboardAvoidingView>
+
+      {/* Peptide Selector Modal */}
+      <Modal visible={showPeptideModal} animationType="slide" transparent>
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Select Peptide</Text>
+              <TouchableOpacity onPress={() => { setShowPeptideModal(false); setPeptideSearch(''); }}>
+                <Ionicons name="close" size={24} color={theme.colors.text} />
+              </TouchableOpacity>
+            </View>
+
+            {/* Search */}
+            <View style={styles.modalSearchContainer}>
+              <Ionicons name="search" size={18} color={theme.colors.textMuted} />
+              <TextInput
+                style={styles.modalSearchInput}
+                placeholder="Search peptides..."
+                placeholderTextColor={theme.colors.textMuted}
+                value={peptideSearch}
+                onChangeText={setPeptideSearch}
+                autoFocus
+              />
+              {peptideSearch.length > 0 && (
+                <TouchableOpacity onPress={() => setPeptideSearch('')}>
+                  <Ionicons name="close-circle" size={18} color={theme.colors.textMuted} />
+                </TouchableOpacity>
+              )}
+            </View>
+
+            {/* Peptide List */}
+            <FlatList
+              data={filteredPeptides}
+              keyExtractor={(item) => item.id}
+              style={styles.modalList}
+              renderItem={({ item }) => {
+                const isUserPeptide = userSelected.includes(item.id);
+                const isInterested = userInterested.includes(item.id);
+                const isActive = selectedPeptide?.id === item.id;
+                return (
+                  <TouchableOpacity
+                    style={[styles.modalPeptideItem, isActive && styles.modalPeptideItemActive]}
+                    onPress={() => handleSelectPeptide(item)}
+                  >
+                    <View style={styles.modalPeptideLeft}>
+                      <Text style={[styles.modalPeptideName, isActive && styles.modalPeptideNameActive]}>
+                        {item.name}
+                      </Text>
+                      <View style={styles.modalPeptideMeta}>
+                        <Text style={styles.modalPeptideCategory}>{item.category}</Text>
+                        {isUserPeptide && (
+                          <View style={styles.myPeptideBadge}>
+                            <Text style={styles.myPeptideBadgeText}>Using</Text>
+                          </View>
+                        )}
+                        {isInterested && !isUserPeptide && (
+                          <View style={[styles.myPeptideBadge, styles.interestedBadge]}>
+                            <Text style={styles.myPeptideBadgeText}>Interested</Text>
+                          </View>
+                        )}
+                      </View>
+                    </View>
+                    <Text style={styles.modalPeptideDose}>{item.common_dose_range}</Text>
+                  </TouchableOpacity>
+                );
+              }}
+              ListFooterComponent={
+                <TouchableOpacity
+                  style={styles.requestPeptideLink}
+                  onPress={() => {
+                    setShowPeptideModal(false);
+                    router.push('/peptide-request');
+                  }}
+                >
+                  <Ionicons name="add-circle-outline" size={16} color={theme.colors.accent} />
+                  <Text style={styles.requestPeptideText}>Request a new peptide</Text>
+                </TouchableOpacity>
+              }
+            />
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
