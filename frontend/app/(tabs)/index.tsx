@@ -390,15 +390,17 @@ export default function CalculatorScreen() {
 
               {/* Result */}
               {doseValue > 0 && (
-                <View style={[styles.resultCard, { borderColor: t.colors.accent }]}>
-                  <Text style={styles.resultLabel}>Draw Amount</Text>
-                  <Text style={[styles.resultValue, { color: t.colors.accent }]}>
-                    {unitsToInject.toFixed(1)} units
-                  </Text>
-                  <Text style={styles.resultSubtext}>
-                    {(mlToInject * 1000).toFixed(2)} µL / {mlToInject.toFixed(4)} mL
-                  </Text>
-                </View>
+                <AnimatedCard delay={0}>
+                  <View style={[styles.resultCard, { borderColor: t.colors.accent }]}>
+                    <Text style={styles.resultLabel}>Draw Amount</Text>
+                    <Text style={[styles.resultValue, { color: t.colors.accent }]}>
+                      {unitsToInject.toFixed(1)} units
+                    </Text>
+                    <Text style={styles.resultSubtext}>
+                      {(mlToInject * 1000).toFixed(2)} µL / {mlToInject.toFixed(4)} mL
+                    </Text>
+                  </View>
+                </AnimatedCard>
               )}
             </>
           )}
