@@ -10,6 +10,7 @@ import {
   KeyboardAvoidingView,
   Modal,
   FlatList,
+  Animated,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -20,6 +21,7 @@ import { SyringeVisual } from '../../src/components/SyringeVisual';
 import { peptidesAPI } from '../../src/services/api';
 import { useAuthStore } from '../../src/store/authStore';
 import { Peptide } from '../../src/types';
+import { AnimatedCard } from '../../src/utils/animations';
 
 type CalculatorMode = 'reconstitution' | 'dosage';
 
