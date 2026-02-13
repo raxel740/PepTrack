@@ -549,11 +549,6 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.lg,
     fontWeight: '600',
   },
-  requestBy: {
-    color: theme.colors.textMuted,
-    fontSize: theme.fontSize.xs,
-    marginTop: 2,
-  },
   statusBadge: {
     paddingHorizontal: theme.spacing.sm,
     paddingVertical: 2,
