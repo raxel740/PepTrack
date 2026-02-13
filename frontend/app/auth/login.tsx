@@ -10,12 +10,14 @@ import {
   Alert,
   ActivityIndicator,
   ScrollView,
+  Linking,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, Link } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../../src/utils/theme';
 import { useAuthStore } from '../../src/store/authStore';
+import Constants from 'expo-constants';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -24,6 +26,7 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   
   const handleLogin = async () => {
     if (!email.trim() || !password) {
@@ -46,6 +49,28 @@ export default function LoginScreen() {
       Alert.alert('Error', message);
     } finally {
       setLoading(false);
+    }
+  };
+  
+  // REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
+  const handleGoogleLogin = async () => {
+    setGoogleLoading(true);
+    try {
+      // Get the app's origin URL dynamically
+      const backendUrl = Constants.expoConfig?.extra?.backendUrl || process.env.EXPO_PUBLIC_BACKEND_URL || '';
+      // Extract just the origin (remove /api suffix if present)
+      const origin = backendUrl.replace('/api', '').replace(/\/$/, '');
+      const redirectUrl = `${origin}/auth/callback`;
+      
+      const authUrl = `https://auth.emergentagent.com/?redirect=${encodeURIComponent(redirectUrl)}`;
+      
+      // Open in browser
+      await Linking.openURL(authUrl);
+    } catch (error) {
+      console.error('Google login error:', error);
+      Alert.alert('Error', 'Failed to open Google login');
+    } finally {
+      setGoogleLoading(false);
     }
   };
   
