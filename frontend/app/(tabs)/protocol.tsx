@@ -196,11 +196,12 @@ export default function ProtocolScreen() {
             {/* Today's Scheduled Doses */}
             {dashboard?.scheduled_today && dashboard.scheduled_today.length > 0 ? (
               dashboard.scheduled_today.map((dose, index) => (
-                <DoseCard
-                  key={`${dose.peptide_id}-${index}`}
-                  dose={dose}
-                  onLog={() => handleLogDose(dose)}
-                />
+                <AnimatedCard key={`${dose.peptide_id}-${index}`} delay={200 + index * 80}>
+                  <DoseCard
+                    dose={dose}
+                    onLog={() => handleLogDose(dose)}
+                  />
+                </AnimatedCard>
               ))
             ) : (
               <View style={styles.emptyState}>
