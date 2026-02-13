@@ -1,13 +1,15 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { theme } from '../../src/utils/theme';
+import { theme, useTheme } from '../../src/utils/theme';
 
 export default function TabLayout() {
+  const t = useTheme();
+
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: theme.colors.accent,
+        tabBarActiveTintColor: t.colors.accent,
         tabBarInactiveTintColor: theme.colors.textSecondary,
         tabBarStyle: {
           backgroundColor: theme.colors.background,
