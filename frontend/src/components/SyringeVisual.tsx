@@ -6,17 +6,15 @@ import { useTheme } from '../utils/theme';
 interface SyringeVisualProps {
   syringeSize: 0.5 | 1;
   drawAmount: number; // in mL
-  showUnits?: boolean;
+  showLabels?: boolean;
 }
 
 export const SyringeVisual: React.FC<SyringeVisualProps> = ({
   syringeSize,
   drawAmount,
-  showUnits = true,
+  showLabels = true,
 }) => {
   const t = useTheme();
-  const totalUnits = syringeSize === 0.5 ? 50 : 100;
-  const drawUnits = Math.round((drawAmount / syringeSize) * totalUnits);
   const fillPercentage = Math.min(1, Math.max(0, drawAmount / syringeSize));
 
   const animatedFill = useRef(new Animated.Value(0)).current;
@@ -48,17 +46,26 @@ export const SyringeVisual: React.FC<SyringeVisualProps> = ({
   const barrelTop = 50;
   const barrelHeight = 200;
   const barrelWidth = 52;
-  const barrelLeft = 34;
+  const barrelLeft = 40;
   const fillHeight = barrelHeight * fillPercentage;
   const drawLineY = barrelTop + barrelHeight - fillHeight;
 
-  // Generate tick marks
-  const majorTicks = syringeSize === 0.5 ? [0, 10, 20, 30, 40, 50] : [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+  // Tick configuration for tuberculin (mL) syringe
+  // Minor ticks: every 0.01 mL
   const minorTickCount = syringeSize === 0.5 ? 50 : 100;
+  // Major ticks: every 0.1 mL
+  const majorTickInterval = 10; // every 10th minor tick = 0.1 mL
+  const majorTickIndices: number[] = [];
+  for (let i = 0; i <= minorTickCount; i += majorTickInterval) {
+    majorTickIndices.push(i);
+  }
+
+  // Convert tick index to mL value
+  const indexToML = (idx: number) => (idx / minorTickCount) * syringeSize;
 
   return (
     <View style={styles.container}>
-      <Svg height={svgHeight} width={130} viewBox="0 0 130 300">
+      <Svg height={svgHeight} width={140} viewBox="0 0 140 300">
         <Defs>
           <LinearGradient id="fillGrad" x1="0" y1="0" x2="0" y2="1">
             <Stop offset="0" stopColor={t.colors.accent} stopOpacity="0.9" />
@@ -76,10 +83,10 @@ export const SyringeVisual: React.FC<SyringeVisualProps> = ({
         </Defs>
 
         {/* Plunger rod */}
-        <Rect x={56} y={5} width={8} height={barrelTop - 10} fill="#404040" rx={2} />
+        <Rect x={62} y={5} width={8} height={barrelTop - 10} fill="#404040" rx={2} />
 
         {/* Plunger flange */}
-        <Rect x={40} y={2} width={40} height={8} fill="#505050" rx={3} stroke="#606060" strokeWidth={0.5} />
+        <Rect x={46} y={2} width={40} height={8} fill="#505050" rx={3} stroke="#606060" strokeWidth={0.5} />
 
         {/* Plunger stopper */}
         <Rect x={barrelLeft + 2} y={barrelTop - 4} width={barrelWidth - 4} height={6} fill="#555" rx={2} />
@@ -122,79 +129,96 @@ export const SyringeVisual: React.FC<SyringeVisualProps> = ({
         {Array.from({ length: minorTickCount + 1 }, (_, i) => {
           const ratio = i / minorTickCount;
           const y = barrelTop + barrelHeight * (1 - ratio);
-          const isMajor = majorTicks.includes(i);
+          const isMajor = majorTickIndices.includes(i);
           if (isMajor) return null;
+          // Medium ticks at 0.05 mL intervals (every 5th minor tick)
+          const isMedium = i % 5 === 0;
           return (
             <Line
               key={`minor-${i}`}
               x1={barrelLeft + barrelWidth}
               y1={y}
-              x2={barrelLeft + barrelWidth + 4}
+              x2={barrelLeft + barrelWidth + (isMedium ? 6 : 3)}
               y2={y}
-              stroke="#555"
-              strokeWidth={0.5}
+              stroke={isMedium ? '#666' : '#444'}
+              strokeWidth={isMedium ? 0.75 : 0.5}
             />
           );
         })}
 
-        {/* Major tick marks with labels */}
-        {majorTicks.map((units, index) => {
-          const ratio = units / totalUnits;
+        {/* Major tick marks with mL labels */}
+        {majorTickIndices.map((tickIndex) => {
+          const ratio = tickIndex / minorTickCount;
           const y = barrelTop + barrelHeight * (1 - ratio);
+          const mlValue = indexToML(tickIndex);
+          const label = mlValue === 0 ? '0' : mlValue.toFixed(1);
           return (
-            <G key={`major-${index}`}>
+            <G key={`major-${tickIndex}`}>
               <Line
                 x1={barrelLeft + barrelWidth}
                 y1={y}
-                x2={barrelLeft + barrelWidth + 8}
+                x2={barrelLeft + barrelWidth + 10}
                 y2={y}
-                stroke="#888"
-                strokeWidth={1}
+                stroke="#999"
+                strokeWidth={1.2}
               />
-              {showUnits && (
+              {showLabels && (
                 <SvgText
-                  x={barrelLeft + barrelWidth + 12}
+                  x={barrelLeft + barrelWidth + 14}
                   y={y + 3.5}
-                  fill="#888"
+                  fill="#999"
                   fontSize={8}
-                  fontWeight="400"
+                  fontWeight="500"
                 >
-                  {units}
+                  {label}
                 </SvgText>
               )}
             </G>
           );
         })}
 
+        {/* mL unit label at top */}
+        {showLabels && (
+          <SvgText
+            x={barrelLeft + barrelWidth + 14}
+            y={barrelTop - 8}
+            fill="#777"
+            fontSize={7}
+            fontWeight="400"
+          >
+            mL
+          </SvgText>
+        )}
+
         {/* Draw line indicator */}
         {fillPercentage > 0 && (
           <G>
             <Line
-              x1={barrelLeft - 10}
+              x1={barrelLeft - 12}
               y1={drawLineY}
-              x2={barrelLeft + barrelWidth + 8}
+              x2={barrelLeft + barrelWidth + 10}
               y2={drawLineY}
               stroke={t.colors.success}
               strokeWidth={1.5}
               strokeDasharray="6,3"
             />
-            <Circle cx={barrelLeft - 10} cy={drawLineY} r={3} fill={t.colors.success} />
+            <Circle cx={barrelLeft - 12} cy={drawLineY} r={3} fill={t.colors.success} />
             <SvgText
-              x={barrelLeft - 14}
+              x={barrelLeft - 16}
               y={drawLineY + 4}
               fill={t.colors.success}
-              fontSize={10}
+              fontSize={9}
               fontWeight="bold"
               textAnchor="end"
             >
-              {drawUnits}u
+              {drawAmount.toFixed(2)}
             </SvgText>
           </G>
         )}
 
         {/* Barrel tip / Luer lock */}
         <Rect
-          x={52}
+          x={58}
           y={barrelTop + barrelHeight}
           width={16}
           height={12}
@@ -206,7 +230,7 @@ export const SyringeVisual: React.FC<SyringeVisualProps> = ({
 
         {/* Needle hub */}
         <Rect
-          x={55}
+          x={61}
           y={barrelTop + barrelHeight + 12}
           width={10}
           height={8}
@@ -216,7 +240,7 @@ export const SyringeVisual: React.FC<SyringeVisualProps> = ({
 
         {/* Needle shaft */}
         <Rect
-          x={58}
+          x={64}
           y={barrelTop + barrelHeight + 20}
           width={4}
           height={25}
@@ -225,9 +249,9 @@ export const SyringeVisual: React.FC<SyringeVisualProps> = ({
 
         {/* Needle tip */}
         <Line
-          x1={60}
+          x1={66}
           y1={barrelTop + barrelHeight + 45}
-          x2={59}
+          x2={65}
           y2={barrelTop + barrelHeight + 52}
           stroke="#A0A0A0"
           strokeWidth={2}
@@ -236,16 +260,18 @@ export const SyringeVisual: React.FC<SyringeVisualProps> = ({
       </Svg>
 
       <View style={styles.info}>
-        <Text style={[styles.label, { color: t.colors.textSecondary }]}>{syringeSize} mL Syringe</Text>
+        <Text style={[styles.label, { color: t.colors.textSecondary }]}>
+          {syringeSize} mL Tuberculin Syringe
+        </Text>
         <Animated.View style={{ transform: [{ scale: pulseAnim }] }}>
-          <Text style={[styles.value, { color: t.colors.accent }]}>{drawUnits}</Text>
-          <Text style={[styles.valueUnit, { color: t.colors.accent }]}>units</Text>
+          <Text style={[styles.value, { color: t.colors.accent }]}>{drawAmount.toFixed(2)}</Text>
+          <Text style={[styles.valueUnit, { color: t.colors.accent }]}>mL</Text>
         </Animated.View>
         <Text style={[styles.subValue, { color: t.colors.textSecondary }]}>
-          {(drawAmount * 1000).toFixed(1)} uL
+          {(drawAmount * 100).toFixed(0)} units
         </Text>
         <Text style={[styles.subValue, { color: t.colors.textMuted }]}>
-          {drawAmount.toFixed(4)} mL
+          {(drawAmount * 1000).toFixed(1)} µL
         </Text>
 
         {/* Fill percentage bar */}
