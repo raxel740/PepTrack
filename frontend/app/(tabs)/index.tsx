@@ -286,6 +286,16 @@ export default function CalculatorScreen() {
                           <Text style={styles.searchResultSubtext}>{peptide.common_dose_range}</Text>
                         </TouchableOpacity>
                       ))}
+                      <TouchableOpacity
+                        style={styles.requestPeptideLink}
+                        onPress={() => {
+                          setShowSearch(false);
+                          router.push('/peptide-request');
+                        }}
+                      >
+                        <Ionicons name="add-circle-outline" size={16} color={theme.colors.accent} />
+                        <Text style={styles.requestPeptideText}>Can't find your peptide? Request it</Text>
+                      </TouchableOpacity>
                     </ScrollView>
                   </View>
                 )}
