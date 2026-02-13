@@ -152,11 +152,11 @@ export default function CalculatorScreen() {
         <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
           {/* Peptide Selector Dropdown */}
           <TouchableOpacity
-            style={styles.peptideSelector}
+            style={[styles.peptideSelector, { borderColor: t.colors.accent + '40' }]}
             onPress={() => setShowPeptideModal(true)}
           >
             <View style={styles.peptideSelectorLeft}>
-              <Ionicons name="flask" size={20} color={theme.colors.accent} />
+              <Ionicons name="flask" size={20} color={t.colors.accent} />
               <View>
                 <Text style={styles.peptideSelectorLabel}>Peptide</Text>
                 <Text style={styles.peptideSelectorValue}>
