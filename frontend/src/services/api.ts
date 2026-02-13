@@ -90,6 +90,14 @@ export const authAPI = {
     const response = await api.delete('/auth/push-token');
     return response.data;
   },
+  
+  processGoogleAuth: async (sessionId: string) => {
+    const response = await api.post('/auth/google', { session_id: sessionId });
+    if (response.data.access_token) {
+      await setToken(response.data.access_token);
+    }
+    return response.data;
+  },
 };
 
 // Peptides API
