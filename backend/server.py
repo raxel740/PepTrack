@@ -75,6 +75,15 @@ class UserUpdate(BaseModel):
     show_only_streak_data: Optional[bool] = None
     appear_on_leaderboards: Optional[bool] = None
     allow_motivations: Optional[bool] = None
+    friends_list_public: Optional[bool] = None
+    profile_picture: Optional[str] = None
+
+class OnboardingData(BaseModel):
+    selected_peptides: List[str] = []  # peptide IDs currently using
+    interested_peptides: List[str] = []  # peptide IDs interested in
+
+class ProfilePictureUpdate(BaseModel):
+    profile_picture: str  # base64 encoded image
 
 class TokenResponse(BaseModel):
     access_token: str
