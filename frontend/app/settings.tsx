@@ -243,6 +243,39 @@ export default function SettingsScreen() {
           </>
         )}
 
+        {/* Theme Color */}
+        <Text style={styles.sectionTitle}>Theme Color</Text>
+        <View style={styles.card}>
+          <View style={styles.colorGrid}>
+            {THEME_PRESETS.map((preset) => {
+              const isActive = activePresetId === preset.id;
+              return (
+                <TouchableOpacity
+                  key={preset.id}
+                  style={styles.colorOption}
+                  onPress={() => setPreset(preset.id)}
+                  data-testid={`theme-preset-${preset.id}`}
+                >
+                  <View
+                    style={[
+                      styles.colorSwatch,
+                      { backgroundColor: preset.accent },
+                      isActive && styles.colorSwatchActive,
+                    ]}
+                  >
+                    {isActive && (
+                      <Ionicons name="checkmark" size={18} color="#000" />
+                    )}
+                  </View>
+                  <Text style={[styles.colorLabel, isActive && { color: preset.accent, fontWeight: '600' }]}>
+                    {preset.name}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </View>
+
         {/* Preferences */}
         <Text style={styles.sectionTitle}>Preferences</Text>
         <View style={styles.card}>
