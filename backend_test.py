@@ -11,7 +11,7 @@ import uuid
 import sys
 
 # Backend URL from environment
-BACKEND_URL = "https://dose-social.preview.emergentagent.com"
+BACKEND_URL = "https://dose-tracker-staging.preview.emergentagent.com"
 API_BASE = f"{BACKEND_URL}/api"
 
 class Colors:
