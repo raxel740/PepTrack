@@ -98,6 +98,8 @@ export default function RootLayout() {
         <Stack.Screen name="resources" options={{ headerShown: false, presentation: 'modal' }} />
         <Stack.Screen name="peptide-request" options={{ headerShown: false, presentation: 'modal' }} />
         <Stack.Screen name="reminders" options={{ headerShown: false, presentation: 'modal' }} />
+        <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
+        <Stack.Screen name="friends-list" options={{ headerShown: false, presentation: 'modal' }} />
         <Stack.Screen name="index" options={{ headerShown: false }} />
       </Stack>
     </>
