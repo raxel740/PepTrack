@@ -239,40 +239,44 @@ export default function ProfileScreen() {
         </View>
 
         {/* Social Stats Row */}
-        <View style={styles.socialRow}>
-          <TouchableOpacity
-            style={styles.socialStat}
-            onPress={() => router.push({ pathname: '/friends-list', params: { userId: user.id, userName: user.display_name } })}
-          >
-            <Text style={styles.socialStatValue}>{friendCount}</Text>
-            <Text style={styles.socialStatLabel}>Friends</Text>
-          </TouchableOpacity>
-          <View style={styles.socialDivider} />
-          <View style={styles.socialStat}>
-            <Text style={styles.socialStatValue}>{user.total_doses_logged}</Text>
-            <Text style={styles.socialStatLabel}>Doses</Text>
+        <AnimatedCard delay={100}>
+          <View style={styles.socialRow}>
+            <TouchableOpacity
+              style={styles.socialStat}
+              onPress={() => router.push({ pathname: '/friends-list', params: { userId: user.id, userName: user.display_name } })}
+            >
+              <Text style={styles.socialStatValue}>{friendCount}</Text>
+              <Text style={styles.socialStatLabel}>Friends</Text>
+            </TouchableOpacity>
+            <View style={styles.socialDivider} />
+            <View style={styles.socialStat}>
+              <Text style={styles.socialStatValue}>{user.total_doses_logged}</Text>
+              <Text style={styles.socialStatLabel}>Doses</Text>
+            </View>
+            <View style={styles.socialDivider} />
+            <View style={styles.socialStat}>
+              <Text style={styles.socialStatValue}>{user.total_days_tracked}</Text>
+              <Text style={styles.socialStatLabel}>Days</Text>
+            </View>
           </View>
-          <View style={styles.socialDivider} />
-          <View style={styles.socialStat}>
-            <Text style={styles.socialStatValue}>{user.total_days_tracked}</Text>
-            <Text style={styles.socialStatLabel}>Days</Text>
-          </View>
-        </View>
+        </AnimatedCard>
 
         {/* Streak Stats */}
-        <View style={styles.statsCard}>
-          <View style={styles.statBox}>
-            <Ionicons name="flame" size={24} color={theme.colors.warning} />
-            <Text style={styles.statValue}>{user.current_streak}</Text>
-            <Text style={styles.statLabel}>Current Streak</Text>
+        <AnimatedCard delay={200}>
+          <View style={styles.statsCard}>
+            <View style={styles.statBox}>
+              <Ionicons name="flame" size={24} color={theme.colors.warning} />
+              <Text style={styles.statValue}>{user.current_streak}</Text>
+              <Text style={styles.statLabel}>Current Streak</Text>
+            </View>
+            <View style={styles.statDivider} />
+            <View style={styles.statBox}>
+              <Ionicons name="trophy" size={24} color={t.colors.accent} />
+              <Text style={styles.statValue}>{user.longest_streak}</Text>
+              <Text style={styles.statLabel}>Best Streak</Text>
+            </View>
           </View>
-          <View style={styles.statDivider} />
-          <View style={styles.statBox}>
-            <Ionicons name="trophy" size={24} color={t.colors.accent} />
-            <Text style={styles.statValue}>{user.longest_streak}</Text>
-            <Text style={styles.statLabel}>Best Streak</Text>
-          </View>
-        </View>
+        </AnimatedCard>
 
         {/* Privacy Settings */}
         <Text style={styles.sectionTitle}>Privacy</Text>
