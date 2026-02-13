@@ -1271,6 +1271,115 @@ async def upvote_peptide_request(request_id: str, current_user: dict = Depends(g
     
     return {"upvote_count": len(upvotes), "user_upvoted": current_user["id"] in upvotes}
 
+# ============== ONBOARDING ROUTES ==============
+
+@api_router.post("/auth/onboarding")
+async def save_onboarding(data: OnboardingData, current_user: dict = Depends(get_current_user)):
+    """Save onboarding peptide selections"""
+    await db.users.update_one(
+        {"id": current_user["id"]},
+        {"$set": {
+            "selected_peptides": data.selected_peptides,
+            "interested_peptides": data.interested_peptides,
+            "onboarding_completed": True
+        }}
+    )
+    updated_user = await db.users.find_one({"id": current_user["id"]})
+    return user_to_profile(updated_user)
+
+@api_router.post("/auth/skip-onboarding")
+async def skip_onboarding(current_user: dict = Depends(get_current_user)):
+    """Skip onboarding"""
+    await db.users.update_one(
+        {"id": current_user["id"]},
+        {"$set": {"onboarding_completed": True}}
+    )
+    updated_user = await db.users.find_one({"id": current_user["id"]})
+    return user_to_profile(updated_user)
+
+# ============== PROFILE PICTURE ROUTES ==============
+
+@api_router.put("/auth/profile-picture")
+async def update_profile_picture(data: ProfilePictureUpdate, current_user: dict = Depends(get_current_user)):
+    """Update user profile picture (base64)"""
+    # Limit size to ~2MB base64
+    if len(data.profile_picture) > 2_800_000:
+        raise HTTPException(status_code=400, detail="Image too large. Max 2MB.")
+    
+    await db.users.update_one(
+        {"id": current_user["id"]},
+        {"$set": {"profile_picture": data.profile_picture}}
+    )
+    updated_user = await db.users.find_one({"id": current_user["id"]})
+    return user_to_profile(updated_user)
+
+@api_router.delete("/auth/profile-picture")
+async def remove_profile_picture(current_user: dict = Depends(get_current_user)):
+    """Remove user profile picture"""
+    await db.users.update_one(
+        {"id": current_user["id"]},
+        {"$set": {"profile_picture": None}}
+    )
+    return {"success": True}
+
+# ============== USER FRIENDS LIST (PUBLIC VIEW) ==============
+
+@api_router.get("/users/{user_id}/friends")
+async def get_user_friends(user_id: str, current_user: dict = Depends(get_current_user)):
+    """Get a user's friends list (only if public or if viewer is the user themselves)"""
+    target_user = await db.users.find_one({"id": user_id})
+    if not target_user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    # Check if friends list is public or user is viewing their own
+    is_self = current_user["id"] == user_id
+    is_public = target_user.get("friends_list_public", False)
+    
+    # Check if viewer is a friend
+    is_friend = False
+    if not is_self:
+        friendship = await db.friend_requests.find_one({
+            "$or": [
+                {"from_user_id": current_user["id"], "to_user_id": user_id, "status": "accepted"},
+                {"from_user_id": user_id, "to_user_id": current_user["id"], "status": "accepted"}
+            ]
+        })
+        is_friend = friendship is not None
+    
+    if not is_self and not is_public and not is_friend:
+        return {"friends": [], "is_private": True, "count": 0}
+    
+    # Get friend IDs
+    requests = await db.friend_requests.find({
+        "$or": [
+            {"from_user_id": user_id, "status": "accepted"},
+            {"to_user_id": user_id, "status": "accepted"}
+        ]
+    }).to_list(1000)
+    
+    friend_ids = []
+    for req in requests:
+        if req["from_user_id"] == user_id:
+            friend_ids.append(req["to_user_id"])
+        else:
+            friend_ids.append(req["from_user_id"])
+    
+    if not friend_ids:
+        return {"friends": [], "is_private": False, "count": 0}
+    
+    friends = await db.users.find({"id": {"$in": friend_ids}}).to_list(1000)
+    
+    return {
+        "friends": [{
+            "id": f["id"],
+            "display_name": f["display_name"],
+            "profile_picture": f.get("profile_picture"),
+            "current_streak": f.get("current_streak", 0),
+        } for f in friends],
+        "is_private": False,
+        "count": len(friends)
+    }
+
 # ============== ROOT ROUTE ==============
 
 @api_router.get("/")
