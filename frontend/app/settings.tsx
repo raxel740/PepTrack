@@ -31,7 +31,9 @@ interface NotificationSettings {
 
 export default function SettingsScreen() {
   const router = useRouter();
+  const t = useTheme();
   const { user, updateProfile, logout } = useAuthStore();
+  const { activePresetId, setPreset } = useThemeStore();
   const [settings, setSettings] = useState<NotificationSettings>({
     doseReminders: true,
     nudgeReminders: true,
