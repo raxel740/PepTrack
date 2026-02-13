@@ -100,6 +100,24 @@ export default function ProtocolScreen() {
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.accent} />
         }
       >
+        {/* Quick Actions */}
+        <View style={styles.quickActions}>
+          <TouchableOpacity
+            style={styles.quickActionButton}
+            onPress={() => router.push('/reminders')}
+          >
+            <Ionicons name="notifications" size={20} color={theme.colors.accent} />
+            <Text style={styles.quickActionText}>Reminders</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.quickActionButton}
+            onPress={() => router.push('/protocol/create')}
+          >
+            <Ionicons name="add-circle" size={20} color={theme.colors.success} />
+            <Text style={styles.quickActionText}>New Protocol</Text>
+          </TouchableOpacity>
+        </View>
+
         {/* Streak Card */}
         {dashboard && (
           <View style={styles.streakCard}>
