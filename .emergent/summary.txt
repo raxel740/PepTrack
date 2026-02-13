@@ -14,55 +14,51 @@
 **User's preferred language**: English
 
 **what currently exists?**
-The application is a mature full-stack solution with a React Native/Expo frontend and a FastAPI/MongoDB backend. It features robust user authentication (email/password and Google Social Login), a multi-step onboarding flow, peptide calculators, dose tracking, an analytics dashboard, theme customization, and social features.
-
-In the last session, the agent successfully:
-- Implemented duplicate peptide request detection on the backend and hid the requestor's identity on the frontend.
-- Fixed keyboard visibility issues across multiple input screens, ensuring text fields remain visible when typing.
-- Fully implemented the Motivate feature by adding backend logic to store user push tokens and send notifications.
-- Integrated Emergent-managed Google Social Login.
-- Added initial UI/UX polish by creating an animated button component.
-- All new features were validated through a successful 100% pass rate from the testing agent.
+The application is a mature full-stack solution featuring a React Native/Expo frontend and a FastAPI/MongoDB backend. It supports robust user authentication (email/password, Google, and Apple), a multi-step onboarding flow, peptide calculators, dose tracking, an analytics dashboard, and social features. In the last session, the agent successfully implemented Apple Social Login, fixed the syringe size preference logic to respect user settings, and added numerous UI micro-interactions (animations) across the app for a more polished feel. All implemented features were validated by the testing agent with a 100% pass rate.
 
 **Last working item**:
-- **Last item agent was working**: The user requested the implementation of more micro-interactions for UI/UX polish, along with starting the remaining P2 and P3 tasks from the backlog. The agent had just acknowledged this request and was preparing to begin implementation.
+- **Last item agent was working**: The user has reported a critical bug after the agent completed the previous tasks. The syringe visual is incorrect (depicting a 100 IU insulin syringe instead of a 1mL tuberculin syringe), and the core calculation logic for reconstitution and dosage is suspected to be wrong. The agent has just acknowledged this and begun investigating the relevant code and researching correct formulas.
 - **Status**: NOT STARTED
 - **Agent Testing Done**: N
-- **Which testing method agent to use?**: Frontend testing agent to verify new animations and interactions across the app.
-- **User Testing Done**: N
+- **Which testing method agent to use?**: backend testing agent (to validate the calculation logic) and frontend testing agent (to verify the UI and visual syringe representation). Web search is also required to find correct formulas.
+- **User Testing Done**: Y (User visually identified the bug).
 
 **All Pending/In progress Issue list**:
-- There are no pending issues. The work revolves around new feature implementation and polish.
+- **Issue 1**: Incorrect Syringe Visual and Calculation Math (P0)
+
+**Issues Detail**:
+- **Issue 1: Incorrect Syringe Visual and Calculation Math**
+    - **Attempted fixes**: None. Investigation has just started. The agent viewed ,  and initiated a web search.
+    - **Next debug checklist**:
+        1.  Research and confirm the standard mathematical formulas for peptide reconstitution and dosage from reliable online sources.
+        2.  Analyze the current calculation logic in  and compare it against the correct formulas.
+        3.  Refactor the calculation logic to ensure its accuracy.
+        4.  Analyze the SVG rendering logic in .
+        5.  Modify the component to accurately render a 1mL tuberculin syringe, including correct markings (mL units, not IU).
+        6.  Ensure the  preference (0.5mL/1mL) correctly influences both the calculation and the visual representation.
+    - **Why fix this issue and what will be achieved with the fix?**: This is a critical bug that undermines the app's core purpose. A faulty calculator is untrustworthy and potentially dangerous. Fixing this will restore the app's primary function and user confidence.
+    - **Status**: NOT STARTED
+    - **Is recurring issue?**: N
+    - **Should Test frontend/backend/both after fix?**: Both.
+    - **Blocked on other issue**: None.
 
 **In progress Task List**:
-- **Task 1: Implement More Micro-interactions (P1)**
-  - **Where to resume**: The user has given creative authority to add UI/UX polish. The agent should identify key areas for improvement (e.g., list item animations, screen transitions, loading states) and start implementing them using the existing animation utilities.
-  - **What will be achieved with this?**: A more fluid and engaging user experience.
-  - **Status**: NOT STARTED
-  - **Should Test frontend/backend/both after fix?**: Frontend
-  - **Blocked on something**: No
+- None.
 
 **Upcoming and Future Tasks**
-- **Upcoming Tasks**:
-  - **P1: Add Apple Social Login**: Implement Apple sign-in as the second social login option. This will require using the  subagent.
-  - **P2: Verify and Connect Syringe Size Preference**: A UI for selecting syringe size (0.5mL/1mL) exists in settings, but it needs to be verified that this preference is correctly applied to the calculator's logic and visual  component.
-    - Files: , , .
-  - **P2: Refactor Legacy Profile Directory**: The  directory is likely unused and should be audited and removed to clean up the codebase.
-
 - **Future Tasks**:
-  - **P3: Deploy the Application**: Once the current feature set is polished and stable, the next logical step is deployment.
+  - **P3: Deploy the Application**: To be addressed after the app is stable and all critical features are verified.
 
 **Completed work in this session**
-- **Peptide Request Privacy**: Modified  to prevent duplicate requests and hide user identity in the  response. Updated  to remove the requestor's name from the UI.
-- **Keyboard Visibility Fix**: Improved keyboard handling on , , , , and  by correctly configuring  and .
-- **Motivate Push Notifications**: Implemented the full feature by adding a  endpoint in , updating the  endpoint to send notifications, and integrating token registration in .
-- **Google Social Login**: Used  to add Google OAuth. Created  and backend endpoints (, ) to manage the auth flow.
-- **UI/UX Polish**: Created  and an  component.
-- **Comprehensive Testing**: Ran the testing agent, which passed all tests for the new features.
-- **PRD Update**: Updated  with the latest progress.
+- **Apple Social Login (P1)**: Implemented the full Apple Sign-In flow, including a new backend endpoint (), frontend UI on the login page, and a callback handler ().
+- **Syringe Size Preference Fix (P2)**: The calculator in  now correctly loads and uses the user's saved syringe size preference from AsyncStorage.
+- **UI/UX Polish & Micro-interactions (P1)**: Added fade-in and staggered animations to cards and lists on the Protocol, Social, Profile, and Calculator screens using a reusable  component.
+- **Build Fix**: Resolved a Metro bundler error by renaming  to  and updating all import paths.
+- **Codebase Cleanup**: Confirmed that the legacy  directory has been removed.
+- **PRD Update**: Updated  to reflect the session's progress.
 
 **Earlier issues found/mentioned but not fixed**
-- None. The incomplete Motivate feature from the previous session was fully implemented.
+- None.
 
 **Known issue recurrence from previous fork**
 - None.
@@ -73,82 +69,76 @@ In the last session, the agent successfully:
 **Key Technical Concepts**
 - **Frontend**: React Native, Expo, Expo Router, TypeScript
 - **State Management**: Zustand, React Context
-- **UI/Styling**: Custom StyleSheet, Dynamic theming,  for animations
+- **UI/Styling**: Custom StyleSheet, Dynamic theming, 
 - **Backend**: Python, FastAPI
 - **Database**: MongoDB with , 
-- **Authentication**: JWT (email/password), OAuth 2.0 ( for Google)
+- **Authentication**: JWT (email/password), OAuth 2.0 ( for Google,  for Apple)
 - **Push Notifications**: 
+- **JWT Verification**:  for verifying Apple's identity token against its public key set.
 
 **key DB schema**
-- : {, , , }
+- : {, , , , }
 - : {, , , , }
 - : {, , }
 
 **changes in tech stack**
-- ****: For handling OAuth redirects.
-- ****: Used by  to open the Google login page.
-- ****: Added for UI animations.
+- ****: Added to manage the Apple Sign-In flow on the frontend.
+- ****: Used on the backend to decode and validate Apple's JWT.
 
 **All files of reference**
-- ****: Heavily modified to add push token registration, the motivation notification logic, and the Google OAuth callback endpoint.
-- ****: Updated with a Sign in with Google button.
-- ****: New file to handle the server-side session exchange after a successful Google login.
-- ****: Updated to register the user's push token with the backend.
-- ****: Updated with new functions for Google Auth and push token registration.
-- ****: New file for shared animation configurations.
-- ****: New reusable button component with press animations.
-- ****: UI updated to hide requestor identity and improve keyboard handling.
+- **New Files**: 
+- **Renamed Files**:  (from )
+- **Key Modified Files**:
+    - : Added  endpoint for authentication and updated the user model.
+    - : Added the Apple Sign-In button and UI logic.
+    - : Updated to use syringe size preference; will be the main file for the new calculation logic fix.
+    - : Will be the main file for the syringe visual fix.
+    - , , : Added animations.
+    - , : Updated with Apple Client ID credentials.
 
 **Areas that need refactoring**:
-- The  directory should be audited and likely removed, as its functionality has been absorbed into tab-based navigation screens.
+- None currently identified.
 
 **key api endpoints**
 -  (New)
--  (New)
--  (New)
--  (Updated to send notifications)
--  (Updated to hide user PII)
 
 **Critical Info for New Agent**
-- The immediate priority is to act on the user's latest request: add more micro-interactions and continue with the P2/P3 backlog tasks.
-- **Task Order**:
-    1.  Add more micro-interactions (e.g., animating list entries, card fade-ins).
-    2.  Verify the syringe size setting is functional. If not, implement the logic.
-    3.  Implement Apple Social Login.
-    4.  Clean up the legacy  directory.
-- The project is in a very stable state, having just passed a comprehensive test suite.
+- **TOP PRIORITY**: The user has identified a critical bug in the app's core functionality. The immediate and only task is to fix the peptide calculator.
+- **Action Plan**:
+    1.  Research correct peptide reconstitution formulas.
+    2.  Fix the calculation logic in .
+    3.  Fix the syringe visual in  to represent a 1mL syringe.
+- All other tasks are on hold until this critical issue is resolved and thoroughly tested. The previous test run passed but did not cover the correctness of the calculator's math, which was an oversight.
 
 **documents and test reports created in this job**
 -  (Updated)
--  (Created)
--  (New)
+- 
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.   - User gives creative freedom for UI polish and asks to continue with backlog items. (NOT STARTED)
-2.   - User approves the plan to implement push notifications, social logins, and UI polish simultaneously. (Completed)
-3.   - User reported a keyboard visibility issue. (Completed)
+1.   - User reported a critical bug in the core calculator functionality and requested a fix. (NOT STARTED)
+2.   - User set the priority for the previous work cycle. (Completed)
 
 **Project Health Check:**
-- **Broken**: None.
-- **Mocked**: None. The Motivate feature is now fully functional.
+- **Broken**: The core calculator feature is considered broken due to incorrect math and visual representation.
+- **Mocked**: None.
 
 **3rd Party Integrations**
+- **Emergent-managed Google Auth**: For social login.
+- ****: For Apple social login.
 - : For push notifications.
 - : For profile picture selection.
 - : For state management.
 - : For charts.
 - : For custom vector graphics.
-- **Emergent-managed Google Auth**: For social login.
 
 **Testing status**
-- **Testing agent used after significant changes**: YES. A full test run was successfully completed for all features implemented in the last session.
+- **Testing agent used after significant changes**: YES, a full test suite was run and passed for the Apple Login and UI polish features.
 - **Troubleshoot agent used after agent stuck in loop**: NO
 - **Test files created**: None.
-- **Known regressions**: None.
+- **Known regressions**: A significant pre-existing bug in the calculator's logic and UI was identified by the user.
 
 **Credentials to test flow:**
 Use  and  with password  for testing.
 
 **What agent forgot to execute**
-- The agent identified the syringe size preference setting but did not verify if it was functionally integrated with the calculator. This needs to be checked.
-- The P3 task Social Logins included Google and Apple. Only Google was implemented. Apple login is still pending.</analysis>
+- The agent failed to verify the fundamental correctness of the peptide calculator's mathematical logic and visual representation during initial implementation and subsequent testing. This is a critical oversight that must now be corrected.</analysis>
