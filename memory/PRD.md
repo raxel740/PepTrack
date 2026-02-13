@@ -30,12 +30,13 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
 15. **Profile Screen** - Profile picture upload, bio, stats, privacy toggles
 16. **Theme Color Switcher** - 8 preset accent colors persisted via AsyncStorage
 17. **Settings** - Notification toggles, syringe size preference, unit preference, theme color
-18. **Analytics Tab** - NEW: Dose history bar chart (7D/30D/3M/Custom up to 6 months), summary stats (total doses, adherence %, active days), day-of-week analysis, top peptides ranking
-19. **Shareable Progress** - NEW: Share progress card via Web Share API / clipboard
-20. **Daily Reminders** - NEW: Per-peptide reminder management with configurable time (HH:MM), enable/disable toggle, persisted to backend
-21. **Peptide Request** - Community feature to request new peptides with upvoting
+18. **Analytics Tab** - Dose history bar chart (7D/30D/3M/Custom up to 6 months), summary stats (total doses, adherence %, active days), day-of-week analysis, top peptides ranking
+19. **Shareable Progress** - Share progress card via Web Share API / clipboard
+20. **Daily Reminders** - Per-peptide reminder management with configurable time (HH:MM), enable/disable toggle, persisted to backend
+21. **Peptide Request** - Community feature to request new peptides with upvoting, **duplicate detection (case-insensitive), requestor identity hidden**
 22. **Push Notifications** - Framework set up (expo-notifications)
 23. **Resources/Safety Guide** - Peptide safety information
+24. **Keyboard Handling** - Proper KeyboardAvoidingView with scroll-to-input across all form screens
 
 ## Architecture
 ```
