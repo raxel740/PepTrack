@@ -181,7 +181,7 @@ export default function CalculatorScreen() {
           {/* Mode Toggle */}
           <View style={styles.modeToggle}>
             <TouchableOpacity
-              style={[styles.modeButton, mode === 'reconstitution' && styles.modeButtonActive]}
+              style={[styles.modeButton, mode === 'reconstitution' && [styles.modeButtonActive, { backgroundColor: t.colors.accent }]]}
               onPress={() => setMode('reconstitution')}
             >
               <Text style={[styles.modeButtonText, mode === 'reconstitution' && styles.modeButtonTextActive]}>
@@ -189,7 +189,7 @@ export default function CalculatorScreen() {
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.modeButton, mode === 'dosage' && styles.modeButtonActive]}
+              style={[styles.modeButton, mode === 'dosage' && [styles.modeButtonActive, { backgroundColor: t.colors.accent }]]}
               onPress={() => setMode('dosage')}
             >
               <Text style={[styles.modeButtonText, mode === 'dosage' && styles.modeButtonTextActive]}>
