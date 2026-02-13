@@ -13,8 +13,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { theme } from '../src/utils/theme';
+import { theme, useTheme } from '../src/utils/theme';
 import { useAuthStore } from '../src/store/authStore';
+import { useThemeStore, THEME_PRESETS } from '../src/store/themeStore';
 import { 
   getScheduledNotifications, 
   cancelAllNotifications,
