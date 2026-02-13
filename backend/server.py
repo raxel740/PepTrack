@@ -734,6 +734,16 @@ async def send_motivation(motivation_data: MotivationCreate, current_user: dict 
         message=motivation_data.message[:100]  # Limit to 100 chars
     )
     await db.motivations.insert_one(motivation.dict())
+    
+    # Send push notification to recipient if they have a push token
+    if target.get("push_token"):
+        await send_expo_push_notification(
+            push_token=target["push_token"],
+            title=f"💪 {current_user['display_name']} sent you motivation!",
+            body=motivation_data.message[:100] or "Keep going! You've got this!",
+            data={"type": "motivation", "from_user_id": current_user["id"]}
+        )
+    
     return motivation
 
 @api_router.get("/motivations/received")
