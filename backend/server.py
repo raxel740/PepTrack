@@ -310,6 +310,10 @@ async def login(credentials: UserLogin):
 class GoogleAuthRequest(BaseModel):
     session_id: str
 
+class AppleAuthRequest(BaseModel):
+    id_token: str
+    display_name: Optional[str] = None
+
 @api_router.post("/auth/google", response_model=TokenResponse)
 async def google_auth(data: GoogleAuthRequest):
     """Process Google OAuth session from Emergent Auth"""
