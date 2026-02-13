@@ -107,8 +107,10 @@ export default function SocialScreen() {
         <Text style={styles.sectionTitle}>Friend Activity</Text>
         
         {friends.length > 0 ? (
-          friends.map((friend) => (
-            <FriendCard key={friend.id} friend={friend} onMotivate={loadData} />
+          friends.map((friend, index) => (
+            <AnimatedCard key={friend.id} delay={100 + index * 60}>
+              <FriendCard friend={friend} onMotivate={loadData} />
+            </AnimatedCard>
           ))
         ) : (
           <View style={styles.emptyState}>
