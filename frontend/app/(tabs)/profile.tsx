@@ -12,6 +12,7 @@ import {
   ActionSheetIOS,
   TextInput,
   Modal,
+  Animated,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -20,6 +21,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { theme, useTheme } from '../../src/utils/theme';
 import { useAuthStore } from '../../src/store/authStore';
 import { authAPI, profilePictureAPI, userFriendsAPI } from '../../src/services/api';
+import { AnimatedCard } from '../../src/utils/animations';
 
 export default function ProfileScreen() {
   const router = useRouter();
