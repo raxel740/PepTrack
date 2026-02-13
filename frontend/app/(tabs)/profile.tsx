@@ -266,7 +266,7 @@ export default function ProfileScreen() {
           </View>
           <View style={styles.statDivider} />
           <View style={styles.statBox}>
-            <Ionicons name="trophy" size={24} color={theme.colors.accent} />
+            <Ionicons name="trophy" size={24} color={t.colors.accent} />
             <Text style={styles.statValue}>{user.longest_streak}</Text>
             <Text style={styles.statLabel}>Best Streak</Text>
           </View>
