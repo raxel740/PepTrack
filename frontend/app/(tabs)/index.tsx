@@ -186,30 +186,60 @@ export default function CalculatorScreen() {
                       style={[styles.optionButton, bacVolume === vol && !showCustomBac && styles.optionButtonActive]}
                       onPress={() => handleBacSelect(vol)}
                     >
-                      <Text style={[styles.optionText, bacVolume === vol && styles.optionTextActive]}>
+                      <Text style={[styles.optionText, bacVolume === vol && !showCustomBac && styles.optionTextActive]}>
                         {vol}mL
                       </Text>
                     </TouchableOpacity>
                   ))}
+                  <TouchableOpacity
+                    style={[styles.optionButton, styles.customButton, showCustomBac && styles.optionButtonActive]}
+                    onPress={handleCustomBacToggle}
+                  >
+                    <Ionicons 
+                      name="create-outline" 
+                      size={16} 
+                      color={showCustomBac ? theme.colors.background : theme.colors.accent} 
+                    />
+                    <Text style={[styles.optionText, showCustomBac && styles.optionTextActive]}>
+                      Other
+                    </Text>
+                  </TouchableOpacity>
                 </View>
+                {showCustomBac && (
+                  <View style={styles.customInputContainer}>
+                    <TextInput
+                      style={styles.customInput}
+                      placeholder="Enter BAC water volume in mL"
+                      placeholderTextColor={theme.colors.textMuted}
+                      keyboardType="decimal-pad"
+                      value={customBacVolume}
+                      onChangeText={setCustomBacVolume}
+                    />
+                    <Text style={styles.customInputUnit}>mL</Text>
+                  </View>
+                )}
               </View>
               
               {/* Result */}
-              <View style={styles.resultCard}>
-                <Text style={styles.resultLabel}>Concentration</Text>
-                <Text style={styles.resultValue}>
-                  {concentrationPerUnit.toFixed(1)} mcg
-                </Text>
-                <Text style={styles.resultSubtext}>per 0.01mL (1 unit on insulin syringe)</Text>
-              </View>
+              {effectiveVialSize > 0 && effectiveBacVolume > 0 && (
+                <View style={styles.resultCard}>
+                  <Text style={styles.resultLabel}>Concentration</Text>
+                  <Text style={styles.resultValue}>
+                    {concentrationPerUnit.toFixed(1)} mcg
+                  </Text>
+                  <Text style={styles.resultSubtext}>per 0.01mL (1 unit on insulin syringe)</Text>
+                </View>
+              )}
               
-              <View style={styles.infoCard}>
-                <Ionicons name="information-circle" size={20} color={theme.colors.accent} />
-                <Text style={styles.infoText}>
-                  Mix {bacVolume}mL BAC water with {vialSize}mg peptide.
-                  Each unit mark on your insulin syringe = {concentrationPerUnit.toFixed(1)} mcg.
-                </Text>
-              </View>
+              {effectiveVialSize > 0 && effectiveBacVolume > 0 && (
+                <View style={styles.infoCard}>
+                  <Ionicons name="information-circle" size={20} color={theme.colors.accent} />
+                  <Text style={styles.infoText}>
+                    Mix {effectiveBacVolume}mL BAC water with {effectiveVialSize}mg peptide.
+                    Each unit mark on your insulin syringe = {concentrationPerUnit.toFixed(1)} mcg.
+                  </Text>
+                </View>
+              )}
             </>
           ) : (
             <>
