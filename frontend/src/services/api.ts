@@ -98,6 +98,14 @@ export const authAPI = {
     }
     return response.data;
   },
+
+  processAppleAuth: async (idToken: string, displayName?: string) => {
+    const response = await api.post('/auth/apple', { id_token: idToken, display_name: displayName });
+    if (response.data.access_token) {
+      await setToken(response.data.access_token);
+    }
+    return response.data;
+  },
 };
 
 // Peptides API
