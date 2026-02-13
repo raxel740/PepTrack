@@ -98,6 +98,20 @@ export interface FriendRequest {
   created_at: string;
 }
 
+export interface PeptideRequest {
+  id: string;
+  user_id: string;
+  user_name: string;
+  peptide_name: string;
+  description?: string;
+  common_dose_range?: string;
+  category?: string;
+  notes?: string;
+  status: 'pending' | 'approved' | 'rejected';
+  upvotes?: string[];
+  created_at: string;
+}
+
 export interface LeaderboardEntry {
   id: string;
   display_name: string;
