@@ -80,6 +80,16 @@ export const authAPI = {
     const token = await getToken();
     return !!token;
   },
+  
+  registerPushToken: async (pushToken: string) => {
+    const response = await api.put('/auth/push-token', { push_token: pushToken });
+    return response.data;
+  },
+  
+  removePushToken: async () => {
+    const response = await api.delete('/auth/push-token');
+    return response.data;
+  },
 };
 
 // Peptides API
