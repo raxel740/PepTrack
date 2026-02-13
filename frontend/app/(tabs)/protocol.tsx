@@ -123,29 +123,31 @@ export default function ProtocolScreen() {
 
         {/* Streak Card */}
         {dashboard && (
-          <View style={styles.streakCard}>
-            <View style={styles.streakHeader}>
-              <Ionicons name="flame" size={32} color={theme.colors.warning} />
-              <View style={styles.streakInfo}>
-                <Text style={styles.streakValue}>{dashboard.user.current_streak}</Text>
-                <Text style={styles.streakLabel}>Day Streak</Text>
+          <AnimatedCard delay={100}>
+            <View style={styles.streakCard}>
+              <View style={styles.streakHeader}>
+                <Ionicons name="flame" size={32} color={theme.colors.warning} />
+                <View style={styles.streakInfo}>
+                  <Text style={styles.streakValue}>{dashboard.user.current_streak}</Text>
+                  <Text style={styles.streakLabel}>Day Streak</Text>
+                </View>
+              </View>
+              <View style={styles.streakStats}>
+                <View style={styles.streakStat}>
+                  <Text style={styles.statValue}>{dashboard.user.longest_streak}</Text>
+                  <Text style={styles.statLabel}>Best Streak</Text>
+                </View>
+                <View style={styles.streakStat}>
+                  <Text style={styles.statValue}>{dashboard.user.total_doses_logged}</Text>
+                  <Text style={styles.statLabel}>Total Doses</Text>
+                </View>
+                <View style={styles.streakStat}>
+                  <Text style={styles.statValue}>{dashboard.motivations_this_week}</Text>
+                  <Text style={styles.statLabel}>Motivations</Text>
+                </View>
               </View>
             </View>
-            <View style={styles.streakStats}>
-              <View style={styles.streakStat}>
-                <Text style={styles.statValue}>{dashboard.user.longest_streak}</Text>
-                <Text style={styles.statLabel}>Best Streak</Text>
-              </View>
-              <View style={styles.streakStat}>
-                <Text style={styles.statValue}>{dashboard.user.total_doses_logged}</Text>
-                <Text style={styles.statLabel}>Total Doses</Text>
-              </View>
-              <View style={styles.streakStat}>
-                <Text style={styles.statValue}>{dashboard.motivations_this_week}</Text>
-                <Text style={styles.statLabel}>Motivations</Text>
-              </View>
-            </View>
-          </View>
+          </AnimatedCard>
         )}
         
         {/* View Toggle */}

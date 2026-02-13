@@ -93,13 +93,15 @@ export default function SocialScreen() {
         </View>
         
         {/* Motivations Card */}
-        <View style={styles.motivationsCard}>
-          <Ionicons name="heart" size={24} color={theme.colors.error} />
-          <View style={styles.motivationsInfo}>
-            <Text style={styles.motivationsValue}>{motivationsThisWeek}</Text>
-            <Text style={styles.motivationsLabel}>motivations received this week</Text>
+        <AnimatedCard delay={50}>
+          <View style={styles.motivationsCard}>
+            <Ionicons name="heart" size={24} color={theme.colors.error} />
+            <View style={styles.motivationsInfo}>
+              <Text style={styles.motivationsValue}>{motivationsThisWeek}</Text>
+              <Text style={styles.motivationsLabel}>motivations received this week</Text>
+            </View>
           </View>
-        </View>
+        </AnimatedCard>
         
         {/* Friends Feed */}
         <Text style={styles.sectionTitle}>Friend Activity</Text>
