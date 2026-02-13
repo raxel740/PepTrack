@@ -57,8 +57,9 @@ export default function RootLayout() {
 
     const inAuthGroup = segments[0] === 'auth';
     const inOnboarding = segments[0] === 'onboarding';
+    const inAuthCallback = segments[0] === 'auth' && segments[1] === 'callback';
 
-    if (!isAuthenticated && !inAuthGroup) {
+    if (!isAuthenticated && !inAuthGroup && !inAuthCallback) {
       router.replace('/auth/login');
     } else if (isAuthenticated && inAuthGroup) {
       // Check onboarding status
