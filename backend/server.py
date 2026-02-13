@@ -421,8 +421,11 @@ async def update_user_streak(user_id: str):
     """Calculate and update user's streak based on dose logs"""
     today = datetime.utcnow().date()
     
-    # Get unique logged dates
-    doses = await db.doses.find({"user_id": user_id}).to_list(10000)
+    # Get unique logged dates - only fetch scheduled_date field for efficiency
+    doses = await db.doses.find(
+        {"user_id": user_id}, 
+        {"scheduled_date": 1, "_id": 0}
+    ).to_list(5000)
     logged_dates = set(d["scheduled_date"] for d in doses)
     
     # Calculate current streak
