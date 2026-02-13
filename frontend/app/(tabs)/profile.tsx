@@ -23,6 +23,7 @@ import { authAPI, profilePictureAPI, userFriendsAPI } from '../../src/services/a
 
 export default function ProfileScreen() {
   const router = useRouter();
+  const t = useTheme();
   const { user, logout, updateProfile, setUser } = useAuthStore();
   const [refreshing, setRefreshing] = useState(false);
   const [friendCount, setFriendCount] = useState(0);
