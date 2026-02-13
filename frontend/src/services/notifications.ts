@@ -2,6 +2,7 @@ import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { authAPI } from './api';
 
 // Configure notification handler
 Notifications.setNotificationHandler({
@@ -12,7 +13,7 @@ Notifications.setNotificationHandler({
   }),
 });
 
-// Request permissions
+// Request permissions and register token with backend
 export async function registerForPushNotifications(): Promise<string | null> {
   let token = null;
 
@@ -42,6 +43,14 @@ export async function registerForPushNotifications(): Promise<string | null> {
     try {
       token = (await Notifications.getExpoPushTokenAsync()).data;
       await AsyncStorage.setItem('pushToken', token);
+      
+      // Register push token with backend for remote notifications
+      try {
+        await authAPI.registerPushToken(token);
+        console.log('Push token registered with backend');
+      } catch (error) {
+        console.log('Error registering push token with backend:', error);
+      }
     } catch (error) {
       console.log('Error getting push token:', error);
     }
