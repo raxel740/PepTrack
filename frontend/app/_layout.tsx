@@ -93,6 +93,7 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="auth/login" options={{ headerShown: false }} />
         <Stack.Screen name="auth/register" options={{ headerShown: false }} />
+        <Stack.Screen name="auth/callback" options={{ headerShown: false }} />
         <Stack.Screen name="protocol/create" options={{ title: 'Create Protocol', presentation: 'modal' }} />
         <Stack.Screen name="protocol/[id]" options={{ title: 'Edit Protocol', presentation: 'modal' }} />
         <Stack.Screen name="social/search" options={{ title: 'Find Friends', presentation: 'modal' }} />
