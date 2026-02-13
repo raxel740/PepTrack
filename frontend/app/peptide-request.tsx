@@ -181,8 +181,14 @@ export default function PeptideRequestScreen() {
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           style={styles.flex}
+          keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
         >
-          <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+          <ScrollView 
+            style={styles.scroll} 
+            contentContainerStyle={styles.scrollContent}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={true}
+          >
             <View style={styles.infoCard}>
               <Ionicons name="information-circle" size={20} color={theme.colors.accent} />
               <Text style={styles.infoText}>
