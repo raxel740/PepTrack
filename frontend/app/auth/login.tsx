@@ -133,11 +133,34 @@ export default function LoginScreen() {
               style={[styles.loginButton, loading && styles.loginButtonDisabled]}
               onPress={handleLogin}
               disabled={loading}
+              data-testid="login-button"
             >
               {loading ? (
                 <ActivityIndicator color={theme.colors.background} />
               ) : (
                 <Text style={styles.loginButtonText}>Login</Text>
+              )}
+            </TouchableOpacity>
+            
+            <View style={styles.divider}>
+              <View style={styles.dividerLine} />
+              <Text style={styles.dividerText}>or</Text>
+              <View style={styles.dividerLine} />
+            </View>
+            
+            <TouchableOpacity
+              style={[styles.googleButton, googleLoading && styles.loginButtonDisabled]}
+              onPress={handleGoogleLogin}
+              disabled={googleLoading}
+              data-testid="google-login-button"
+            >
+              {googleLoading ? (
+                <ActivityIndicator color={theme.colors.text} />
+              ) : (
+                <>
+                  <Ionicons name="logo-google" size={20} color={theme.colors.text} />
+                  <Text style={styles.googleButtonText}>Continue with Google</Text>
+                </>
               )}
             </TouchableOpacity>
             
