@@ -18,16 +18,21 @@ import { Peptide } from '../../src/types';
 
 type CalculatorMode = 'reconstitution' | 'dosage';
 
-const VIAL_SIZES = [2, 5, 10, 15, 30]; // mg
-const BAC_VOLUMES = [1, 2, 3, 5]; // mL
+// Standard peptide vial sizes in mg
+const VIAL_SIZES = [1, 2, 5, 10, 15, 20, 30, 50, 100]; // mg
+const BAC_VOLUMES = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 10]; // mL
 const SYRINGE_SIZES = [0.5, 1] as const;
 
 export default function CalculatorScreen() {
   const [mode, setMode] = useState<CalculatorMode>('reconstitution');
   
   // Reconstitution state
-  const [vialSize, setVialSize] = useState(5);
-  const [bacVolume, setBacVolume] = useState(2);
+  const [vialSize, setVialSize] = useState<number | null>(5);
+  const [customVialSize, setCustomVialSize] = useState('');
+  const [showCustomVial, setShowCustomVial] = useState(false);
+  const [bacVolume, setBacVolume] = useState<number | null>(2);
+  const [customBacVolume, setCustomBacVolume] = useState('');
+  const [showCustomBac, setShowCustomBac] = useState(false);
   
   // Dosage state
   const [peptides, setPeptides] = useState<Peptide[]>([]);
@@ -51,8 +56,20 @@ export default function CalculatorScreen() {
     }
   };
   
+  // Get effective vial size (from selection or custom input)
+  const effectiveVialSize = showCustomVial 
+    ? (parseFloat(customVialSize) || 0) 
+    : (vialSize || 0);
+  
+  // Get effective BAC volume (from selection or custom input)
+  const effectiveBacVolume = showCustomBac 
+    ? (parseFloat(customBacVolume) || 0) 
+    : (bacVolume || 0);
+  
   // Reconstitution calculations
-  const concentrationPerUnit = (vialSize * 1000) / (bacVolume * 100); // mcg per 0.01mL (1 unit)
+  const concentrationPerUnit = effectiveBacVolume > 0 
+    ? (effectiveVialSize * 1000) / (effectiveBacVolume * 100) 
+    : 0; // mcg per 0.01mL (1 unit)
   
   // Dosage calculations
   const concentration = customConcentration ? parseFloat(customConcentration) : concentrationPerUnit;
@@ -63,6 +80,28 @@ export default function CalculatorScreen() {
   const filteredPeptides = peptides.filter(p =>
     p.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
+  
+  const handleVialSelect = (size: number) => {
+    setVialSize(size);
+    setShowCustomVial(false);
+    setCustomVialSize('');
+  };
+  
+  const handleCustomVialToggle = () => {
+    setShowCustomVial(true);
+    setVialSize(null);
+  };
+  
+  const handleBacSelect = (vol: number) => {
+    setBacVolume(vol);
+    setShowCustomBac(false);
+    setCustomBacVolume('');
+  };
+  
+  const handleCustomBacToggle = () => {
+    setShowCustomBac(true);
+    setBacVolume(null);
+  };
   
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
