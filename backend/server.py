@@ -387,6 +387,113 @@ async def google_auth(data: GoogleAuthRequest):
         logger.error(f"Google auth request error: {e}")
         raise HTTPException(status_code=500, detail="Authentication service unavailable")
 
+@api_router.post("/auth/apple", response_model=TokenResponse)
+async def apple_auth(data: AppleAuthRequest):
+    """Process Apple Sign-In identity token"""
+    from jwt.algorithms import RSAAlgorithm
+    try:
+        # Fetch Apple's public keys (JWKS)
+        async with httpx.AsyncClient() as http_client:
+            response = await http_client.get(
+                "https://appleid.apple.com/auth/keys",
+                timeout=10.0
+            )
+            if response.status_code != 200:
+                logger.error(f"Failed to fetch Apple JWKS: {response.text}")
+                raise HTTPException(status_code=500, detail="Failed to verify Apple token")
+            apple_jwks = response.json()
+
+        # Decode JWT header to find the key ID
+        unverified_header = jwt.get_unverified_header(data.id_token)
+        kid = unverified_header.get("kid")
+
+        # Find the matching public key
+        matching_key = None
+        for key in apple_jwks.get("keys", []):
+            if key.get("kid") == kid:
+                matching_key = key
+                break
+
+        if not matching_key:
+            raise HTTPException(status_code=401, detail="Apple token key not found")
+
+        # Construct RSA public key from JWK
+        public_key = RSAAlgorithm.from_jwk(matching_key)
+
+        # Verify and decode the identity token
+        apple_client_id = os.environ.get("APPLE_CLIENT_ID", "")
+        decode_options = {"verify_aud": bool(apple_client_id)}
+        decode_kwargs = {
+            "algorithms": ["RS256"],
+            "issuer": "https://appleid.apple.com",
+            "options": decode_options,
+        }
+        if apple_client_id:
+            decode_kwargs["audience"] = apple_client_id
+
+        payload = jwt.decode(data.id_token, public_key, **decode_kwargs)
+
+        apple_id = payload.get("sub")
+        email = payload.get("email", "").lower()
+
+        if not apple_id:
+            raise HTTPException(status_code=400, detail="No user ID from Apple")
+
+        # Check for existing user by apple_id or email
+        existing_user = None
+        if email:
+            existing_user = await db.users.find_one({"email": email})
+        if not existing_user:
+            existing_user = await db.users.find_one({"apple_id": apple_id})
+
+        if existing_user:
+            # Link apple_id if not already set
+            if not existing_user.get("apple_id"):
+                await db.users.update_one(
+                    {"id": existing_user["id"]},
+                    {"$set": {"apple_id": apple_id}}
+                )
+            token = create_token(existing_user["id"])
+            return TokenResponse(access_token=token, user=user_to_profile(existing_user))
+
+        # Create new user from Apple data
+        user_id = str(uuid.uuid4())
+        display_name = data.display_name or (email.split("@")[0] if email else f"User_{apple_id[:8]}")
+        user = {
+            "id": user_id,
+            "email": email or f"apple_{apple_id[:12]}@private.appleid.com",
+            "display_name": display_name,
+            "password_hash": "",
+            "apple_id": apple_id,
+            "profile_picture": None,
+            "total_doses_logged": 0,
+            "longest_streak": 0,
+            "current_streak": 0,
+            "total_days_tracked": 0,
+            "created_at": datetime.utcnow(),
+            "show_peptides_to_friends": True,
+            "show_only_streak_data": False,
+            "appear_on_leaderboards": True,
+            "allow_motivations": True,
+            "friends_list_public": False,
+            "onboarding_completed": False,
+            "selected_peptides": [],
+            "interested_peptides": [],
+        }
+
+        await db.users.insert_one(user)
+        token = create_token(user_id)
+        return TokenResponse(access_token=token, user=user_to_profile(user))
+
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Apple token expired")
+    except jwt.InvalidTokenError as e:
+        logger.error(f"Apple token validation error: {e}")
+        raise HTTPException(status_code=401, detail="Invalid Apple token")
+    except httpx.RequestError as e:
+        logger.error(f"Apple auth request error: {e}")
+        raise HTTPException(status_code=500, detail="Apple authentication service unavailable")
+
 @api_router.get("/auth/me", response_model=UserProfile)
 async def get_me(current_user: dict = Depends(get_current_user)):
     return user_to_profile(current_user)
