@@ -209,6 +209,7 @@ def user_to_profile(user: dict) -> UserProfile:
         display_name=user["display_name"],
         bio=user.get("bio", ""),
         avatar=user.get("avatar"),
+        profile_picture=user.get("profile_picture"),
         total_doses_logged=user.get("total_doses_logged", 0),
         longest_streak=user.get("longest_streak", 0),
         current_streak=user.get("current_streak", 0),
@@ -217,7 +218,11 @@ def user_to_profile(user: dict) -> UserProfile:
         show_peptides_to_friends=user.get("show_peptides_to_friends", True),
         show_only_streak_data=user.get("show_only_streak_data", False),
         appear_on_leaderboards=user.get("appear_on_leaderboards", True),
-        allow_motivations=user.get("allow_motivations", True)
+        allow_motivations=user.get("allow_motivations", True),
+        friends_list_public=user.get("friends_list_public", False),
+        onboarding_completed=user.get("onboarding_completed", False),
+        selected_peptides=user.get("selected_peptides", []),
+        interested_peptides=user.get("interested_peptides", []),
     )
 
 # ============== AUTH ROUTES ==============
