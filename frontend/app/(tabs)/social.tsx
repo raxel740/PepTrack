@@ -6,6 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
   RefreshControl,
+  Animated,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -14,6 +15,7 @@ import { theme } from '../../src/utils/theme';
 import { FriendCard } from '../../src/components/FriendCard';
 import { friendsAPI, motivationsAPI } from '../../src/services/api';
 import { Friend } from '../../src/types';
+import { AnimatedCard } from '../../src/utils/animations';
 
 export default function SocialScreen() {
   const router = useRouter();
