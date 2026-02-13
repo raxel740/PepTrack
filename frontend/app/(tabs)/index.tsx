@@ -428,6 +428,8 @@ const styles = StyleSheet.create({
     borderRadius: theme.borderRadius.md,
     borderWidth: 1,
     borderColor: theme.colors.border,
+    minWidth: 50,
+    alignItems: 'center',
   },
   optionButtonActive: {
     backgroundColor: theme.colors.accent,
@@ -439,6 +441,34 @@ const styles = StyleSheet.create({
   },
   optionTextActive: {
     color: theme.colors.background,
+    fontWeight: '600',
+  },
+  customButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    borderColor: theme.colors.accent,
+  },
+  customInputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: theme.spacing.sm,
+    backgroundColor: theme.colors.card,
+    borderRadius: theme.borderRadius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.accent,
+    overflow: 'hidden',
+  },
+  customInput: {
+    flex: 1,
+    padding: theme.spacing.md,
+    color: theme.colors.text,
+    fontSize: theme.fontSize.lg,
+  },
+  customInputUnit: {
+    paddingHorizontal: theme.spacing.md,
+    color: theme.colors.accent,
+    fontSize: theme.fontSize.lg,
     fontWeight: '600',
   },
   input: {
