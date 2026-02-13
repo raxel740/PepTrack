@@ -185,7 +185,7 @@ export default function PeptideRequestScreen() {
             <View style={styles.infoCard}>
               <Ionicons name="information-circle" size={20} color={theme.colors.accent} />
               <Text style={styles.infoText}>
-                Cannot find a peptide in our database? Request it here and we'll review your submission. 
+                Cannot find a peptide in our database? Request it here and we&apos;ll review your submission. 
                 Provide as much information as you can to help us add it quickly.
               </Text>
             </View>
