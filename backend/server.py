@@ -56,6 +56,7 @@ class UserProfile(BaseModel):
     display_name: str
     bio: Optional[str] = ""
     avatar: Optional[str] = None
+    profile_picture: Optional[str] = None
     total_doses_logged: int = 0
     longest_streak: int = 0
     current_streak: int = 0
@@ -66,6 +67,11 @@ class UserProfile(BaseModel):
     show_only_streak_data: bool = False
     appear_on_leaderboards: bool = True
     allow_motivations: bool = True
+    friends_list_public: bool = False
+    # Onboarding
+    onboarding_completed: bool = False
+    selected_peptides: List[str] = []
+    interested_peptides: List[str] = []
 
 class UserUpdate(BaseModel):
     display_name: Optional[str] = None
