@@ -34,7 +34,13 @@ export default function LoginScreen() {
     setLoading(true);
     try {
       await login(email.trim(), password);
-      router.replace('/(tabs)');
+      // Check if onboarding completed
+      const user = useAuthStore.getState().user;
+      if (user && !user.onboarding_completed) {
+        router.replace('/onboarding');
+      } else {
+        router.replace('/(tabs)');
+      }
     } catch (error: any) {
       const message = error.response?.data?.detail || 'Login failed';
       Alert.alert('Error', message);
