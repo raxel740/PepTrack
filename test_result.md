@@ -392,11 +392,7 @@ metadata:
   run_ui: false
 
 test_plan:
-  current_focus:
-    - "Onboarding API (Save/Skip)"
-    - "Profile Picture API"
-    - "User Friends List API"
-    - "Friends List Public Toggle"
+  current_focus: []
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
