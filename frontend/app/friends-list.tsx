@@ -84,7 +84,7 @@ export default function FriendsListScreen() {
           <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>
-          {isOwnProfile ? 'My Friends' : `${userName}&apos;s Friends`}
+          {isOwnProfile ? 'My Friends' : `${userName}\u0027s Friends`}
         </Text>
         <View style={{ width: 40 }} />
       </View>
