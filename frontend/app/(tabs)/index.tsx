@@ -541,6 +541,20 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.sm,
     marginTop: 2,
   },
+  requestPeptideLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: theme.spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.border,
+    gap: theme.spacing.xs,
+    backgroundColor: theme.colors.cardElevated,
+  },
+  requestPeptideText: {
+    color: theme.colors.accent,
+    fontSize: theme.fontSize.sm,
+  },
   resultCard: {
     backgroundColor: theme.colors.card,
     borderRadius: theme.borderRadius.lg,
