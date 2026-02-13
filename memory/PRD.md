@@ -7,36 +7,38 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
 - **Frontend**: React Native, Expo, Expo Router, TypeScript
 - **Backend**: Python, FastAPI
 - **Database**: MongoDB (motor async driver)
-- **Authentication**: JWT-based email/password
+- **Authentication**: JWT-based email/password + Google OAuth (Emergent Auth)
 - **Styling**: Custom dark theme with dynamic color presets (8 themes)
 
 ## Core Features
 
 ### Implemented (Complete)
 1. **Authentication** - Email/password login & registration with JWT tokens
-2. **Peptide Database** - 26 common peptides seeded on startup with full info cards
-3. **Reconstitution Calculator** - Select vial size + BAC water = concentration per unit
-4. **Dosage Calculator** - Enter dose + concentration = draw amount with interactive syringe visual
-5. **Interactive Syringe Diagram** - SVG with animated fill, gradient, tick marks, draw line indicator
-6. **Peptide Selector Dropdown** - Top of calculator with search, categories
-7. **Protocol Management** - Create, edit, toggle, delete protocols
-8. **Dose Logging** - Log doses with date tracking, auto-increment user stats
-9. **Streak Calculation** - Current streak, longest streak, total days tracked
-10. **Friends System** - Send/accept/decline friend requests, view friends list
-11. **Privacy Settings** - Public friends list, show peptides, leaderboard visibility, motivation opt-out
-12. **Leaderboard** - Streak and adherence leaderboards respecting privacy settings
-13. **Motivations** - Send motivational messages with 3/day per-friend rate limiting
-14. **User Onboarding** - Multi-step questionnaire for peptide selection
-15. **Profile Screen** - Profile picture upload, bio, stats, privacy toggles
-16. **Theme Color Switcher** - 8 preset accent colors persisted via AsyncStorage
-17. **Settings** - Notification toggles, syringe size preference, unit preference, theme color
-18. **Analytics Tab** - Dose history bar chart (7D/30D/3M/Custom up to 6 months), summary stats (total doses, adherence %, active days), day-of-week analysis, top peptides ranking
-19. **Shareable Progress** - Share progress card via Web Share API / clipboard
-20. **Daily Reminders** - Per-peptide reminder management with configurable time (HH:MM), enable/disable toggle, persisted to backend
-21. **Peptide Request** - Community feature to request new peptides with upvoting, **duplicate detection (case-insensitive), requestor identity hidden**
-22. **Push Notifications** - Framework set up (expo-notifications)
-23. **Resources/Safety Guide** - Peptide safety information
-24. **Keyboard Handling** - Proper KeyboardAvoidingView with scroll-to-input across all form screens
+2. **Google OAuth** - Social login via Emergent Auth integration
+3. **Peptide Database** - 26 common peptides seeded on startup with full info cards
+4. **Reconstitution Calculator** - Select vial size + BAC water = concentration per unit
+5. **Dosage Calculator** - Enter dose + concentration = draw amount with interactive syringe visual
+6. **Interactive Syringe Diagram** - SVG with animated fill, gradient, tick marks, draw line indicator
+7. **Peptide Selector Dropdown** - Top of calculator with search, categories
+8. **Protocol Management** - Create, edit, toggle, delete protocols
+9. **Dose Logging** - Log doses with date tracking, auto-increment user stats
+10. **Streak Calculation** - Current streak, longest streak, total days tracked
+11. **Friends System** - Send/accept/decline friend requests, view friends list
+12. **Privacy Settings** - Public friends list, show peptides, leaderboard visibility, motivation opt-out
+13. **Leaderboard** - Streak and adherence leaderboards respecting privacy settings
+14. **Motivations** - Send motivational messages with 3/day per-friend rate limiting + **push notifications**
+15. **User Onboarding** - Multi-step questionnaire for peptide selection
+16. **Profile Screen** - Profile picture upload, bio, stats, privacy toggles
+17. **Theme Color Switcher** - 8 preset accent colors persisted via AsyncStorage
+18. **Settings** - Notification toggles, syringe size preference, unit preference, theme color
+19. **Analytics Tab** - Dose history bar chart (7D/30D/3M/Custom up to 6 months), summary stats (total doses, adherence %, active days), day-of-week analysis, top peptides ranking
+20. **Shareable Progress** - Share progress card via Web Share API / clipboard
+21. **Daily Reminders** - Per-peptide reminder management with configurable time (HH:MM), enable/disable toggle, persisted to backend
+22. **Peptide Request** - Community feature to request new peptides with upvoting, duplicate detection (case-insensitive), requestor identity hidden
+23. **Push Notifications** - Full Expo push notification infrastructure with token registration
+24. **Resources/Safety Guide** - Peptide safety information
+25. **Keyboard Handling** - Proper KeyboardAvoidingView with scroll-to-input across all form screens
+26. **UI Animations** - Animation utilities (useFadeIn, useScaleIn, usePulse, useShake), AnimatedButton component
 
 ## Architecture
 ```
