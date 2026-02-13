@@ -3,17 +3,21 @@ import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { View, ActivityIndicator, StyleSheet, Platform } from 'react-native';
 import { useAuthStore } from '../src/store/authStore';
-import { theme } from '../src/utils/theme';
+import { useThemeStore } from '../src/store/themeStore';
+import { theme, useTheme } from '../src/utils/theme';
 import { registerForPushNotifications, setupNotificationListeners } from '../src/services/notifications';
 import * as Notifications from 'expo-notifications';
 
 export default function RootLayout() {
   const { isLoading, isAuthenticated, checkAuth } = useAuthStore();
+  const { loadPreset } = useThemeStore();
+  const t = useTheme();
   const segments = useSegments();
   const router = useRouter();
   const notificationListener = useRef<(() => void) | null>(null);
 
   useEffect(() => {
+    loadPreset();
     checkAuth();
     
     // Initialize push notifications
