@@ -266,6 +266,39 @@ export const leaderboardAPI = {
   },
 };
 
+// Analytics API
+export const analyticsAPI = {
+  getDoseHistory: async (startDate: string, endDate: string) => {
+    const response = await api.get('/analytics/dose-history', {
+      params: { start_date: startDate, end_date: endDate },
+    });
+    return response.data;
+  },
+  getShareCard: async (period: string) => {
+    const response = await api.get('/analytics/share-card', {
+      params: { period },
+    });
+    return response.data;
+  },
+};
+
+// Reminders API
+export const remindersAPI = {
+  get: async () => {
+    const response = await api.get('/reminders');
+    return response.data;
+  },
+  update: async (reminders: Array<{
+    peptide_id: string;
+    peptide_name: string;
+    time: string;
+    enabled: boolean;
+  }>) => {
+    const response = await api.put('/reminders', reminders);
+    return response.data;
+  },
+};
+
 // Dashboard API
 export const dashboardAPI = {
   get: async () => {
