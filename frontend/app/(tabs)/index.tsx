@@ -305,13 +305,15 @@ export default function CalculatorScreen() {
 
               {/* Result */}
               {effectiveVialSize > 0 && effectiveBacVolume > 0 && (
-                <View style={[styles.resultCard, { borderColor: t.colors.accent }]}>
-                  <Text style={styles.resultLabel}>Concentration</Text>
-                  <Text style={[styles.resultValue, { color: t.colors.accent }]}>
-                    {concentrationPerUnit.toFixed(1)} mcg
-                  </Text>
-                  <Text style={styles.resultSubtext}>per 0.01mL (1 unit on insulin syringe)</Text>
-                </View>
+                <AnimatedCard delay={0}>
+                  <View style={[styles.resultCard, { borderColor: t.colors.accent }]}>
+                    <Text style={styles.resultLabel}>Concentration</Text>
+                    <Text style={[styles.resultValue, { color: t.colors.accent }]}>
+                      {concentrationPerUnit.toFixed(1)} mcg
+                    </Text>
+                    <Text style={styles.resultSubtext}>per 0.01mL (1 unit on insulin syringe)</Text>
+                  </View>
+                </AnimatedCard>
               )}
 
               {effectiveVialSize > 0 && effectiveBacVolume > 0 && (
