@@ -296,6 +296,26 @@ const styles = StyleSheet.create({
   scrollContent: {
     padding: theme.spacing.md,
   },
+  quickActions: {
+    flexDirection: 'row',
+    gap: theme.spacing.sm,
+    marginBottom: theme.spacing.md,
+  },
+  quickActionButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: theme.colors.card,
+    borderRadius: theme.borderRadius.md,
+    padding: theme.spacing.sm,
+    gap: theme.spacing.xs,
+  },
+  quickActionText: {
+    color: theme.colors.text,
+    fontSize: theme.fontSize.sm,
+    fontWeight: '600',
+  },
   streakCard: {
     backgroundColor: theme.colors.card,
     borderRadius: theme.borderRadius.lg,
