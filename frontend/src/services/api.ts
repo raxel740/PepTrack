@@ -100,6 +100,40 @@ export const peptidesAPI = {
   },
 };
 
+// Onboarding API
+export const onboardingAPI = {
+  save: async (data: { selected_peptides: string[]; interested_peptides: string[] }) => {
+    const response = await api.post('/auth/onboarding', data);
+    return response.data;
+  },
+  
+  skip: async () => {
+    const response = await api.post('/auth/skip-onboarding');
+    return response.data;
+  },
+};
+
+// Profile Picture API
+export const profilePictureAPI = {
+  update: async (base64Image: string) => {
+    const response = await api.put('/auth/profile-picture', { profile_picture: base64Image });
+    return response.data;
+  },
+  
+  remove: async () => {
+    const response = await api.delete('/auth/profile-picture');
+    return response.data;
+  },
+};
+
+// User Friends List API
+export const userFriendsAPI = {
+  getFriends: async (userId: string) => {
+    const response = await api.get(`/users/${userId}/friends`);
+    return response.data;
+  },
+};
+
 // Favorites API
 export const favoritesAPI = {
   getAll: async () => {
