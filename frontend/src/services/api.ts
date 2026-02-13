@@ -240,4 +240,33 @@ export const dashboardAPI = {
   },
 };
 
+// Peptide Requests API
+export const peptideRequestsAPI = {
+  submit: async (data: {
+    peptide_name: string;
+    description?: string;
+    common_dose_range?: string;
+    category?: string;
+    notes?: string;
+  }) => {
+    const response = await api.post('/peptide-requests', data);
+    return response.data;
+  },
+  
+  getMyRequests: async () => {
+    const response = await api.get('/peptide-requests');
+    return response.data;
+  },
+  
+  getAllPending: async () => {
+    const response = await api.get('/peptide-requests/all');
+    return response.data;
+  },
+  
+  upvote: async (requestId: string) => {
+    const response = await api.post(`/peptide-requests/${requestId}/upvote`);
+    return response.data;
+  },
+};
+
 export default api;
