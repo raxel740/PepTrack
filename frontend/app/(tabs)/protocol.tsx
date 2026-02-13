@@ -17,7 +17,6 @@ import { DoseCard } from '../../src/components/DoseCard';
 import { dashboardAPI, dosesAPI, protocolsAPI } from '../../src/services/api';
 import { Dashboard, Protocol, ScheduledDose } from '../../src/types';
 import { format } from 'date-fns';
-import { useFadeIn } from '../../src/utils/animations';
 import { AnimatedCard } from '../../src/utils/animations';
 
 export default function ProtocolScreen() {
