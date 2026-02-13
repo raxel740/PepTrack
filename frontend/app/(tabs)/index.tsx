@@ -139,15 +139,41 @@ export default function CalculatorScreen() {
                   {VIAL_SIZES.map((size) => (
                     <TouchableOpacity
                       key={size}
-                      style={[styles.optionButton, vialSize === size && styles.optionButtonActive]}
-                      onPress={() => setVialSize(size)}
+                      style={[styles.optionButton, vialSize === size && !showCustomVial && styles.optionButtonActive]}
+                      onPress={() => handleVialSelect(size)}
                     >
-                      <Text style={[styles.optionText, vialSize === size && styles.optionTextActive]}>
+                      <Text style={[styles.optionText, vialSize === size && !showCustomVial && styles.optionTextActive]}>
                         {size}mg
                       </Text>
                     </TouchableOpacity>
                   ))}
+                  <TouchableOpacity
+                    style={[styles.optionButton, styles.customButton, showCustomVial && styles.optionButtonActive]}
+                    onPress={handleCustomVialToggle}
+                  >
+                    <Ionicons 
+                      name="create-outline" 
+                      size={16} 
+                      color={showCustomVial ? theme.colors.background : theme.colors.accent} 
+                    />
+                    <Text style={[styles.optionText, showCustomVial && styles.optionTextActive]}>
+                      Other
+                    </Text>
+                  </TouchableOpacity>
                 </View>
+                {showCustomVial && (
+                  <View style={styles.customInputContainer}>
+                    <TextInput
+                      style={styles.customInput}
+                      placeholder="Enter vial size in mg"
+                      placeholderTextColor={theme.colors.textMuted}
+                      keyboardType="decimal-pad"
+                      value={customVialSize}
+                      onChangeText={setCustomVialSize}
+                    />
+                    <Text style={styles.customInputUnit}>mg</Text>
+                  </View>
+                )}
               </View>
               
               {/* BAC Water Volume */}
@@ -157,8 +183,8 @@ export default function CalculatorScreen() {
                   {BAC_VOLUMES.map((vol) => (
                     <TouchableOpacity
                       key={vol}
-                      style={[styles.optionButton, bacVolume === vol && styles.optionButtonActive]}
-                      onPress={() => setBacVolume(vol)}
+                      style={[styles.optionButton, bacVolume === vol && !showCustomBac && styles.optionButtonActive]}
+                      onPress={() => handleBacSelect(vol)}
                     >
                       <Text style={[styles.optionText, bacVolume === vol && styles.optionTextActive]}>
                         {vol}mL
