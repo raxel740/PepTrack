@@ -180,6 +180,14 @@ export default function ProfileScreen() {
         {/* Account Actions */}
         <Text style={styles.sectionTitle}>Account</Text>
         <View style={styles.settingsCard}>
+          <TouchableOpacity style={styles.settingItem} onPress={() => router.push('/resources')}>
+            <View style={styles.settingInfo}>
+              <Ionicons name="school" size={20} color={theme.colors.success} />
+              <Text style={styles.settingLabel}>Peptide Safety Guide</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={theme.colors.textMuted} />
+          </TouchableOpacity>
+          
           <TouchableOpacity style={styles.settingItem} onPress={() => router.push('/settings')}>
             <View style={styles.settingInfo}>
               <Ionicons name="settings" size={20} color={theme.colors.accent} />
