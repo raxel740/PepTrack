@@ -486,6 +486,59 @@ const styles = StyleSheet.create({
   scrollContent: {
     padding: theme.spacing.md,
   },
+  // Peptide Selector at top
+  peptideSelector: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: theme.colors.card,
+    borderRadius: theme.borderRadius.md,
+    padding: theme.spacing.md,
+    marginBottom: theme.spacing.sm,
+    borderWidth: 1,
+    borderColor: theme.colors.accent + '40',
+  },
+  peptideSelectorLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.md,
+  },
+  peptideSelectorLabel: {
+    color: theme.colors.textMuted,
+    fontSize: theme.fontSize.xs,
+  },
+  peptideSelectorValue: {
+    color: theme.colors.text,
+    fontSize: theme.fontSize.lg,
+    fontWeight: '600',
+  },
+  peptideInfoBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.sm,
+    marginBottom: theme.spacing.md,
+    paddingHorizontal: theme.spacing.xs,
+  },
+  peptideInfoChip: {
+    backgroundColor: theme.colors.accent + '20',
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: 2,
+    borderRadius: theme.borderRadius.sm,
+  },
+  peptideInfoChipText: {
+    color: theme.colors.accent,
+    fontSize: theme.fontSize.xs,
+    fontWeight: '600',
+  },
+  peptideInfoDose: {
+    color: theme.colors.textSecondary,
+    fontSize: theme.fontSize.sm,
+  },
+  peptideInfoFreq: {
+    color: theme.colors.textMuted,
+    fontSize: theme.fontSize.sm,
+  },
+  // Mode toggle
   modeToggle: {
     flexDirection: 'row',
     backgroundColor: theme.colors.card,
@@ -588,64 +641,6 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.sm,
     marginTop: theme.spacing.xs,
   },
-  selectButton: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: theme.colors.card,
-    borderRadius: theme.borderRadius.md,
-    padding: theme.spacing.md,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-  },
-  selectButtonText: {
-    color: theme.colors.text,
-    fontSize: theme.fontSize.lg,
-  },
-  searchContainer: {
-    backgroundColor: theme.colors.card,
-    borderRadius: theme.borderRadius.md,
-    marginTop: theme.spacing.sm,
-    overflow: 'hidden',
-  },
-  searchInput: {
-    padding: theme.spacing.md,
-    color: theme.colors.text,
-    fontSize: theme.fontSize.md,
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
-  },
-  searchResults: {
-    maxHeight: 200,
-  },
-  searchResultItem: {
-    padding: theme.spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
-  },
-  searchResultText: {
-    color: theme.colors.text,
-    fontSize: theme.fontSize.md,
-  },
-  searchResultSubtext: {
-    color: theme.colors.textSecondary,
-    fontSize: theme.fontSize.sm,
-    marginTop: 2,
-  },
-  requestPeptideLink: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: theme.spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: theme.colors.border,
-    gap: theme.spacing.xs,
-    backgroundColor: theme.colors.cardElevated,
-  },
-  requestPeptideText: {
-    color: theme.colors.accent,
-    fontSize: theme.fontSize.sm,
-  },
   resultCard: {
     backgroundColor: theme.colors.card,
     borderRadius: theme.borderRadius.lg,
@@ -689,5 +684,110 @@ const styles = StyleSheet.create({
     borderRadius: theme.borderRadius.lg,
     padding: theme.spacing.md,
     marginTop: theme.spacing.md,
+  },
+  // Modal styles
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.7)',
+    justifyContent: 'flex-end',
+  },
+  modalContent: {
+    backgroundColor: theme.colors.card,
+    borderTopLeftRadius: theme.borderRadius.xl,
+    borderTopRightRadius: theme.borderRadius.xl,
+    maxHeight: '80%',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: theme.spacing.lg,
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.border,
+  },
+  modalTitle: {
+    color: theme.colors.text,
+    fontSize: theme.fontSize.xl,
+    fontWeight: '600',
+  },
+  modalSearchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: theme.colors.background,
+    margin: theme.spacing.md,
+    borderRadius: theme.borderRadius.md,
+    paddingHorizontal: theme.spacing.md,
+    gap: theme.spacing.sm,
+  },
+  modalSearchInput: {
+    flex: 1,
+    padding: theme.spacing.sm + 2,
+    color: theme.colors.text,
+    fontSize: theme.fontSize.md,
+  },
+  modalList: {
+    maxHeight: 400,
+  },
+  modalPeptideItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: theme.spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.border,
+  },
+  modalPeptideItemActive: {
+    backgroundColor: theme.colors.accent + '10',
+  },
+  modalPeptideLeft: {
+    flex: 1,
+  },
+  modalPeptideName: {
+    color: theme.colors.text,
+    fontSize: theme.fontSize.md,
+    fontWeight: '600',
+  },
+  modalPeptideNameActive: {
+    color: theme.colors.accent,
+  },
+  modalPeptideMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.sm,
+    marginTop: 2,
+  },
+  modalPeptideCategory: {
+    color: theme.colors.textMuted,
+    fontSize: theme.fontSize.sm,
+  },
+  modalPeptideDose: {
+    color: theme.colors.textSecondary,
+    fontSize: theme.fontSize.sm,
+  },
+  myPeptideBadge: {
+    backgroundColor: theme.colors.accent + '20',
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: 4,
+  },
+  interestedBadge: {
+    backgroundColor: theme.colors.warning + '20',
+  },
+  myPeptideBadgeText: {
+    color: theme.colors.accent,
+    fontSize: 10,
+    fontWeight: '600',
+  },
+  requestPeptideLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: theme.spacing.md,
+    gap: theme.spacing.xs,
+    backgroundColor: theme.colors.cardElevated,
+  },
+  requestPeptideText: {
+    color: theme.colors.accent,
+    fontSize: theme.fontSize.sm,
   },
 });
