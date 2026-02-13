@@ -193,6 +193,22 @@ export default function LoginScreen() {
               )}
             </TouchableOpacity>
             
+            <TouchableOpacity
+              style={[styles.appleButton, appleLoading && styles.loginButtonDisabled]}
+              onPress={handleAppleLogin}
+              disabled={appleLoading}
+              data-testid="apple-login-button"
+            >
+              {appleLoading ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <>
+                  <Ionicons name="logo-apple" size={22} color="#FFFFFF" />
+                  <Text style={styles.appleButtonText}>Continue with Apple</Text>
+                </>
+              )}
+            </TouchableOpacity>
+            
             <View style={styles.signupContainer}>
               <Text style={styles.signupText}>Do not have an account? </Text>
               <Link href="/auth/register" asChild>
