@@ -39,7 +39,7 @@ export default function ResourcesScreen() {
       content: (
         <View style={styles.contentContainer}>
           <Text style={styles.paragraph}>
-            When sourcing peptides, quality and legitimacy are paramount for both safety and efficacy. Here's what to look for:
+            When sourcing peptides, quality and legitimacy are paramount for both safety and efficacy. Here&apos;s what to look for:
           </Text>
           
           <Text style={styles.subheading}>✓ Third-Party Testing (COA)</Text>
