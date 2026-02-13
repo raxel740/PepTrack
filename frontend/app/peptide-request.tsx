@@ -450,6 +450,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: theme.spacing.md,
+    paddingBottom: 120, // Extra padding for keyboard
   },
   infoCard: {
     flexDirection: 'row',
