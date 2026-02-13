@@ -242,6 +242,7 @@ async def register(user_data: UserCreate):
         "display_name": user_data.display_name,
         "bio": "",
         "avatar": None,
+        "profile_picture": None,
         "total_doses_logged": 0,
         "longest_streak": 0,
         "current_streak": 0,
@@ -250,7 +251,11 @@ async def register(user_data: UserCreate):
         "show_peptides_to_friends": True,
         "show_only_streak_data": False,
         "appear_on_leaderboards": True,
-        "allow_motivations": True
+        "allow_motivations": True,
+        "friends_list_public": False,
+        "onboarding_completed": False,
+        "selected_peptides": [],
+        "interested_peptides": [],
     }
     
     await db.users.insert_one(user)
