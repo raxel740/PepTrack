@@ -152,7 +152,7 @@ export default function ProtocolScreen() {
             onPress={() => setSelectedView('today')}
           >
             <Text style={[styles.viewButtonText, selectedView === 'today' && styles.viewButtonTextActive]}>
-              Today's Doses
+              Today&apos;s Doses
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
