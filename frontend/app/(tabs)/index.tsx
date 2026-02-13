@@ -25,6 +25,7 @@ const BAC_VOLUMES = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 10]; // mL
 const SYRINGE_SIZES = [0.5, 1] as const;
 
 export default function CalculatorScreen() {
+  const router = useRouter();
   const [mode, setMode] = useState<CalculatorMode>('reconstitution');
   
   // Reconstitution state
