@@ -55,7 +55,19 @@ export default function CalculatorScreen() {
 
   useEffect(() => {
     loadPeptides();
+    loadSyringePreference();
   }, []);
+
+  const loadSyringePreference = async () => {
+    try {
+      const stored = await AsyncStorage.getItem('syringeSize');
+      if (stored === '0.5' || stored === '1') {
+        setSyringeSize(parseFloat(stored) as 0.5 | 1);
+      }
+    } catch (error) {
+      console.error('Failed to load syringe preference:', error);
+    }
+  };
 
   const loadPeptides = async () => {
     try {
