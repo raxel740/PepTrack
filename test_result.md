@@ -325,17 +325,66 @@ frontend:
         agent: "testing"
         comment: "✅ Social sub-screens accessible. Friend search navigation works, search functionality available. Mobile responsive design."
 
+  - task: "Onboarding API (Save/Skip)"
+    implemented: true
+    working: NA
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: NA
+        agent: "main"
+        comment: "Added POST /api/auth/onboarding and POST /api/auth/skip-onboarding endpoints. Saves selected_peptides and interested_peptides to user model. Sets onboarding_completed flag."
+
+  - task: "Profile Picture API"
+    implemented: true
+    working: NA
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: NA
+        agent: "main"
+        comment: "Added PUT /api/auth/profile-picture and DELETE /api/auth/profile-picture endpoints. Stores base64 image, max 2MB."
+
+  - task: "User Friends List API"
+    implemented: true
+    working: NA
+    file: "server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: NA
+        agent: "main"
+        comment: "Added GET /api/users/{user_id}/friends. Returns friends list with privacy check - only visible if friends_list_public is true, or viewer is the user themselves, or viewer is a friend."
+
+  - task: "Friends List Public Toggle"
+    implemented: true
+    working: NA
+    file: "server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: NA
+        agent: "main"
+        comment: "friends_list_public field added to user model (default false). Can be toggled via existing PUT /api/users/me/profile endpoint."
+
 metadata:
   created_by: "main_agent"
   version: "1.0"
-  test_sequence: 1
+  test_sequence: 2
   run_ui: false
 
 test_plan:
   current_focus:
-    - "Calculator Tab (Reconstitution & Dosage)"
-    - "Protocol Tab (Dashboard & Protocol Management)" 
-    - "Create/Edit Protocol Screens"
+    - "Onboarding API (Save/Skip)"
+    - "Profile Picture API"
+    - "User Friends List API"
+    - "Friends List Public Toggle"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
@@ -347,3 +396,5 @@ agent_communication:
     message: "✅ Backend API testing COMPLETED. All high-priority backend APIs are working correctly: Authentication (login, get user), Peptides (12 peptides confirmed), Protocols (full CRUD), Doses (log/retrieve), Dashboard (complete data), Friends/Social (all endpoints), Motivations, and Leaderboard. Total: 19/19 backend tests passed. Backend is production-ready. Recommend main agent to proceed with frontend testing or summarize completion."
   - agent: "testing"
     message: "🚀 FRONTEND TESTING COMPLETED SUCCESSFULLY! Fixed critical server error (theme import path in settings.tsx) and tested all user flows on mobile dimensions (390x844). ✅ Authentication: Login/Register work perfectly with beautiful dark theme. ✅ Calculator: Reconstitution calculator with vial sizes (2mg, 5mg, 10mg) and BAC volumes working perfectly - concentration updates correctly (33.3 mcg for 10mg/3mL, 25.0 mcg for 5mg/2mL). Dosage calculator mode accessible. ✅ Protocol: Dashboard and create protocol flows functional. ✅ Social: Empty state, friend search navigation works. ✅ Profile: User stats, privacy toggles, settings all functional. The app is MOBILE-FIRST responsive and production ready! All major flows tested successfully."
+  - agent: "main"
+    message: "NEW FEATURES ADDED: 1) Onboarding questionnaire (2 steps: currently using + interested in), 2) Profile picture upload via camera/gallery (base64), 3) Enhanced profile with social features (bio, friends list, privacy toggles), 4) Calculator peptide dropdown selector at top, 5) Friends list screen with public/private toggle. All new backend endpoints need testing: POST /api/auth/onboarding, POST /api/auth/skip-onboarding, PUT /api/auth/profile-picture, DELETE /api/auth/profile-picture, GET /api/users/{user_id}/friends. Auth credentials: register a new user with display_name, email, password fields."
