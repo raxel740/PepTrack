@@ -75,6 +75,34 @@ export default function LoginScreen() {
     }
   };
   
+  // REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS
+  const handleAppleLogin = async () => {
+    setAppleLoading(true);
+    try {
+      const backendUrl = Constants.expoConfig?.extra?.backendUrl || process.env.EXPO_PUBLIC_BACKEND_URL || '';
+      const origin = backendUrl.replace('/api', '').replace(/\/$/, '');
+      const redirectUrl = `${origin}/auth/apple-callback`;
+      const appleClientId = process.env.EXPO_PUBLIC_APPLE_CLIENT_ID || '';
+      
+      if (!appleClientId) {
+        Alert.alert('Configuration Required', 'Apple Sign-In is not yet configured. Please set up your Apple Developer credentials.');
+        return;
+      }
+      
+      // Generate nonce for security
+      const nonce = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+      
+      const authUrl = `https://appleid.apple.com/auth/authorize?client_id=${encodeURIComponent(appleClientId)}&redirect_uri=${encodeURIComponent(redirectUrl)}&response_type=code%20id_token&scope=name%20email&response_mode=fragment&nonce=${nonce}`;
+      
+      await Linking.openURL(authUrl);
+    } catch (error) {
+      console.error('Apple login error:', error);
+      Alert.alert('Error', 'Failed to open Apple login');
+    } finally {
+      setAppleLoading(false);
+    }
+  };
+  
   return (
     <SafeAreaView style={styles.container}>
       <KeyboardAvoidingView
