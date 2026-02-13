@@ -1378,6 +1378,29 @@ async def remove_profile_picture(current_user: dict = Depends(get_current_user))
     )
     return {"success": True}
 
+# ============== PUSH TOKEN ROUTES ==============
+
+class PushTokenUpdate(BaseModel):
+    push_token: str
+
+@api_router.put("/auth/push-token")
+async def register_push_token(data: PushTokenUpdate, current_user: dict = Depends(get_current_user)):
+    """Register or update user's push notification token"""
+    await db.users.update_one(
+        {"id": current_user["id"]},
+        {"$set": {"push_token": data.push_token}}
+    )
+    return {"success": True}
+
+@api_router.delete("/auth/push-token")
+async def remove_push_token(current_user: dict = Depends(get_current_user)):
+    """Remove user's push notification token"""
+    await db.users.update_one(
+        {"id": current_user["id"]},
+        {"$set": {"push_token": None}}
+    )
+    return {"success": True}
+
 # ============== USER FRIENDS LIST (PUBLIC VIEW) ==============
 
 @api_router.get("/users/{user_id}/friends")
