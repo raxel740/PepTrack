@@ -597,7 +597,7 @@ const styles = StyleSheet.create({
   modalTitle: { color: theme.colors.text, fontSize: theme.fontSize.xl, fontWeight: '600' },
   modalSearchContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.colors.background, margin: theme.spacing.md, borderRadius: theme.borderRadius.md, paddingHorizontal: theme.spacing.md, gap: theme.spacing.sm },
   modalSearchInput: { flex: 1, padding: theme.spacing.sm + 2, color: theme.colors.text, fontSize: theme.fontSize.md },
-  modalList: { maxHeight: 450 },
+  modalList: { maxHeight: '60%' as any },
 
   // Section headers in modal
   modalSectionHeader: {

@@ -119,6 +119,8 @@ export default function SearchFriendsScreen() {
             keyExtractor={(item) => item.id}
             renderItem={renderUserItem}
             contentContainerStyle={styles.listContent}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="interactive"
           />
         ) : (
           <View style={styles.emptyState}>

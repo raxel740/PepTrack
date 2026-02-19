@@ -144,6 +144,8 @@ export default function CreateProtocolScreen() {
           style={styles.scroll} 
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="interactive"
+          showsVerticalScrollIndicator={false}
         >
           {/* Protocol Name */}
           <View style={styles.section}>

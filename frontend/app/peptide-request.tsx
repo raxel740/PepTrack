@@ -187,6 +187,7 @@ export default function PeptideRequestScreen() {
             style={styles.scroll} 
             contentContainerStyle={styles.scrollContent}
             keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="interactive"
             showsVerticalScrollIndicator={true}
           >
             <View style={styles.infoCard}>
