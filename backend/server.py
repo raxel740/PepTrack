@@ -2015,6 +2015,93 @@ async def update_reminders(
         await db.reminders.insert_many(docs)
     return {"success": True, "count": len(reminders)}
 
+# ========== CYCLE BUILDER ==========
+
+class CycleCompound(BaseModel):
+    compound_id: str
+    compound_name: str
+    dose_amount: float
+    dose_unit: str = "mg"
+    frequency: str  # daily, eod, e3d, 2x_weekly, weekly
+    concentration: float = 0
+    start_week: int = 1
+    end_week: int = 12
+
+class CycleCreate(BaseModel):
+    name: str
+    compounds: List[CycleCompound]
+    duration_weeks: int = 12
+    start_date: Optional[str] = None
+    notes: Optional[str] = None
+
+class CycleUpdate(BaseModel):
+    name: Optional[str] = None
+    compounds: Optional[List[CycleCompound]] = None
+    duration_weeks: Optional[int] = None
+    start_date: Optional[str] = None
+    notes: Optional[str] = None
+    is_active: Optional[bool] = None
+
+@api_router.post("/cycles")
+async def create_cycle(cycle: CycleCreate, current_user: dict = Depends(get_current_user)):
+    cycle_doc = {
+        "id": str(uuid.uuid4()),
+        "user_id": current_user["id"],
+        "name": cycle.name,
+        "compounds": [c.dict() for c in cycle.compounds],
+        "duration_weeks": cycle.duration_weeks,
+        "start_date": cycle.start_date or datetime.now().strftime("%Y-%m-%d"),
+        "notes": cycle.notes,
+        "is_active": True,
+        "created_at": datetime.now().isoformat(),
+    }
+    await db.cycles.insert_one(cycle_doc)
+    cycle_doc.pop("_id", None)
+    return cycle_doc
+
+@api_router.get("/cycles")
+async def get_cycles(current_user: dict = Depends(get_current_user)):
+    cycles = await db.cycles.find(
+        {"user_id": current_user["id"]}, {"_id": 0}
+    ).sort("created_at", -1).to_list(100)
+    return cycles
+
+@api_router.get("/cycles/{cycle_id}")
+async def get_cycle(cycle_id: str, current_user: dict = Depends(get_current_user)):
+    cycle = await db.cycles.find_one(
+        {"id": cycle_id, "user_id": current_user["id"]}, {"_id": 0}
+    )
+    if not cycle:
+        raise HTTPException(status_code=404, detail="Cycle not found")
+    return cycle
+
+@api_router.put("/cycles/{cycle_id}")
+async def update_cycle(cycle_id: str, updates: CycleUpdate, current_user: dict = Depends(get_current_user)):
+    update_data = {k: v for k, v in updates.dict().items() if v is not None}
+    if "compounds" in update_data:
+        update_data["compounds"] = [c.dict() if hasattr(c, 'dict') else c for c in update_data["compounds"]]
+    if not update_data:
+        raise HTTPException(status_code=400, detail="No updates provided")
+    result = await db.cycles.update_one(
+        {"id": cycle_id, "user_id": current_user["id"]},
+        {"$set": update_data}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Cycle not found")
+    cycle = await db.cycles.find_one({"id": cycle_id}, {"_id": 0})
+    return cycle
+
+@api_router.delete("/cycles/{cycle_id}")
+async def delete_cycle(cycle_id: str, current_user: dict = Depends(get_current_user)):
+    result = await db.cycles.delete_one(
+        {"id": cycle_id, "user_id": current_user["id"]}
+    )
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Cycle not found")
+    return {"message": "Cycle deleted"}
+
+# ========== HEALTH ==========
+
 @api_router.get("/health")
 async def health():
     return {"status": "healthy", "database": "connected"}
