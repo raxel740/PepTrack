@@ -76,6 +76,11 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
 - [x] Syringe size preference (0.5mL/1mL) connected to calculator
 - [x] Calculator math verified: concentration=vialMg*1000/bacML, doseML=desiredMcg/concentration
 - [x] Keyboard-aware scroll: inputs scroll above keyboard on focus
+- [x] Quick Dose preset buttons (parsed from common_dose_range, 3 presets: min/mid/max)
+- [x] Oil-Based Injectables section in peptide modal (15 compounds)
+- [x] Oil-based mode: hides reconstitution, uses mg dosing, shows vial concentration (mg/mL)
+- [x] Testosterone variants: Test A, Test E, Test C, Test P, Undecanoate, Sustanon 250
+- [x] Other oil-based: Tren A/E, Deca, NPP, EQ, Masteron P/E, Primobolan, DHB
 - [x] Protocol management (create, edit, delete, toggle)
 - [x] Dose logging and tracking
 - [x] Streak system (current, best)
