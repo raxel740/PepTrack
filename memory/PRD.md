@@ -81,6 +81,13 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
 - [x] Oil-based mode: hides reconstitution, uses mg dosing, shows vial concentration (mg/mL)
 - [x] Testosterone variants: Test A, Test E, Test C, Test P, Undecanoate, Sustanon 250
 - [x] Other oil-based: Tren A/E, Deca, NPP, EQ, Masteron P/E, Primobolan, DHB
+- [x] Cycle Builder sub-tab in Protocol tab
+- [x] Cycle CRUD: create, list, view detail, update, delete (backend + frontend)
+- [x] Cycle calendar: week selector pills, Mon-Sun grid with color-coded injection events
+- [x] Cycle weekly summary: compound, injection count, total dose/week, total volume/week
+- [x] Cycle creator: name, duration, start date, multi-compound support, frequency per compound
+- [x] Compound picker with sections (Peptides + Oil-Based Injectables)
+- [x] Per-compound config: dose, concentration, start/end week, frequency (daily/eod/e3d/2x_wk/weekly)
 - [x] Protocol management (create, edit, delete, toggle)
 - [x] Dose logging and tracking
 - [x] Streak system (current, best)
