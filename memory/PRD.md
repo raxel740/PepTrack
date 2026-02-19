@@ -71,9 +71,10 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
 - [x] Google Social Login (Emergent-managed OAuth)
 - [x] Apple Social Login (JWKS-based identity token verification)
 - [x] Multi-step onboarding flow
-- [x] Reconstitution calculator with peptide selector
-- [x] Dosage calculator with visual syringe diagram
+- [x] Reconstitution calculator with peptide selector (mcg/mL concentration display)
+- [x] Dosage calculator with visual tuberculin syringe diagram (mL markings, not IU)
 - [x] Syringe size preference (0.5mL/1mL) connected to calculator
+- [x] Calculator math verified: concentration=vialMg*1000/bacML, doseML=desiredMcg/concentration
 - [x] Protocol management (create, edit, delete, toggle)
 - [x] Dose logging and tracking
 - [x] Streak system (current, best)
