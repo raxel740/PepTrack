@@ -31,6 +31,8 @@ export interface Peptide {
   storage: string;
   category: string;
   notes?: string;
+  dose_unit?: string;
+  typical_concentration?: number;
 }
 
 export interface ProtocolPeptide {

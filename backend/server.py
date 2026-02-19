@@ -109,6 +109,8 @@ class Peptide(BaseModel):
     storage: str
     category: str
     notes: Optional[str] = None
+    dose_unit: str = "mcg"
+    typical_concentration: Optional[float] = None
 
 class ProtocolPeptide(BaseModel):
     peptide_id: str
