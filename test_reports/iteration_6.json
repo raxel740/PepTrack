@@ -1,0 +1,132 @@
+{
+  "summary": "Completed testing of Quick Dose Presets and Oil-Based Injectables features. All 15 test items verified working: modal has PEPTIDES and OIL-BASED INJECTABLES sections, oil-based compounds show typical concentration (Test E: 250mg/mL, Test C: 200mg/mL), reconstitution hidden for oil-based, mg dosing for oil-based, mcg dosing for peptides, quick dose presets appear for all compounds, calculations correct (Test E 175mg/250mg/mL=0.70mL, Test C 200mg/200mg/mL=1.00mL, BPC-157 375mcg/2500mcg/mL=0.15mL). Backend: 13/13 tests passed.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_oil_based_and_quick_doses.py",
+    "/app/test_reports/pytest/pytest_oil_based.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "SectionList implementation for modal is well-structured with proper section headers",
+    "parseQuickDoses function correctly extracts min, mid, max from common_dose_range strings",
+    "Oil-based detection via category === 'Oil-Based Injectable' works correctly",
+    "typical_concentration used as default when no custom concentration entered"
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_oil_based_and_quick_doses.py"
+  ],
+  "success_rate": {"backend": "100% (13/13)", "frontend": "100%"},
+  "test_credentials": {
+    "email": "testuser@test.com",
+    "password": "password123"
+  },
+  "seed_data_creation": "Using existing seeded peptides (26 regular + 15 oil-based = 41 total)",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "New features fully working: (1) Quick Dose Presets - appear below dose input when compound selected, parsed from common_dose_range (e.g., '250-500 mcg' → buttons for 250mcg, 375mcg, 500mcg). (2) Oil-Based Injectables - separate section in modal with yellow/warning color header, 15 compounds including testosterone variants (Test A/E/C/P, Undecanoate, Sustanon), trenbolone (Tren A/E), nandrolone (Deca, NPP), and others. Oil-based: skip reconstitution section, use mg dosing, show typical_concentration placeholder. Calculations verified correct for both oil-based and peptides.",
+  "features_verified": {
+    "peptide_modal_sections": {
+      "status": "WORKING",
+      "details": "Modal has two sections: PEPTIDES (top with flask icon, cyan color) and OIL-BASED INJECTABLES (bottom with fitness icon, yellow/warning color)",
+      "evidence": "Screenshots show section headers when modal opened and when searching"
+    },
+    "oil_based_testosterone_variants": {
+      "status": "WORKING",
+      "details": "All testosterone variants present: Test A (100mg/mL), Test E (250mg/mL), Test C (200mg/mL), Test P (100mg/mL), Undecanoate (250mg/mL), Sustanon 250 (250mg/mL)",
+      "evidence": "Search for 'test' shows all variants with concentrations in modal"
+    },
+    "oil_based_other_compounds": {
+      "status": "WORKING",
+      "details": "Trenbolone (Tren A 100mg/mL, Tren E 200mg/mL), Nandrolone (Deca 250mg/mL, NPP 100mg/mL), Boldenone (300mg/mL), Masteron (P 100mg/mL, E 200mg/mL), Primobolan (100mg/mL), DHB (100mg/mL)",
+      "evidence": "Backend test verified all compounds present with correct concentrations"
+    },
+    "oil_based_typical_concentration": {
+      "status": "WORKING",
+      "details": "Each oil-based entry shows typical concentration (e.g., '250mg/mL' for Test E) in both modal list and concentration input placeholder",
+      "evidence": "Screenshots show 'Typical: 250 mg/mL' placeholder for Test E, '200 mg/mL' for Test C"
+    },
+    "oil_based_reconstitution_hidden": {
+      "status": "WORKING",
+      "details": "Selecting oil-based compound hides Reconstitution section entirely, shows only Dosage section",
+      "evidence": "Screenshot of Test E shows only 'Dosage' header, no 'Reconstitution' header or vial/BAC buttons"
+    },
+    "oil_based_mg_dosing": {
+      "status": "WORKING",
+      "details": "Oil-based: Vial Concentration shows 'mg/mL', Desired Dose shows 'mg' unit, quick doses use 'mg'",
+      "evidence": "Screenshot shows 'Desired Dose (mg)' label and '100mg, 175mg, 250mg' quick dose buttons"
+    },
+    "peptide_mcg_dosing": {
+      "status": "WORKING",
+      "details": "Peptides: Desired Dose shows 'mcg' unit, quick doses use 'mcg'",
+      "evidence": "Screenshot of BPC-157 shows 'Desired Dose (mcg)' and '250mcg, 375mcg, 500mcg' buttons"
+    },
+    "quick_dose_presets_appear": {
+      "status": "WORKING",
+      "details": "Quick dose presets appear when any compound is selected, below dose input with 'Quick:' label",
+      "evidence": "BPC-157 shows Quick: 250mcg, 375mcg, 500mcg. Test E shows Quick: 100mg, 175mg, 250mg"
+    },
+    "quick_dose_clicking": {
+      "status": "WORKING",
+      "details": "Clicking a quick dose fills the dose input and highlights the selected button",
+      "evidence": "Clicked 175mg for Test E, input shows '175', button highlighted"
+    },
+    "test_e_calculation": {
+      "status": "WORKING",
+      "details": "Test E: 175mg / 250mg/mL = 0.70mL",
+      "evidence": "Screenshot shows syringe visual with '0.70 mL', 70 units"
+    },
+    "test_c_calculation": {
+      "status": "WORKING",
+      "details": "Test C: 200mg / 200mg/mL = 1.00mL",
+      "evidence": "Screenshot shows '1.00 mL', 100 units"
+    },
+    "bpc157_calculation": {
+      "status": "WORKING",
+      "details": "BPC-157: 375mcg / 2500mcg/mL = 0.15mL (using 5mg vial + 2mL BAC)",
+      "evidence": "Screenshot shows correct calculation"
+    },
+    "peptide_to_oil_transition": {
+      "status": "WORKING",
+      "details": "Switching from peptide to oil-based hides reconstitution, switching back shows it",
+      "evidence": "Tested transition from Test C to BPC-157, reconstitution reappeared"
+    },
+    "modal_search": {
+      "status": "WORKING",
+      "details": "Search filters across both Peptides and Oil-Based sections",
+      "evidence": "Search 'test' filtered to show only VIP (Vasoactive Intestinal Peptide) and testosterone compounds"
+    },
+    "syringe_visual": {
+      "status": "WORKING",
+      "details": "Tuberculin syringe SVG shows with fill level indicator and mL markings",
+      "evidence": "Screenshots show syringe with fill level at 0.70 and 1.00 marks"
+    }
+  },
+  "backend_test_results": {
+    "total_tests": 13,
+    "passed": 13,
+    "failed": 0,
+    "tests": [
+      "test_peptides_endpoint_accessible - PASSED",
+      "test_oil_based_injectables_present - PASSED (15 oil-based)",
+      "test_testosterone_variants_present - PASSED (6 variants)",
+      "test_oil_based_has_mg_dose_unit - PASSED",
+      "test_oil_based_has_typical_concentration - PASSED",
+      "test_test_e_concentration_is_250 - PASSED",
+      "test_test_c_concentration_is_200 - PASSED",
+      "test_trenbolone_variants_present - PASSED",
+      "test_nandrolone_variants_present - PASSED",
+      "test_other_oil_based_compounds - PASSED",
+      "test_peptides_have_common_dose_range - PASSED",
+      "test_peptides_have_mcg_dose_unit - PASSED",
+      "test_login_success - PASSED"
+    ]
+  }
+}
