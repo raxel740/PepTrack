@@ -362,4 +362,27 @@ export const peptideRequestsAPI = {
   },
 };
 
+export const cyclesAPI = {
+  getAll: async () => {
+    const response = await api.get('/cycles');
+    return response.data;
+  },
+  get: async (id: string) => {
+    const response = await api.get(`/cycles/${id}`);
+    return response.data;
+  },
+  create: async (data: any) => {
+    const response = await api.post('/cycles', data);
+    return response.data;
+  },
+  update: async (id: string, data: any) => {
+    const response = await api.put(`/cycles/${id}`, data);
+    return response.data;
+  },
+  delete: async (id: string) => {
+    const response = await api.delete(`/cycles/${id}`);
+    return response.data;
+  },
+};
+
 export default api;
