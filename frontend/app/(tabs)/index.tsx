@@ -9,7 +9,6 @@ import {
   Platform,
   KeyboardAvoidingView,
   Modal,
-  FlatList,
   SectionList,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -21,13 +20,11 @@ import { SyringeVisual } from '../../src/components/SyringeVisual';
 import { peptidesAPI } from '../../src/services/api';
 import { useAuthStore } from '../../src/store/authStore';
 import { Peptide } from '../../src/types';
-import { AnimatedCard } from '../../src/utils/animations';
 
 const VIAL_SIZES = [1, 2, 5, 10, 15, 20, 30, 50, 100];
 const BAC_VOLUMES = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 10];
 const SYRINGE_SIZES = [0.5, 1] as const;
 
-// Parse quick dose presets from common_dose_range string
 function parseQuickDoses(range: string): number[] {
   if (!range) return [];
   const nums = range.match(/[\d.]+/g)?.map(Number).filter(n => n > 0 && n < 50000) || [];
@@ -52,7 +49,6 @@ export default function CalculatorScreen() {
   const [showPeptideModal, setShowPeptideModal] = useState(false);
   const [peptideSearch, setPeptideSearch] = useState('');
 
-  // Reconstitution state
   const [vialSize, setVialSize] = useState<number | null>(5);
   const [customVialSize, setCustomVialSize] = useState('');
   const [showCustomVial, setShowCustomVial] = useState(false);
@@ -60,7 +56,6 @@ export default function CalculatorScreen() {
   const [customBacVolume, setCustomBacVolume] = useState('');
   const [showCustomBac, setShowCustomBac] = useState(false);
 
-  // Dosage state
   const [desiredDose, setDesiredDose] = useState('');
   const [customConcentration, setCustomConcentration] = useState('');
   const [syringeSize, setSyringeSize] = useState<0.5 | 1>(0.5);
@@ -80,11 +75,8 @@ export default function CalculatorScreen() {
     try { setPeptides(await peptidesAPI.getAll()); } catch {}
   };
 
-  // Derived state
   const isOilBased = selectedPeptide?.category === 'Oil-Based Injectable';
-  const doseUnit = selectedPeptide?.dose_unit || 'mcg';
 
-  // Sort peptides for modal
   const sortedPeptides = useMemo(() => {
     const userSelected = user?.selected_peptides || [];
     const userInterested = user?.interested_peptides || [];
@@ -101,7 +93,6 @@ export default function CalculatorScreen() {
     ? sortedPeptides.filter(p => p.name.toLowerCase().includes(peptideSearch.toLowerCase()) || p.category.toLowerCase().includes(peptideSearch.toLowerCase()))
     : sortedPeptides;
 
-  // Split into sections for modal
   const modalSections = useMemo(() => {
     const regular = filteredPeptides.filter(p => p.category !== 'Oil-Based Injectable');
     const oilBased = filteredPeptides.filter(p => p.category === 'Oil-Based Injectable');
@@ -111,30 +102,20 @@ export default function CalculatorScreen() {
     return sections;
   }, [filteredPeptides]);
 
-  // Quick dose presets
   const quickDoses = useMemo(() => {
     if (!selectedPeptide) return [];
     return parseQuickDoses(selectedPeptide.common_dose_range);
   }, [selectedPeptide]);
 
-  // Effective values
   const effectiveVialSize = showCustomVial ? (parseFloat(customVialSize) || 0) : (vialSize || 0);
   const effectiveBacVolume = showCustomBac ? (parseFloat(customBacVolume) || 0) : (bacVolume || 0);
-
-  // Calculations
   const concentrationPerML = effectiveBacVolume > 0 ? (effectiveVialSize * 1000) / effectiveBacVolume : 0;
 
-  // For oil-based: concentration is in mg/mL (from typical_concentration or user input)
-  // For peptides: concentration is in mcg/mL (from reconstitution or user input)
   let activeConcentration: number;
   if (isOilBased) {
-    activeConcentration = customConcentration
-      ? parseFloat(customConcentration)
-      : (selectedPeptide?.typical_concentration || 0);
+    activeConcentration = customConcentration ? parseFloat(customConcentration) : (selectedPeptide?.typical_concentration || 0);
   } else {
-    activeConcentration = customConcentration
-      ? parseFloat(customConcentration)
-      : concentrationPerML;
+    activeConcentration = customConcentration ? parseFloat(customConcentration) : concentrationPerML;
   }
 
   const doseValue = parseFloat(desiredDose) || 0;
@@ -142,22 +123,14 @@ export default function CalculatorScreen() {
   const unitsEquivalent = mlToInject * 100;
 
   const handleVialSelect = (size: number) => { setVialSize(size); setShowCustomVial(false); setCustomVialSize(''); };
-  const handleCustomVialToggle = () => { setShowCustomVial(true); setVialSize(null); };
   const handleBacSelect = (vol: number) => { setBacVolume(vol); setShowCustomBac(false); setCustomBacVolume(''); };
-  const handleCustomBacToggle = () => { setShowCustomBac(true); setBacVolume(null); };
   const handleSelectPeptide = (peptide: Peptide) => {
-    setSelectedPeptide(peptide);
-    setShowPeptideModal(false);
-    setPeptideSearch('');
-    setDesiredDose('');
-    setCustomConcentration('');
+    setSelectedPeptide(peptide); setShowPeptideModal(false); setPeptideSearch(''); setDesiredDose(''); setCustomConcentration('');
   };
 
   const scrollToInput = (key: string) => {
     const y = inputPositions.current[key];
-    if (y !== undefined && scrollRef.current) {
-      scrollRef.current.scrollTo({ y: Math.max(0, y - 120), animated: true });
-    }
+    if (y !== undefined && scrollRef.current) scrollRef.current.scrollTo({ y: Math.max(0, y - 120), animated: true });
   };
 
   const userSelected = user?.selected_peptides || [];
@@ -165,230 +138,166 @@ export default function CalculatorScreen() {
   const hasReconstitution = effectiveVialSize > 0 && effectiveBacVolume > 0;
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.flex}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
-      >
-        <ScrollView
-          ref={scrollRef}
-          style={styles.scroll}
-          contentContainerStyle={styles.scrollContent}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="interactive"
-          showsVerticalScrollIndicator={false}
-        >
-          {/* Peptide Selector */}
-          <TouchableOpacity
-            style={[styles.peptideSelector, { borderColor: t.colors.accent + '40' }]}
-            onPress={() => setShowPeptideModal(true)}
-            data-testid="peptide-selector"
-          >
-            <View style={styles.peptideSelectorLeft}>
-              <Ionicons name="flask" size={20} color={t.colors.accent} />
+    <SafeAreaView style={s.container} edges={['top']}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }} keyboardVerticalOffset={90}>
+        <ScrollView ref={scrollRef} style={{ flex: 1 }} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" showsVerticalScrollIndicator={false}>
+
+          {/* Compound Selector — sharp glass */}
+          <TouchableOpacity style={s.selector} onPress={() => setShowPeptideModal(true)} data-testid="peptide-selector">
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <View style={s.selectorIcon}>
+                <Ionicons name={isOilBased ? 'fitness' : 'flask'} size={16} color={t.colors.accent} />
+              </View>
               <View>
-                <Text style={styles.peptideSelectorLabel}>
-                  {isOilBased ? 'Compound' : 'Peptide'}
-                </Text>
-                <Text style={styles.peptideSelectorValue}>
-                  {selectedPeptide ? selectedPeptide.name : 'Select a compound...'}
-                </Text>
+                <Text style={s.selectorLabel}>{isOilBased ? 'COMPOUND' : 'PEPTIDE'}</Text>
+                <Text style={s.selectorValue}>{selectedPeptide ? selectedPeptide.name : 'Select a compound...'}</Text>
               </View>
             </View>
-            <Ionicons name="chevron-down" size={20} color={theme.colors.textSecondary} />
+            <Ionicons name="chevron-down" size={18} color="#555" />
           </TouchableOpacity>
 
           {selectedPeptide && (
-            <View style={styles.peptideInfoBar}>
-              <View style={[styles.peptideInfoChip, isOilBased && { backgroundColor: theme.colors.warning + '20' }]}>
-                <Text style={[styles.peptideInfoChipText, isOilBased && { color: theme.colors.warning }]}>
-                  {selectedPeptide.category}
-                </Text>
+            <View style={s.metaRow}>
+              <View style={[s.metaChip, isOilBased && { borderColor: t.colors.warning + '40' }]}>
+                <Text style={[s.metaChipText, isOilBased && { color: t.colors.warning }]}>{selectedPeptide.category}</Text>
               </View>
-              <Text style={styles.peptideInfoDose}>{selectedPeptide.common_dose_range}</Text>
-              <Text style={styles.peptideInfoFreq}>{selectedPeptide.frequency}</Text>
+              <Text style={s.metaText}>{selectedPeptide.common_dose_range}</Text>
+              <Text style={s.metaDim}>{selectedPeptide.frequency}</Text>
             </View>
           )}
 
-          {/* ═══ RECONSTITUTION SECTION (peptides only) ═══ */}
+          {/* RECONSTITUTION — peptides only */}
           {!isOilBased && (
             <>
-              <View style={styles.sectionHeader}>
-                <Ionicons name="beaker-outline" size={18} color={t.colors.accent} />
-                <Text style={[styles.sectionHeaderText, { color: t.colors.accent }]}>Reconstitution</Text>
+              <View style={s.sectionBar}>
+                <View style={[s.sectionAccent, { backgroundColor: t.colors.accent }]} />
+                <Text style={s.sectionTitle}>RECONSTITUTION</Text>
               </View>
 
-              <View style={styles.section}>
-                <Text style={styles.sectionTitle}>Peptide Vial Size (mg)</Text>
-                <View style={styles.optionRow}>
-                  {VIAL_SIZES.map((size) => (
-                    <TouchableOpacity key={size} style={[styles.optionButton, vialSize === size && !showCustomVial && styles.optionButtonActive]} onPress={() => handleVialSelect(size)} data-testid={`vial-size-${size}`}>
-                      <Text style={[styles.optionText, vialSize === size && !showCustomVial && styles.optionTextActive]}>{size}mg</Text>
+              <View style={s.field}>
+                <Text style={s.fieldLabel}>Vial Size (mg)</Text>
+                <View style={s.chipRow}>
+                  {VIAL_SIZES.map(size => (
+                    <TouchableOpacity key={size} style={[s.chip, vialSize === size && !showCustomVial && s.chipActive]} onPress={() => handleVialSelect(size)} data-testid={`vial-size-${size}`}>
+                      <Text style={[s.chipText, vialSize === size && !showCustomVial && s.chipTextActive]}>{size}</Text>
                     </TouchableOpacity>
                   ))}
-                  <TouchableOpacity style={[styles.optionButton, styles.customButton, showCustomVial && styles.optionButtonActive]} onPress={handleCustomVialToggle}>
-                    <Ionicons name="create-outline" size={16} color={showCustomVial ? theme.colors.background : theme.colors.accent} />
-                    <Text style={[styles.optionText, showCustomVial && styles.optionTextActive]}>Other</Text>
+                  <TouchableOpacity style={[s.chip, s.chipOutline, showCustomVial && s.chipActive]} onPress={() => { setShowCustomVial(true); setVialSize(null); }}>
+                    <Text style={[s.chipText, showCustomVial && s.chipTextActive]}>Other</Text>
                   </TouchableOpacity>
                 </View>
                 {showCustomVial && (
-                  <View style={styles.customInputContainer} onLayout={(e) => { inputPositions.current['customVial'] = e.nativeEvent.layout.y; }}>
-                    <TextInput style={styles.customInput} placeholder="Enter vial size in mg" placeholderTextColor={theme.colors.textMuted} keyboardType="decimal-pad" value={customVialSize} onChangeText={setCustomVialSize} onFocus={() => scrollToInput('customVial')} />
-                    <Text style={styles.customInputUnit}>mg</Text>
+                  <View style={s.inlineInput} onLayout={e => { inputPositions.current['customVial'] = e.nativeEvent.layout.y; }}>
+                    <TextInput style={s.inlineInputField} placeholder="mg" placeholderTextColor="#444" keyboardType="decimal-pad" value={customVialSize} onChangeText={setCustomVialSize} onFocus={() => scrollToInput('customVial')} />
                   </View>
                 )}
               </View>
 
-              <View style={styles.section}>
-                <Text style={styles.sectionTitle}>BAC Water Volume (mL)</Text>
-                <View style={styles.optionRow}>
-                  {BAC_VOLUMES.map((vol) => (
-                    <TouchableOpacity key={vol} style={[styles.optionButton, bacVolume === vol && !showCustomBac && styles.optionButtonActive]} onPress={() => handleBacSelect(vol)} data-testid={`bac-volume-${vol}`}>
-                      <Text style={[styles.optionText, bacVolume === vol && !showCustomBac && styles.optionTextActive]}>{vol}mL</Text>
+              <View style={s.field}>
+                <Text style={s.fieldLabel}>BAC Water (mL)</Text>
+                <View style={s.chipRow}>
+                  {BAC_VOLUMES.map(vol => (
+                    <TouchableOpacity key={vol} style={[s.chip, bacVolume === vol && !showCustomBac && s.chipActive]} onPress={() => handleBacSelect(vol)} data-testid={`bac-volume-${vol}`}>
+                      <Text style={[s.chipText, bacVolume === vol && !showCustomBac && s.chipTextActive]}>{vol}</Text>
                     </TouchableOpacity>
                   ))}
-                  <TouchableOpacity style={[styles.optionButton, styles.customButton, showCustomBac && styles.optionButtonActive]} onPress={handleCustomBacToggle}>
-                    <Ionicons name="create-outline" size={16} color={showCustomBac ? theme.colors.background : theme.colors.accent} />
-                    <Text style={[styles.optionText, showCustomBac && styles.optionTextActive]}>Other</Text>
+                  <TouchableOpacity style={[s.chip, s.chipOutline, showCustomBac && s.chipActive]} onPress={() => { setShowCustomBac(true); setBacVolume(null); }}>
+                    <Text style={[s.chipText, showCustomBac && s.chipTextActive]}>Other</Text>
                   </TouchableOpacity>
                 </View>
                 {showCustomBac && (
-                  <View style={styles.customInputContainer} onLayout={(e) => { inputPositions.current['customBac'] = e.nativeEvent.layout.y; }}>
-                    <TextInput style={styles.customInput} placeholder="Enter BAC water volume in mL" placeholderTextColor={theme.colors.textMuted} keyboardType="decimal-pad" value={customBacVolume} onChangeText={setCustomBacVolume} onFocus={() => scrollToInput('customBac')} />
-                    <Text style={styles.customInputUnit}>mL</Text>
+                  <View style={s.inlineInput} onLayout={e => { inputPositions.current['customBac'] = e.nativeEvent.layout.y; }}>
+                    <TextInput style={s.inlineInputField} placeholder="mL" placeholderTextColor="#444" keyboardType="decimal-pad" value={customBacVolume} onChangeText={setCustomBacVolume} onFocus={() => scrollToInput('customBac')} />
                   </View>
                 )}
               </View>
 
               {hasReconstitution && (
-                <View style={[styles.concentrationBar, { borderColor: t.colors.accent + '30' }]}>
-                  <View style={styles.concentrationBarLeft}>
-                    <Text style={styles.concentrationBarLabel}>Concentration</Text>
-                    <Text style={[styles.concentrationBarValue, { color: t.colors.accent }]}>{concentrationPerML.toFixed(1)} mcg/mL</Text>
+                <View style={s.concBar}>
+                  <View>
+                    <Text style={s.concLabel}>CONCENTRATION</Text>
+                    <Text style={[s.concValue, { color: t.colors.accent }]}>{concentrationPerML.toFixed(1)} <Text style={s.concUnit}>mcg/mL</Text></Text>
                   </View>
-                  <View style={styles.concentrationBarRight}>
-                    <Text style={styles.concentrationBarSub}>Each 0.01 mL = {(concentrationPerML / 100).toFixed(2)} mcg</Text>
-                  </View>
+                  <Text style={s.concSub}>0.01 mL = {(concentrationPerML / 100).toFixed(2)} mcg</Text>
                 </View>
               )}
             </>
           )}
 
-          {/* ═══ DOSAGE SECTION ═══ */}
-          <View style={[styles.sectionHeader, !isOilBased && { marginTop: theme.spacing.md }]}>
-            <Ionicons name="eyedrop-outline" size={18} color={t.colors.accent} />
-            <Text style={[styles.sectionHeaderText, { color: t.colors.accent }]}>Dosage</Text>
+          {/* DOSAGE */}
+          <View style={s.sectionBar}>
+            <View style={[s.sectionAccent, { backgroundColor: t.colors.accent }]} />
+            <Text style={s.sectionTitle}>DOSAGE</Text>
           </View>
 
-          {/* Concentration Input */}
-          <View style={styles.section} onLayout={(e) => { inputPositions.current['concentration'] = e.nativeEvent.layout.y; }}>
-            <Text style={styles.sectionTitle}>
-              {isOilBased ? 'Vial Concentration (mg/mL)' : hasReconstitution ? 'Concentration Override (mcg/mL)' : 'Concentration (mcg/mL)'}
-            </Text>
+          <View style={s.field} onLayout={e => { inputPositions.current['concentration'] = e.nativeEvent.layout.y; }}>
+            <Text style={s.fieldLabel}>{isOilBased ? 'Vial Concentration (mg/mL)' : hasReconstitution ? 'Override (mcg/mL)' : 'Concentration (mcg/mL)'}</Text>
             <TextInput
-              style={styles.input}
-              placeholder={
-                isOilBased
-                  ? `Typical: ${selectedPeptide?.typical_concentration || 250} mg/mL`
-                  : hasReconstitution
-                    ? `Using: ${concentrationPerML.toFixed(1)} mcg/mL`
-                    : 'Enter your concentration'
-              }
-              placeholderTextColor={theme.colors.textMuted}
+              style={s.input}
+              placeholder={isOilBased ? `${selectedPeptide?.typical_concentration || 250} mg/mL` : hasReconstitution ? `${concentrationPerML.toFixed(1)}` : 'Enter concentration'}
+              placeholderTextColor="#444"
               keyboardType="decimal-pad"
               value={customConcentration}
               onChangeText={setCustomConcentration}
               onFocus={() => scrollToInput('concentration')}
               data-testid="concentration-input"
             />
-            <Text style={styles.inputHint}>
-              {isOilBased
-                ? 'Check your vial label for concentration'
-                : hasReconstitution
-                  ? 'Leave empty to use calculated value above'
-                  : 'Set vial size & BAC water above, or enter manually'}
-            </Text>
           </View>
 
-          {/* Desired Dose + Quick Presets */}
-          <View style={styles.section} onLayout={(e) => { inputPositions.current['dose'] = e.nativeEvent.layout.y; }}>
-            <Text style={styles.sectionTitle}>
-              Desired Dose ({isOilBased ? 'mg' : 'mcg'})
-            </Text>
+          <View style={s.field} onLayout={e => { inputPositions.current['dose'] = e.nativeEvent.layout.y; }}>
+            <Text style={s.fieldLabel}>Desired Dose ({isOilBased ? 'mg' : 'mcg'})</Text>
             <TextInput
-              style={styles.input}
+              style={s.input}
               placeholder={`Enter dose in ${isOilBased ? 'mg' : 'mcg'}`}
-              placeholderTextColor={theme.colors.textMuted}
+              placeholderTextColor="#444"
               keyboardType="decimal-pad"
               value={desiredDose}
               onChangeText={setDesiredDose}
               onFocus={() => scrollToInput('dose')}
               data-testid="desired-dose-input"
             />
-            {selectedPeptide && (
-              <Text style={styles.inputHint}>Typical: {selectedPeptide.common_dose_range}</Text>
-            )}
-
-            {/* Quick Dose Presets */}
             {quickDoses.length > 0 && (
-              <View style={styles.quickDoseRow}>
-                <Text style={styles.quickDoseLabel}>Quick:</Text>
-                {quickDoses.map((dose) => (
-                  <TouchableOpacity
-                    key={dose}
-                    style={[styles.quickDoseButton, parseFloat(desiredDose) === dose && styles.quickDoseButtonActive]}
-                    onPress={() => setDesiredDose(String(dose))}
-                    data-testid={`quick-dose-${dose}`}
-                  >
-                    <Text style={[styles.quickDoseText, parseFloat(desiredDose) === dose && styles.quickDoseTextActive]}>
-                      {dose}{isOilBased ? 'mg' : 'mcg'}
-                    </Text>
+              <View style={s.quickRow}>
+                {quickDoses.map(dose => (
+                  <TouchableOpacity key={dose} style={[s.quickChip, parseFloat(desiredDose) === dose && s.quickChipActive]} onPress={() => setDesiredDose(String(dose))} data-testid={`quick-dose-${dose}`}>
+                    <Text style={[s.quickChipText, parseFloat(desiredDose) === dose && s.quickChipTextActive]}>{dose}{isOilBased ? 'mg' : 'mcg'}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
             )}
           </View>
 
-          {/* Syringe Size */}
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Syringe Size</Text>
-            <View style={styles.optionRow}>
-              {SYRINGE_SIZES.map((size) => (
-                <TouchableOpacity key={size} style={[styles.optionButton, syringeSize === size && styles.optionButtonActive]} onPress={() => setSyringeSize(size)} data-testid={`syringe-size-${size}`}>
-                  <Text style={[styles.optionText, syringeSize === size && styles.optionTextActive]}>{size}mL</Text>
+          <View style={s.field}>
+            <Text style={s.fieldLabel}>Syringe</Text>
+            <View style={s.chipRow}>
+              {SYRINGE_SIZES.map(size => (
+                <TouchableOpacity key={size} style={[s.chip, syringeSize === size && s.chipActive]} onPress={() => setSyringeSize(size)} data-testid={`syringe-size-${size}`}>
+                  <Text style={[s.chipText, syringeSize === size && s.chipTextActive]}>{size}mL</Text>
                 </TouchableOpacity>
               ))}
             </View>
           </View>
 
-          {/* ═══ RESULTS ═══ */}
+          {/* RESULT */}
           {doseValue > 0 && activeConcentration > 0 && (
             <>
-              <View style={styles.syringeContainer} data-testid="syringe-visual-container">
+              <View style={s.syringeBox} data-testid="syringe-visual-container">
                 <SyringeVisual syringeSize={syringeSize} drawAmount={mlToInject} />
               </View>
 
-              <AnimatedCard delay={0}>
-                <View style={[styles.resultCard, { borderColor: t.colors.accent }]} data-testid="draw-amount-result">
-                  <Text style={styles.resultLabel}>Draw Amount</Text>
-                  <Text style={[styles.resultValue, { color: t.colors.accent }]}>
-                    {mlToInject.toFixed(2)} mL
-                  </Text>
-                  <Text style={styles.resultSubtext}>
-                    {unitsEquivalent.toFixed(1)} units ({(mlToInject * 1000).toFixed(1)} µL)
-                  </Text>
-                </View>
-              </AnimatedCard>
+              <View style={[s.resultCard, { borderColor: t.colors.accent + '30' }]} data-testid="draw-amount-result">
+                <Text style={s.resultLabel}>DRAW</Text>
+                <Text style={[s.resultBig, { color: t.colors.accent }]}>{mlToInject.toFixed(2)}<Text style={s.resultUnit}> mL</Text></Text>
+                <Text style={s.resultSub}>{unitsEquivalent.toFixed(1)} units  /  {(mlToInject * 1000).toFixed(1)} µL</Text>
+              </View>
 
-              <View style={styles.infoCard}>
-                <Ionicons name="information-circle" size={20} color={theme.colors.accent} />
-                <Text style={styles.infoText}>
+              <View style={s.infoBox}>
+                <Text style={s.infoText}>
                   {isOilBased
-                    ? `${selectedPeptide?.name || 'Compound'} at ${activeConcentration} mg/mL\nDose: ${doseValue} mg = ${mlToInject.toFixed(2)} mL to draw`
+                    ? `${selectedPeptide?.name} @ ${activeConcentration} mg/mL — ${doseValue} mg = ${mlToInject.toFixed(2)} mL`
                     : hasReconstitution
-                      ? `${effectiveVialSize}mg peptide + ${effectiveBacVolume}mL BAC water\nConcentration: ${activeConcentration.toFixed(1)} mcg/mL\nDose: ${doseValue} mcg = ${mlToInject.toFixed(2)} mL to draw`
-                      : `Concentration: ${activeConcentration.toFixed(1)} mcg/mL\nDose: ${doseValue} mcg = ${mlToInject.toFixed(2)} mL to draw`
+                      ? `${effectiveVialSize}mg + ${effectiveBacVolume}mL BAC — ${activeConcentration.toFixed(1)} mcg/mL — ${doseValue} mcg = ${mlToInject.toFixed(2)} mL`
+                      : `${activeConcentration.toFixed(1)} mcg/mL — ${doseValue} mcg = ${mlToInject.toFixed(2)} mL`
                   }
                 </Text>
               </View>
@@ -399,86 +308,57 @@ export default function CalculatorScreen() {
         </ScrollView>
       </KeyboardAvoidingView>
 
-      {/* Peptide Selector Modal with Sections */}
+      {/* Compound Picker Modal */}
       <Modal visible={showPeptideModal} animationType="slide" transparent>
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Select Compound</Text>
-              <TouchableOpacity onPress={() => { setShowPeptideModal(false); setPeptideSearch(''); }}>
-                <Ionicons name="close" size={24} color={theme.colors.text} />
+        <View style={s.modalOverlay}>
+          <View style={s.modalSheet}>
+            <View style={s.modalHead}>
+              <Text style={s.modalTitle}>Select Compound</Text>
+              <TouchableOpacity onPress={() => { setShowPeptideModal(false); setPeptideSearch(''); }} hitSlop={16}>
+                <Ionicons name="close" size={22} color="#777" />
               </TouchableOpacity>
             </View>
-            <View style={styles.modalSearchContainer}>
-              <Ionicons name="search" size={18} color={theme.colors.textMuted} />
-              <TextInput
-                style={styles.modalSearchInput}
-                placeholder="Search peptides or compounds..."
-                placeholderTextColor={theme.colors.textMuted}
-                value={peptideSearch}
-                onChangeText={setPeptideSearch}
-                autoFocus
-              />
+            <View style={s.modalSearch}>
+              <Ionicons name="search" size={16} color="#555" />
+              <TextInput style={s.modalSearchInput} placeholder="Search..." placeholderTextColor="#444" value={peptideSearch} onChangeText={setPeptideSearch} autoFocus />
               {peptideSearch.length > 0 && (
-                <TouchableOpacity onPress={() => setPeptideSearch('')}>
-                  <Ionicons name="close-circle" size={18} color={theme.colors.textMuted} />
+                <TouchableOpacity onPress={() => setPeptideSearch('')} hitSlop={12}>
+                  <Ionicons name="close-circle" size={16} color="#555" />
                 </TouchableOpacity>
               )}
             </View>
             <SectionList
               sections={modalSections}
-              keyExtractor={(item) => item.id}
-              style={styles.modalList}
+              keyExtractor={item => item.id}
+              style={{ flex: 1 }}
               keyboardShouldPersistTaps="handled"
               stickySectionHeadersEnabled
               renderSectionHeader={({ section: { title } }) => (
-                <View style={[styles.modalSectionHeader, title === 'Oil-Based Injectables' && { borderTopWidth: 2, borderTopColor: theme.colors.warning + '40' }]}>
-                  <Ionicons
-                    name={title === 'Oil-Based Injectables' ? 'fitness-outline' : 'flask-outline'}
-                    size={16}
-                    color={title === 'Oil-Based Injectables' ? theme.colors.warning : theme.colors.accent}
-                  />
-                  <Text style={[styles.modalSectionHeaderText, title === 'Oil-Based Injectables' && { color: theme.colors.warning }]}>
-                    {title}
-                  </Text>
+                <View style={[s.modalSectionHead, title === 'Oil-Based Injectables' && { borderTopWidth: 1, borderTopColor: theme.colors.warning + '20' }]}>
+                  <Ionicons name={title === 'Oil-Based Injectables' ? 'fitness-outline' : 'flask-outline'} size={12} color={title === 'Oil-Based Injectables' ? theme.colors.warning : theme.colors.accent} />
+                  <Text style={[s.modalSectionHeadText, title === 'Oil-Based Injectables' && { color: theme.colors.warning }]}>{title}</Text>
                 </View>
               )}
               renderItem={({ item }) => {
-                const isUserPeptide = userSelected.includes(item.id);
-                const isInterested = userInterested.includes(item.id);
                 const isActive = selectedPeptide?.id === item.id;
                 const isOil = item.category === 'Oil-Based Injectable';
                 return (
-                  <TouchableOpacity
-                    style={[styles.modalPeptideItem, isActive && styles.modalPeptideItemActive]}
-                    onPress={() => handleSelectPeptide(item)}
-                  >
-                    <View style={styles.modalPeptideLeft}>
-                      <Text style={[styles.modalPeptideName, isActive && styles.modalPeptideNameActive]}>{item.name}</Text>
-                      <View style={styles.modalPeptideMeta}>
-                        {!isOil && <Text style={styles.modalPeptideCategory}>{item.category}</Text>}
-                        {isOil && item.typical_concentration && (
-                          <Text style={[styles.modalPeptideCategory, { color: theme.colors.warning }]}>{item.typical_concentration}mg/mL</Text>
-                        )}
-                        {isUserPeptide && (
-                          <View style={styles.myPeptideBadge}><Text style={styles.myPeptideBadgeText}>Using</Text></View>
-                        )}
-                        {isInterested && !isUserPeptide && (
-                          <View style={[styles.myPeptideBadge, styles.interestedBadge]}><Text style={styles.myPeptideBadgeText}>Interested</Text></View>
-                        )}
-                      </View>
+                  <TouchableOpacity style={[s.modalItem, isActive && { backgroundColor: 'rgba(0,212,255,0.05)' }]} onPress={() => handleSelectPeptide(item)}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[s.modalItemName, isActive && { color: t.colors.accent }]}>{item.name}</Text>
+                      <Text style={s.modalItemMeta}>
+                        {isOil && item.typical_concentration ? `${item.typical_concentration}mg/mL` : item.category}
+                        {userSelected.includes(item.id) ? '  ·  Using' : userInterested.includes(item.id) ? '  ·  Interested' : ''}
+                      </Text>
                     </View>
-                    <Text style={styles.modalPeptideDose}>{item.common_dose_range}</Text>
+                    <Text style={s.modalItemDose}>{item.common_dose_range}</Text>
                   </TouchableOpacity>
                 );
               }}
               ListFooterComponent={
-                <TouchableOpacity
-                  style={styles.requestPeptideLink}
-                  onPress={() => { setShowPeptideModal(false); router.push('/peptide-request'); }}
-                >
-                  <Ionicons name="add-circle-outline" size={16} color={theme.colors.accent} />
-                  <Text style={styles.requestPeptideText}>Request a new compound</Text>
+                <TouchableOpacity style={s.modalFooterLink} onPress={() => { setShowPeptideModal(false); router.push('/peptide-request'); }}>
+                  <Ionicons name="add" size={14} color={theme.colors.accent} />
+                  <Text style={{ color: theme.colors.accent, fontSize: 13 }}>Request a compound</Text>
                 </TouchableOpacity>
               }
             />
@@ -489,138 +369,96 @@ export default function CalculatorScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.colors.background },
-  flex: { flex: 1 },
-  scroll: { flex: 1 },
-  scrollContent: { padding: theme.spacing.md },
+  content: { padding: 20, paddingTop: 12 },
 
-  peptideSelector: {
+  // Selector — glass + sharp
+  selector: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    backgroundColor: theme.colors.card, borderRadius: theme.borderRadius.md,
-    padding: theme.spacing.md, marginBottom: theme.spacing.sm, borderWidth: 1,
+    backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder,
+    padding: 16, marginBottom: 8, borderRadius: 0,
   },
-  peptideSelectorLeft: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md },
-  peptideSelectorLabel: { color: theme.colors.textMuted, fontSize: theme.fontSize.xs },
-  peptideSelectorValue: { color: theme.colors.text, fontSize: theme.fontSize.lg, fontWeight: '600' },
-  peptideInfoBar: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, marginBottom: theme.spacing.md, paddingHorizontal: theme.spacing.xs },
-  peptideInfoChip: { backgroundColor: theme.colors.accent + '20', paddingHorizontal: theme.spacing.sm, paddingVertical: 2, borderRadius: theme.borderRadius.sm },
-  peptideInfoChipText: { color: theme.colors.accent, fontSize: theme.fontSize.xs, fontWeight: '600' },
-  peptideInfoDose: { color: theme.colors.textSecondary, fontSize: theme.fontSize.sm },
-  peptideInfoFreq: { color: theme.colors.textMuted, fontSize: theme.fontSize.sm },
+  selectorIcon: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,212,255,0.08)', borderRadius: 0 },
+  selectorLabel: { color: '#555', fontSize: 10, fontWeight: '700', letterSpacing: 1.5 },
+  selectorValue: { color: '#fff', fontSize: 15, fontWeight: '500', marginTop: 1 },
 
-  sectionHeader: {
-    flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm,
-    marginBottom: theme.spacing.md, paddingBottom: theme.spacing.sm,
-    borderBottomWidth: 1, borderBottomColor: theme.colors.border,
-  },
-  sectionHeaderText: { fontSize: theme.fontSize.lg, fontWeight: '700', letterSpacing: 0.5 },
+  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 20, paddingHorizontal: 2 },
+  metaChip: { borderWidth: 1, borderColor: 'rgba(0,212,255,0.2)', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 0 },
+  metaChipText: { color: theme.colors.accent, fontSize: 10, fontWeight: '600', letterSpacing: 0.5 },
+  metaText: { color: '#888', fontSize: 12 },
+  metaDim: { color: '#555', fontSize: 12 },
 
-  section: { marginBottom: theme.spacing.lg },
-  sectionTitle: { color: theme.colors.text, fontSize: theme.fontSize.md, fontWeight: '600', marginBottom: theme.spacing.sm },
-  optionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm },
-  optionButton: {
-    paddingHorizontal: theme.spacing.md, paddingVertical: theme.spacing.sm,
-    backgroundColor: theme.colors.card, borderRadius: theme.borderRadius.md,
-    borderWidth: 1, borderColor: theme.colors.border, minWidth: 50, alignItems: 'center',
+  // Section bars — minimal line accent
+  sectionBar: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 16, marginTop: 8 },
+  sectionAccent: { width: 3, height: 14, borderRadius: 0 },
+  sectionTitle: { color: '#666', fontSize: 11, fontWeight: '700', letterSpacing: 2 },
+
+  // Fields
+  field: { marginBottom: 20 },
+  fieldLabel: { color: '#888', fontSize: 12, fontWeight: '600', marginBottom: 8, letterSpacing: 0.3 },
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  chip: {
+    paddingHorizontal: 14, paddingVertical: 8, backgroundColor: theme.colors.glass,
+    borderWidth: 1, borderColor: theme.colors.glassBorder, borderRadius: 0, minWidth: 40, alignItems: 'center',
   },
-  optionButtonActive: { backgroundColor: theme.colors.accent, borderColor: theme.colors.accent },
-  optionText: { color: theme.colors.text, fontSize: theme.fontSize.md },
-  optionTextActive: { color: theme.colors.background, fontWeight: '600' },
-  customButton: { flexDirection: 'row', alignItems: 'center', gap: 4, borderColor: theme.colors.accent },
-  customInputContainer: {
-    flexDirection: 'row', alignItems: 'center', marginTop: theme.spacing.sm,
-    backgroundColor: theme.colors.card, borderRadius: theme.borderRadius.md,
-    borderWidth: 1, borderColor: theme.colors.accent, overflow: 'hidden',
-  },
-  customInput: { flex: 1, padding: theme.spacing.md, color: theme.colors.text, fontSize: theme.fontSize.lg },
-  customInputUnit: { paddingHorizontal: theme.spacing.md, color: theme.colors.accent, fontSize: theme.fontSize.lg, fontWeight: '600' },
+  chipActive: { backgroundColor: theme.colors.accent, borderColor: theme.colors.accent },
+  chipOutline: { borderColor: 'rgba(0,212,255,0.2)' },
+  chipText: { color: '#aaa', fontSize: 13, fontWeight: '500' },
+  chipTextActive: { color: '#000', fontWeight: '700' },
+
+  inlineInput: { marginTop: 8, backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.accent + '40', borderRadius: 0 },
+  inlineInputField: { padding: 12, color: '#fff', fontSize: 15 },
+
   input: {
-    backgroundColor: theme.colors.card, borderRadius: theme.borderRadius.md,
-    padding: theme.spacing.md, color: theme.colors.text, fontSize: theme.fontSize.lg,
-    borderWidth: 1, borderColor: theme.colors.border,
+    backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder,
+    padding: 14, color: '#fff', fontSize: 15, borderRadius: 0,
   },
-  inputHint: { color: theme.colors.textSecondary, fontSize: theme.fontSize.sm, marginTop: theme.spacing.xs },
 
-  // Quick dose presets
-  quickDoseRow: {
-    flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm,
-    marginTop: theme.spacing.sm, flexWrap: 'wrap',
+  // Concentration bar — glass
+  concBar: {
+    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end',
+    backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder,
+    padding: 16, marginBottom: 24, borderRadius: 0,
   },
-  quickDoseLabel: { color: theme.colors.textMuted, fontSize: theme.fontSize.sm },
-  quickDoseButton: {
-    paddingHorizontal: theme.spacing.md, paddingVertical: 6,
-    backgroundColor: theme.colors.card, borderRadius: 20,
-    borderWidth: 1, borderColor: theme.colors.accent + '40',
-  },
-  quickDoseButtonActive: {
-    backgroundColor: theme.colors.accent + '20', borderColor: theme.colors.accent,
-  },
-  quickDoseText: { color: theme.colors.accent, fontSize: theme.fontSize.sm, fontWeight: '500' },
-  quickDoseTextActive: { fontWeight: '700' },
+  concLabel: { color: '#555', fontSize: 10, fontWeight: '700', letterSpacing: 1.5, marginBottom: 4 },
+  concValue: { fontSize: 22, fontWeight: '700' },
+  concUnit: { fontSize: 13, fontWeight: '500' },
+  concSub: { color: '#555', fontSize: 11 },
 
-  concentrationBar: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    backgroundColor: theme.colors.card, borderRadius: theme.borderRadius.md,
-    padding: theme.spacing.md, marginBottom: theme.spacing.lg,
-    borderWidth: 1,
-  },
-  concentrationBarLeft: {},
-  concentrationBarLabel: { color: theme.colors.textMuted, fontSize: theme.fontSize.xs, marginBottom: 2 },
-  concentrationBarValue: { fontSize: theme.fontSize.xl, fontWeight: 'bold' },
-  concentrationBarRight: {},
-  concentrationBarSub: { color: theme.colors.textSecondary, fontSize: theme.fontSize.xs },
+  // Quick dose
+  quickRow: { flexDirection: 'row', gap: 6, marginTop: 10 },
+  quickChip: { paddingHorizontal: 14, paddingVertical: 6, backgroundColor: 'transparent', borderWidth: 1, borderColor: 'rgba(0,212,255,0.2)', borderRadius: 0 },
+  quickChipActive: { backgroundColor: 'rgba(0,212,255,0.1)', borderColor: theme.colors.accent },
+  quickChipText: { color: theme.colors.accent, fontSize: 12, fontWeight: '500' },
+  quickChipTextActive: { fontWeight: '700' },
 
+  // Syringe + Result
+  syringeBox: { backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder, padding: 12, marginTop: 8, borderRadius: 0 },
   resultCard: {
-    backgroundColor: theme.colors.card, borderRadius: theme.borderRadius.lg,
-    padding: theme.spacing.lg, alignItems: 'center', marginTop: theme.spacing.md, borderWidth: 1,
+    backgroundColor: theme.colors.glass, borderWidth: 1,
+    padding: 24, alignItems: 'center', marginTop: 12, borderRadius: 0,
   },
-  resultLabel: { color: theme.colors.textSecondary, fontSize: theme.fontSize.md, marginBottom: theme.spacing.xs },
-  resultValue: { fontSize: theme.fontSize.xxxl, fontWeight: 'bold' },
-  resultSubtext: { color: theme.colors.textSecondary, fontSize: theme.fontSize.sm, marginTop: theme.spacing.xs },
+  resultLabel: { color: '#555', fontSize: 10, fontWeight: '700', letterSpacing: 2, marginBottom: 6 },
+  resultBig: { fontSize: 36, fontWeight: '700', letterSpacing: -1 },
+  resultUnit: { fontSize: 16, fontWeight: '500' },
+  resultSub: { color: '#555', fontSize: 12, marginTop: 6, letterSpacing: 0.5 },
 
-  infoCard: {
-    flexDirection: 'row', backgroundColor: theme.colors.card, borderRadius: theme.borderRadius.md,
-    padding: theme.spacing.md, marginTop: theme.spacing.md, gap: theme.spacing.sm,
-  },
-  infoText: { flex: 1, color: theme.colors.textSecondary, fontSize: theme.fontSize.sm, lineHeight: 20 },
+  infoBox: { backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder, padding: 14, marginTop: 8, borderRadius: 0 },
+  infoText: { color: '#666', fontSize: 12, lineHeight: 18 },
 
-  syringeContainer: {
-    backgroundColor: theme.colors.card, borderRadius: theme.borderRadius.lg,
-    padding: theme.spacing.md, marginTop: theme.spacing.md,
-  },
-
-  // Modal
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'flex-end' },
-  modalContent: { backgroundColor: theme.colors.card, borderTopLeftRadius: theme.borderRadius.xl, borderTopRightRadius: theme.borderRadius.xl, maxHeight: '80%' },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: theme.spacing.lg, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
-  modalTitle: { color: theme.colors.text, fontSize: theme.fontSize.xl, fontWeight: '600' },
-  modalSearchContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.colors.background, margin: theme.spacing.md, borderRadius: theme.borderRadius.md, paddingHorizontal: theme.spacing.md, gap: theme.spacing.sm },
-  modalSearchInput: { flex: 1, padding: theme.spacing.sm + 2, color: theme.colors.text, fontSize: theme.fontSize.md },
-  modalList: { maxHeight: '60%' as any },
-
-  // Section headers in modal
-  modalSectionHeader: {
-    flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm,
-    paddingHorizontal: theme.spacing.md, paddingVertical: theme.spacing.sm,
-    backgroundColor: theme.colors.background,
-  },
-  modalSectionHeaderText: {
-    color: theme.colors.accent, fontSize: theme.fontSize.sm, fontWeight: '700',
-    textTransform: 'uppercase', letterSpacing: 1,
-  },
-
-  modalPeptideItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: theme.spacing.md, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
-  modalPeptideItemActive: { backgroundColor: theme.colors.accent + '10' },
-  modalPeptideLeft: { flex: 1 },
-  modalPeptideName: { color: theme.colors.text, fontSize: theme.fontSize.md, fontWeight: '600' },
-  modalPeptideNameActive: { color: theme.colors.accent },
-  modalPeptideMeta: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, marginTop: 2 },
-  modalPeptideCategory: { color: theme.colors.textMuted, fontSize: theme.fontSize.sm },
-  modalPeptideDose: { color: theme.colors.textSecondary, fontSize: theme.fontSize.sm },
-  myPeptideBadge: { backgroundColor: theme.colors.accent + '20', paddingHorizontal: 6, paddingVertical: 1, borderRadius: 4 },
-  interestedBadge: { backgroundColor: theme.colors.warning + '20' },
-  myPeptideBadgeText: { color: theme.colors.accent, fontSize: 10, fontWeight: '600' },
-  requestPeptideLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', padding: theme.spacing.md, gap: theme.spacing.xs, backgroundColor: theme.colors.cardElevated },
-  requestPeptideText: { color: theme.colors.accent, fontSize: theme.fontSize.sm },
+  // Modal — glass sheet
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.75)', justifyContent: 'flex-end' },
+  modalSheet: { backgroundColor: '#111', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)', maxHeight: '82%', flex: 1 },
+  modalHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)' },
+  modalTitle: { color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 0.5 },
+  modalSearch: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(255,255,255,0.03)', margin: 12, paddingHorizontal: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', borderRadius: 0 },
+  modalSearchInput: { flex: 1, padding: 10, color: '#fff', fontSize: 14 },
+  modalSectionHead: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: '#0A0A0A' },
+  modalSectionHeadText: { color: theme.colors.accent, fontSize: 10, fontWeight: '700', letterSpacing: 1.5, textTransform: 'uppercase' },
+  modalItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 14, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.03)' },
+  modalItemName: { color: '#ddd', fontSize: 14, fontWeight: '500' },
+  modalItemMeta: { color: '#555', fontSize: 11, marginTop: 2 },
+  modalItemDose: { color: '#666', fontSize: 12 },
+  modalFooterLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 16, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.04)' },
 });
