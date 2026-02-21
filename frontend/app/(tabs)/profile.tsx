@@ -462,42 +462,42 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    padding: theme.spacing.md,
+    padding: 16,
   },
-  header: {
+  
+  // Profile Header - Enhanced
+  profileHeader: {
     alignItems: 'center',
-    marginBottom: theme.spacing.md,
+    marginBottom: 20,
+    paddingTop: 8,
   },
   avatarContainer: {
     position: 'relative',
-    marginBottom: theme.spacing.md,
+    marginBottom: 14,
   },
   avatar: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    backgroundColor: theme.colors.accent,
+    width: 88,
+    height: 88,
+    borderRadius: 0,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarImage: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
+    width: 88,
+    height: 88,
+    borderRadius: 0,
   },
   avatarText: {
-    color: theme.colors.background,
-    fontSize: 36,
-    fontWeight: 'bold',
+    fontSize: 32,
+    fontWeight: '700',
   },
-  cameraIcon: {
+  cameraBtn: {
     position: 'absolute',
-    bottom: 0,
-    right: 0,
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: theme.colors.cardElevated,
+    bottom: -4,
+    right: -4,
+    width: 28,
+    height: 28,
+    borderRadius: 0,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
@@ -509,8 +509,8 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    borderRadius: 48,
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    borderRadius: 0,
+    backgroundColor: 'rgba(0,0,0,0.6)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -518,181 +518,269 @@ const styles = StyleSheet.create({
     color: theme.colors.text,
     fontSize: 20,
   },
-  name: {
+  userName: {
     color: theme.colors.text,
-    fontSize: theme.fontSize.xxl,
-    fontWeight: 'bold',
+    fontSize: 22,
+    fontWeight: '700',
+    letterSpacing: 0.3,
   },
-  email: {
+  userEmail: {
     color: theme.colors.textSecondary,
-    fontSize: theme.fontSize.md,
-    marginTop: 2,
+    fontSize: 13,
+    marginTop: 4,
   },
-  bioContainer: {
-    marginTop: theme.spacing.sm,
-    paddingHorizontal: theme.spacing.lg,
+  bioBox: {
+    marginTop: 12,
+    paddingHorizontal: 32,
+    paddingVertical: 8,
+    backgroundColor: theme.colors.glass,
+    borderWidth: 1,
+    borderColor: theme.colors.glassBorder,
+    borderRadius: 0,
   },
-  bio: {
+  bioText: {
     color: theme.colors.textSecondary,
-    fontSize: theme.fontSize.md,
+    fontSize: 13,
     textAlign: 'center',
-    lineHeight: 20,
+    lineHeight: 18,
   },
   bioPlaceholder: {
     color: theme.colors.textMuted,
-    fontSize: theme.fontSize.md,
+    fontSize: 13,
     textAlign: 'center',
     fontStyle: 'italic',
   },
-  memberSince: {
-    color: theme.colors.textMuted,
-    fontSize: theme.fontSize.sm,
-    marginTop: theme.spacing.sm,
-  },
-  socialRow: {
+  memberBadge: {
     flexDirection: 'row',
-    backgroundColor: theme.colors.card,
-    borderRadius: theme.borderRadius.lg,
-    padding: theme.spacing.md,
-    marginBottom: theme.spacing.md,
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    backgroundColor: theme.colors.glass,
+    borderWidth: 1,
+    borderColor: theme.colors.glassBorder,
+    borderRadius: 0,
   },
-  socialStat: {
+  memberText: {
+    color: theme.colors.textMuted,
+    fontSize: 11,
+  },
+
+  // Glass Card
+  glassCard: {
+    backgroundColor: theme.colors.glass,
+    borderWidth: 1,
+    borderColor: theme.colors.glassBorder,
+    borderRadius: 0,
+    marginBottom: 12,
+  },
+
+  // Stats Grid
+  statsGrid: {
+    flexDirection: 'row',
+    padding: 18,
+  },
+  statItem: {
     flex: 1,
     alignItems: 'center',
   },
-  socialStatValue: {
-    color: theme.colors.text,
-    fontSize: theme.fontSize.xxl,
-    fontWeight: 'bold',
+  statNumber: {
+    fontSize: 26,
+    fontWeight: '700',
+    letterSpacing: -0.5,
   },
-  socialStatLabel: {
+  statTitle: {
     color: theme.colors.textSecondary,
-    fontSize: theme.fontSize.sm,
-    marginTop: 2,
+    fontSize: 11,
+    marginTop: 4,
+    letterSpacing: 0.5,
   },
-  socialDivider: {
+  statDivider: {
     width: 1,
-    backgroundColor: theme.colors.border,
+    backgroundColor: theme.colors.divider,
   },
-  statsCard: {
+
+  // Streak Card
+  streakCard: {
     flexDirection: 'row',
-    backgroundColor: theme.colors.card,
-    borderRadius: theme.borderRadius.lg,
-    padding: theme.spacing.lg,
-    marginBottom: theme.spacing.lg,
+    padding: 20,
   },
   statBox: {
     flex: 1,
     alignItems: 'center',
-    gap: 4,
+    gap: 6,
+  },
+  statIconBox: {
+    width: 42,
+    height: 42,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 0,
   },
   statValue: {
     color: theme.colors.text,
-    fontSize: theme.fontSize.xxl,
-    fontWeight: 'bold',
+    fontSize: 24,
+    fontWeight: '700',
   },
   statLabel: {
     color: theme.colors.textSecondary,
-    fontSize: theme.fontSize.xs,
+    fontSize: 10,
     textAlign: 'center',
+    letterSpacing: 0.5,
   },
-  statDivider: {
+  streakDivider: {
     width: 1,
-    backgroundColor: theme.colors.border,
-    marginHorizontal: theme.spacing.md,
+    backgroundColor: theme.colors.divider,
+    marginVertical: 4,
+  },
+
+  // Section Header
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginTop: 12,
+    marginBottom: 10,
+  },
+  sectionIcon: {
+    width: 24,
+    height: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 0,
   },
   sectionTitle: {
-    color: theme.colors.text,
-    fontSize: theme.fontSize.md,
-    fontWeight: '600',
-    marginBottom: theme.spacing.sm,
-    marginTop: theme.spacing.sm,
+    color: theme.colors.textSecondary,
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 2,
   },
-  settingsCard: {
-    backgroundColor: theme.colors.card,
-    borderRadius: theme.borderRadius.lg,
-    overflow: 'hidden',
-    marginBottom: theme.spacing.sm,
-  },
-  settingItem: {
+
+  // Privacy Toggles
+  privacyRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: theme.spacing.md,
+    padding: 14,
+    gap: 12,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
+    borderBottomColor: theme.colors.divider,
   },
-  settingItemLast: {
+  privacyIcon: {
+    width: 34,
+    height: 34,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 0,
+  },
+  privacyContent: {
+    flex: 1,
+  },
+  privacyLabel: {
+    color: theme.colors.text,
+    fontSize: 13,
+    fontWeight: '500',
+  },
+  privacyDesc: {
+    color: theme.colors.textMuted,
+    fontSize: 11,
+    marginTop: 2,
+  },
+  toggleBox: {
+    width: 28,
+    height: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: theme.colors.glassMedium,
+    borderWidth: 1,
+    borderColor: theme.colors.glassBorder,
+    borderRadius: 0,
+  },
+
+  // Menu Rows
+  menuRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 14,
+    gap: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.divider,
+  },
+  menuRowLast: {
     borderBottomWidth: 0,
   },
-  settingInfo: {
-    flexDirection: 'row',
+  menuIcon: {
+    width: 34,
+    height: 34,
     alignItems: 'center',
-    gap: theme.spacing.md,
+    justifyContent: 'center',
+    borderRadius: 0,
+  },
+  menuLabel: {
     flex: 1,
-  },
-  settingLabel: {
     color: theme.colors.text,
-    fontSize: theme.fontSize.md,
+    fontSize: 14,
+    fontWeight: '500',
   },
-  settingDesc: {
-    color: theme.colors.textMuted,
-    fontSize: theme.fontSize.xs,
-    marginTop: 1,
-  },
-  // Modal styles
+
+  // Modal styles - Enhanced
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.7)',
+    backgroundColor: 'rgba(0,0,0,0.85)',
     justifyContent: 'flex-end',
   },
   modalContent: {
-    backgroundColor: theme.colors.card,
-    borderTopLeftRadius: theme.borderRadius.xl,
-    borderTopRightRadius: theme.borderRadius.xl,
-    padding: theme.spacing.lg,
+    backgroundColor: '#0A0A0D',
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.glassBorder,
+    padding: 20,
     paddingBottom: 40,
+    borderRadius: 0,
   },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: theme.spacing.lg,
+    marginBottom: 20,
   },
   modalTitle: {
     color: theme.colors.text,
-    fontSize: theme.fontSize.lg,
-    fontWeight: '600',
+    fontSize: 16,
+    fontWeight: '700',
+    letterSpacing: 0.3,
   },
   modalCancel: {
     color: theme.colors.textSecondary,
-    fontSize: theme.fontSize.md,
+    fontSize: 14,
   },
   modalSave: {
-    color: theme.colors.accent,
-    fontSize: theme.fontSize.md,
+    fontSize: 14,
     fontWeight: '600',
   },
   bioInput: {
-    backgroundColor: theme.colors.background,
-    borderRadius: theme.borderRadius.md,
-    padding: theme.spacing.md,
+    backgroundColor: theme.colors.glass,
+    borderWidth: 1,
+    borderColor: theme.colors.glassBorder,
+    borderRadius: 0,
+    padding: 14,
     color: theme.colors.text,
-    fontSize: theme.fontSize.md,
+    fontSize: 14,
     minHeight: 100,
     textAlignVertical: 'top',
   },
   nameInput: {
-    backgroundColor: theme.colors.background,
-    borderRadius: theme.borderRadius.md,
-    padding: theme.spacing.md,
+    backgroundColor: theme.colors.glass,
+    borderWidth: 1,
+    borderColor: theme.colors.glassBorder,
+    borderRadius: 0,
+    padding: 14,
     color: theme.colors.text,
-    fontSize: theme.fontSize.lg,
+    fontSize: 16,
   },
   charCount: {
     color: theme.colors.textMuted,
-    fontSize: theme.fontSize.sm,
+    fontSize: 11,
     textAlign: 'right',
-    marginTop: theme.spacing.xs,
+    marginTop: 8,
   },
 });
