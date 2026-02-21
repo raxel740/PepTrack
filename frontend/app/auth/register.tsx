@@ -271,9 +271,13 @@ const styles = StyleSheet.create({
   // Requirements
   requirements: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 16,
-    paddingVertical: 8,
-    paddingLeft: 4,
+    paddingVertical: 12,
+    paddingHorizontal: 8,
+    backgroundColor: theme.colors.glass,
+    borderWidth: 1,
+    borderColor: theme.colors.glassBorder,
   },
   reqItem: {
     flexDirection: 'row',
@@ -283,7 +287,7 @@ const styles = StyleSheet.create({
   reqDot: {
     width: 8,
     height: 8,
-    backgroundColor: theme.colors.glassBorder,
+    backgroundColor: theme.colors.textMuted,
     borderRadius: 0,
   },
   reqDotActive: {
@@ -291,7 +295,7 @@ const styles = StyleSheet.create({
   },
   reqText: {
     color: theme.colors.textMuted,
-    fontSize: 11,
+    fontSize: 12,
   },
   reqTextActive: {
     color: theme.colors.success,
