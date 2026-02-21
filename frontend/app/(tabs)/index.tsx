@@ -527,18 +527,106 @@ const s = StyleSheet.create({
   infoBox: { backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder, padding: 14, marginTop: 8, borderRadius: 0 },
   infoText: { color: '#666', fontSize: 12, lineHeight: 18 },
 
-  // Modal — glass sheet
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.75)', justifyContent: 'flex-end' },
-  modalSheet: { backgroundColor: '#111', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)', maxHeight: '82%', flex: 1 },
-  modalHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)' },
-  modalTitle: { color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 0.5 },
-  modalSearch: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(255,255,255,0.03)', margin: 12, paddingHorizontal: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', borderRadius: 0 },
-  modalSearchInput: { flex: 1, padding: 10, color: '#fff', fontSize: 14 },
-  modalSectionHead: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: '#0A0A0A' },
-  modalSectionHeadText: { color: theme.colors.accent, fontSize: 10, fontWeight: '700', letterSpacing: 1.5, textTransform: 'uppercase' },
-  modalItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 14, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.03)' },
+  // Modal — enhanced glass sheet
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.85)', justifyContent: 'flex-end' },
+  modalSheet: { backgroundColor: '#0A0A0D', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.08)', maxHeight: '85%', flex: 1 },
+  modalHead: { 
+    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', 
+    padding: 18, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.04)',
+  },
+  modalHeadLeft: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  modalIconBox: { 
+    width: 36, height: 36, alignItems: 'center', justifyContent: 'center', 
+    backgroundColor: 'rgba(0,212,255,0.1)', borderRadius: 0,
+  },
+  modalTitle: { color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 0.3 },
+  modalSubtitle: { color: '#555', fontSize: 11, marginTop: 2 },
+  modalCloseBtn: { 
+    width: 32, height: 32, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 0,
+  },
+  
+  // Enhanced Search
+  modalSearchContainer: { padding: 12, paddingTop: 8 },
+  modalSearch: { 
+    flexDirection: 'row', alignItems: 'center', gap: 10, 
+    backgroundColor: 'rgba(255,255,255,0.03)', paddingHorizontal: 14, 
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', borderRadius: 0,
+  },
+  modalSearchInput: { flex: 1, padding: 12, color: '#fff', fontSize: 14 },
+  searchClear: { padding: 4 },
+  searchResultCount: { color: '#555', fontSize: 11, marginTop: 8, marginLeft: 4 },
+  
+  // Filter Tabs
+  filterTabs: { 
+    flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingBottom: 12,
+  },
+  filterTab: {
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    paddingHorizontal: 12, paddingVertical: 7,
+    backgroundColor: 'rgba(255,255,255,0.03)', 
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', borderRadius: 0,
+  },
+  filterTabActive: {
+    backgroundColor: theme.colors.accent, borderColor: theme.colors.accent,
+  },
+  filterTabText: { color: '#666', fontSize: 11, fontWeight: '600' },
+  filterTabTextActive: { color: '#000' },
+  
+  // Section Headers
+  modalSectionHead: { 
+    flexDirection: 'row', alignItems: 'center', gap: 8, 
+    paddingHorizontal: 16, paddingVertical: 10, backgroundColor: '#070709',
+  },
+  oilSectionHead: { borderTopWidth: 1, borderTopColor: 'rgba(255,184,0,0.12)' },
+  sectionIconSmall: {
+    width: 22, height: 22, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: 'rgba(0,212,255,0.1)', borderRadius: 0,
+  },
+  modalSectionHeadText: { color: theme.colors.accent, fontSize: 10, fontWeight: '700', letterSpacing: 1.5 },
+  sectionBadge: {
+    marginLeft: 'auto', paddingHorizontal: 8, paddingVertical: 2,
+    backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 0,
+  },
+  sectionBadgeText: { color: '#555', fontSize: 10, fontWeight: '600' },
+  
+  // Modal Items
+  modalItem: { 
+    flexDirection: 'row', alignItems: 'center', 
+    paddingVertical: 14, paddingHorizontal: 16, 
+    borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.03)',
+  },
+  modalItemActive: { backgroundColor: 'rgba(0,212,255,0.04)' },
+  itemIndicator: { 
+    width: 3, height: 32, backgroundColor: 'transparent', 
+    marginRight: 12, borderRadius: 0,
+  },
+  itemContent: { flex: 1 },
+  itemNameRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   modalItemName: { color: '#ddd', fontSize: 14, fontWeight: '500' },
-  modalItemMeta: { color: '#555', fontSize: 11, marginTop: 2 },
-  modalItemDose: { color: '#666', fontSize: 12 },
-  modalFooterLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 16, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.04)' },
+  statusBadge: {
+    paddingHorizontal: 6, paddingVertical: 2,
+    backgroundColor: 'rgba(0,212,255,0.1)', 
+    borderWidth: 1, borderColor: 'rgba(0,212,255,0.2)', borderRadius: 0,
+  },
+  statusBadgeText: { color: theme.colors.accent, fontSize: 8, fontWeight: '700', letterSpacing: 0.5 },
+  itemMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
+  modalItemMeta: { color: '#555', fontSize: 11 },
+  itemDot: { color: '#333', fontSize: 11 },
+  modalItemDose: { color: '#444', fontSize: 11 },
+  
+  // Footer
+  modalFooterLink: { 
+    flexDirection: 'row', alignItems: 'center', gap: 12,
+    padding: 18, margin: 12, marginTop: 4,
+    backgroundColor: 'rgba(0,212,255,0.04)', 
+    borderWidth: 1, borderColor: 'rgba(0,212,255,0.1)', 
+    borderStyle: 'dashed', borderRadius: 0,
+  },
+  footerIconBox: {
+    width: 32, height: 32, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: 'rgba(0,212,255,0.1)', borderRadius: 0,
+  },
+  footerLinkTitle: { color: theme.colors.accent, fontSize: 13, fontWeight: '600' },
+  footerLinkSub: { color: '#444', fontSize: 11, marginTop: 2 },
 });
