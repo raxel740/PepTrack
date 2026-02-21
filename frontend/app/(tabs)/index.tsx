@@ -338,7 +338,6 @@ export default function CalculatorScreen() {
                   placeholderTextColor="#444" 
                   value={peptideSearch} 
                   onChangeText={setPeptideSearch} 
-                  autoFocus 
                 />
                 {peptideSearch.length > 0 && (
                   <TouchableOpacity onPress={() => setPeptideSearch('')} hitSlop={12} style={s.searchClear}>
