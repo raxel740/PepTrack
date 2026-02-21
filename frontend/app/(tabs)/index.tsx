@@ -308,57 +308,137 @@ export default function CalculatorScreen() {
         </ScrollView>
       </KeyboardAvoidingView>
 
-      {/* Compound Picker Modal */}
+      {/* Enhanced Compound Picker Modal */}
       <Modal visible={showPeptideModal} animationType="slide" transparent>
         <View style={s.modalOverlay}>
           <View style={s.modalSheet}>
+            {/* Enhanced Header */}
             <View style={s.modalHead}>
-              <Text style={s.modalTitle}>Select Compound</Text>
-              <TouchableOpacity onPress={() => { setShowPeptideModal(false); setPeptideSearch(''); }} hitSlop={16}>
-                <Ionicons name="close" size={22} color="#777" />
+              <View style={s.modalHeadLeft}>
+                <View style={s.modalIconBox}>
+                  <Ionicons name="flask" size={16} color={t.colors.accent} />
+                </View>
+                <View>
+                  <Text style={s.modalTitle}>Select Compound</Text>
+                  <Text style={s.modalSubtitle}>{peptides.length} available</Text>
+                </View>
+              </View>
+              <TouchableOpacity style={s.modalCloseBtn} onPress={() => { setShowPeptideModal(false); setPeptideSearch(''); }} hitSlop={16}>
+                <Ionicons name="close" size={18} color="#666" />
               </TouchableOpacity>
             </View>
-            <View style={s.modalSearch}>
-              <Ionicons name="search" size={16} color="#555" />
-              <TextInput style={s.modalSearchInput} placeholder="Search..." placeholderTextColor="#444" value={peptideSearch} onChangeText={setPeptideSearch} autoFocus />
+
+            {/* Enhanced Search */}
+            <View style={s.modalSearchContainer}>
+              <View style={s.modalSearch}>
+                <Ionicons name="search" size={15} color="#555" />
+                <TextInput 
+                  style={s.modalSearchInput} 
+                  placeholder="Search peptides or compounds..." 
+                  placeholderTextColor="#444" 
+                  value={peptideSearch} 
+                  onChangeText={setPeptideSearch} 
+                  autoFocus 
+                />
+                {peptideSearch.length > 0 && (
+                  <TouchableOpacity onPress={() => setPeptideSearch('')} hitSlop={12} style={s.searchClear}>
+                    <Ionicons name="close-circle" size={16} color="#555" />
+                  </TouchableOpacity>
+                )}
+              </View>
               {peptideSearch.length > 0 && (
-                <TouchableOpacity onPress={() => setPeptideSearch('')} hitSlop={12}>
-                  <Ionicons name="close-circle" size={16} color="#555" />
-                </TouchableOpacity>
+                <Text style={s.searchResultCount}>
+                  {filteredPeptides.length} result{filteredPeptides.length !== 1 ? 's' : ''}
+                </Text>
               )}
             </View>
+
+            {/* Category Quick Filters */}
+            <View style={s.filterTabs}>
+              <View style={[s.filterTab, s.filterTabActive]}>
+                <Ionicons name="apps" size={12} color="#000" />
+                <Text style={[s.filterTabText, s.filterTabTextActive]}>All</Text>
+              </View>
+              <View style={s.filterTab}>
+                <Ionicons name="flask-outline" size={12} color="#666" />
+                <Text style={s.filterTabText}>Peptides</Text>
+              </View>
+              <View style={s.filterTab}>
+                <Ionicons name="fitness-outline" size={12} color={theme.colors.warning} />
+                <Text style={[s.filterTabText, { color: theme.colors.warning }]}>Oil-Based</Text>
+              </View>
+            </View>
+
             <SectionList
               sections={modalSections}
               keyExtractor={item => item.id}
               style={{ flex: 1 }}
               keyboardShouldPersistTaps="handled"
               stickySectionHeadersEnabled
+              showsVerticalScrollIndicator={false}
               renderSectionHeader={({ section: { title } }) => (
-                <View style={[s.modalSectionHead, title === 'Oil-Based Injectables' && { borderTopWidth: 1, borderTopColor: theme.colors.warning + '20' }]}>
-                  <Ionicons name={title === 'Oil-Based Injectables' ? 'fitness-outline' : 'flask-outline'} size={12} color={title === 'Oil-Based Injectables' ? theme.colors.warning : theme.colors.accent} />
-                  <Text style={[s.modalSectionHeadText, title === 'Oil-Based Injectables' && { color: theme.colors.warning }]}>{title}</Text>
+                <View style={[s.modalSectionHead, title === 'Oil-Based Injectables' && s.oilSectionHead]}>
+                  <View style={[s.sectionIconSmall, title === 'Oil-Based Injectables' && { backgroundColor: theme.colors.warning + '15' }]}>
+                    <Ionicons 
+                      name={title === 'Oil-Based Injectables' ? 'fitness-outline' : 'flask-outline'} 
+                      size={11} 
+                      color={title === 'Oil-Based Injectables' ? theme.colors.warning : theme.colors.accent} 
+                    />
+                  </View>
+                  <Text style={[s.modalSectionHeadText, title === 'Oil-Based Injectables' && { color: theme.colors.warning }]}>{title.toUpperCase()}</Text>
+                  <View style={s.sectionBadge}>
+                    <Text style={s.sectionBadgeText}>{title === 'Oil-Based Injectables' ? filteredPeptides.filter(p => p.category === 'Oil-Based Injectable').length : filteredPeptides.filter(p => p.category !== 'Oil-Based Injectable').length}</Text>
+                  </View>
                 </View>
               )}
               renderItem={({ item }) => {
                 const isActive = selectedPeptide?.id === item.id;
                 const isOil = item.category === 'Oil-Based Injectable';
+                const isUsing = userSelected.includes(item.id);
+                const isInterested = userInterested.includes(item.id);
                 return (
-                  <TouchableOpacity style={[s.modalItem, isActive && { backgroundColor: 'rgba(0,212,255,0.05)' }]} onPress={() => handleSelectPeptide(item)}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={[s.modalItemName, isActive && { color: t.colors.accent }]}>{item.name}</Text>
-                      <Text style={s.modalItemMeta}>
-                        {isOil && item.typical_concentration ? `${item.typical_concentration}mg/mL` : item.category}
-                        {userSelected.includes(item.id) ? '  ·  Using' : userInterested.includes(item.id) ? '  ·  Interested' : ''}
-                      </Text>
+                  <TouchableOpacity 
+                    style={[s.modalItem, isActive && s.modalItemActive]} 
+                    onPress={() => handleSelectPeptide(item)}
+                    activeOpacity={0.7}
+                  >
+                    <View style={[s.itemIndicator, isActive && { backgroundColor: t.colors.accent }]} />
+                    <View style={s.itemContent}>
+                      <View style={s.itemNameRow}>
+                        <Text style={[s.modalItemName, isActive && { color: t.colors.accent }]}>{item.name}</Text>
+                        {(isUsing || isInterested) && (
+                          <View style={[s.statusBadge, isUsing && { backgroundColor: theme.colors.success + '20', borderColor: theme.colors.success + '30' }]}>
+                            <Text style={[s.statusBadgeText, isUsing && { color: theme.colors.success }]}>
+                              {isUsing ? 'USING' : 'INTERESTED'}
+                            </Text>
+                          </View>
+                        )}
+                      </View>
+                      <View style={s.itemMetaRow}>
+                        <Text style={s.modalItemMeta}>
+                          {isOil && item.typical_concentration ? `${item.typical_concentration} mg/mL` : item.category}
+                        </Text>
+                        <Text style={s.itemDot}>·</Text>
+                        <Text style={s.modalItemDose}>{item.common_dose_range}</Text>
+                      </View>
                     </View>
-                    <Text style={s.modalItemDose}>{item.common_dose_range}</Text>
+                    <Ionicons 
+                      name={isActive ? "checkmark-circle" : "chevron-forward"} 
+                      size={isActive ? 20 : 16} 
+                      color={isActive ? t.colors.accent : "#333"} 
+                    />
                   </TouchableOpacity>
                 );
               }}
               ListFooterComponent={
                 <TouchableOpacity style={s.modalFooterLink} onPress={() => { setShowPeptideModal(false); router.push('/peptide-request'); }}>
-                  <Ionicons name="add" size={14} color={theme.colors.accent} />
-                  <Text style={{ color: theme.colors.accent, fontSize: 13 }}>Request a compound</Text>
+                  <View style={s.footerIconBox}>
+                    <Ionicons name="add" size={14} color={theme.colors.accent} />
+                  </View>
+                  <View>
+                    <Text style={s.footerLinkTitle}>Request a Compound</Text>
+                    <Text style={s.footerLinkSub}>Don't see what you need?</Text>
+                  </View>
                 </TouchableOpacity>
               }
             />
