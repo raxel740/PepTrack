@@ -8,6 +8,7 @@ import {
   Switch,
   Alert,
   Platform,
+  Animated,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -29,6 +30,84 @@ interface NotificationSettings {
   socialNotifications: boolean;
 }
 
+function SettingRow({ 
+  icon, 
+  iconColor, 
+  label, 
+  description, 
+  value, 
+  onToggle,
+  isLast = false,
+  accent
+}: {
+  icon: string;
+  iconColor: string;
+  label: string;
+  description?: string;
+  value: boolean;
+  onToggle: () => void;
+  isLast?: boolean;
+  accent: string;
+}) {
+  return (
+    <View style={[styles.settingRow, isLast && styles.settingRowLast]}>
+      <View style={[styles.settingIconBox, { backgroundColor: iconColor + '15' }]}>
+        <Ionicons name={icon as any} size={18} color={iconColor} />
+      </View>
+      <View style={styles.settingContent}>
+        <Text style={styles.settingLabel}>{label}</Text>
+        {description && <Text style={styles.settingDesc}>{description}</Text>}
+      </View>
+      <Switch
+        value={value}
+        onValueChange={onToggle}
+        trackColor={{ false: 'rgba(255,255,255,0.08)', true: accent + '60' }}
+        thumbColor={value ? accent : '#555'}
+        ios_backgroundColor="rgba(255,255,255,0.08)"
+      />
+    </View>
+  );
+}
+
+function ActionRow({
+  icon,
+  iconColor,
+  label,
+  badge,
+  onPress,
+  isLast = false,
+  destructive = false,
+}: {
+  icon: string;
+  iconColor: string;
+  label: string;
+  badge?: string;
+  onPress: () => void;
+  isLast?: boolean;
+  destructive?: boolean;
+}) {
+  return (
+    <TouchableOpacity 
+      style={[styles.settingRow, isLast && styles.settingRowLast]} 
+      onPress={onPress}
+      activeOpacity={0.7}
+    >
+      <View style={[styles.settingIconBox, { backgroundColor: iconColor + '15' }]}>
+        <Ionicons name={icon as any} size={18} color={iconColor} />
+      </View>
+      <View style={styles.settingContent}>
+        <Text style={[styles.settingLabel, destructive && { color: theme.colors.error }]}>{label}</Text>
+      </View>
+      {badge && (
+        <View style={styles.badgeContainer}>
+          <Text style={styles.badgeText}>{badge}</Text>
+        </View>
+      )}
+      <Ionicons name="chevron-forward" size={16} color={theme.colors.textMuted} />
+    </TouchableOpacity>
+  );
+}
+
 export default function SettingsScreen() {
   const router = useRouter();
   const t = useTheme();
@@ -43,26 +122,26 @@ export default function SettingsScreen() {
   const [syringeSize, setSyringeSize] = useState<'0.5' | '1'>('0.5');
   const [units, setUnits] = useState<'mcg' | 'mg'>('mcg');
   const [scheduledCount, setScheduledCount] = useState(0);
+  const [fadeAnim] = useState(new Animated.Value(0));
 
   useEffect(() => {
     loadSettings();
     loadScheduledNotifications();
+    Animated.timing(fadeAnim, {
+      toValue: 1,
+      duration: 400,
+      useNativeDriver: true,
+    }).start();
   }, []);
 
   const loadSettings = async () => {
     try {
       const stored = await AsyncStorage.getItem('notificationSettings');
-      if (stored) {
-        setSettings(JSON.parse(stored));
-      }
+      if (stored) setSettings(JSON.parse(stored));
       const storedSyringe = await AsyncStorage.getItem('syringeSize');
-      if (storedSyringe) {
-        setSyringeSize(storedSyringe as '0.5' | '1');
-      }
+      if (storedSyringe) setSyringeSize(storedSyringe as '0.5' | '1');
       const storedUnits = await AsyncStorage.getItem('units');
-      if (storedUnits) {
-        setUnits(storedUnits as 'mcg' | 'mg');
-      }
+      if (storedUnits) setUnits(storedUnits as 'mcg' | 'mg');
     } catch (error) {
       console.error('Failed to load settings:', error);
     }
@@ -87,12 +166,8 @@ export default function SettingsScreen() {
   const toggleSetting = (key: keyof NotificationSettings) => {
     const newSettings = { ...settings, [key]: !settings[key] };
     saveSettings(newSettings);
-    
     if (!newSettings.doseReminders && !newSettings.nudgeReminders) {
-      Alert.alert(
-        'Notifications Disabled',
-        'You have disabled dose reminders. You can re-enable them anytime.'
-      );
+      Alert.alert('Notifications Disabled', 'You have disabled dose reminders. Re-enable anytime.');
     }
   };
 
@@ -107,22 +182,18 @@ export default function SettingsScreen() {
   };
 
   const handleClearNotifications = () => {
-    Alert.alert(
-      'Clear All Reminders',
-      'This will cancel all scheduled dose reminders. You will need to recreate your protocols to reschedule them.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Clear All',
-          style: 'destructive',
-          onPress: async () => {
-            await cancelAllNotifications();
-            setScheduledCount(0);
-            Alert.alert('Done', 'All reminders have been cleared.');
-          },
+    Alert.alert('Clear All Reminders', 'This will cancel all scheduled dose reminders.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Clear All',
+        style: 'destructive',
+        onPress: async () => {
+          await cancelAllNotifications();
+          setScheduledCount(0);
+          Alert.alert('Done', 'All reminders cleared.');
         },
-      ]
-    );
+      },
+    ]);
   };
 
   const handleRequestPermissions = async () => {
@@ -130,231 +201,257 @@ export default function SettingsScreen() {
     if (token) {
       Alert.alert('Success', 'Notification permissions granted!');
     } else {
-      Alert.alert('Error', 'Failed to get notification permissions. Please enable in device settings.');
+      Alert.alert('Error', 'Failed to get permissions. Enable in device settings.');
     }
   };
 
   const handleDeleteAccount = () => {
-    Alert.alert(
-      'Delete Account',
-      'Are you sure you want to delete your account? This action cannot be undone.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: async () => {
-            // For now just logout - real deletion would need backend API
-            await logout();
-            router.replace('/auth/login');
-          },
+    Alert.alert('Delete Account', 'This action cannot be undone.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          await logout();
+          router.replace('/auth/login');
         },
-      ]
-    );
+      },
+    ]);
   };
+
+  const currentPreset = THEME_PRESETS.find(p => p.id === activePresetId) || THEME_PRESETS[0];
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+      <Animated.View style={[styles.animatedContainer, { opacity: fadeAnim }]}>
         {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()}>
-            <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
+          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} hitSlop={12}>
+            <Ionicons name="chevron-back" size={24} color={theme.colors.text} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Settings</Text>
-          <View style={{ width: 24 }} />
+          <View style={styles.headerCenter}>
+            <Text style={styles.headerTitle}>Settings</Text>
+            <Text style={styles.headerSubtitle}>Customize your experience</Text>
+          </View>
+          <View style={{ width: 40 }} />
         </View>
 
-        {/* Notification Settings */}
-        <Text style={styles.sectionTitle}>Notifications</Text>
-        <View style={styles.card}>
-          <View style={styles.settingRow}>
-            <View style={styles.settingInfo}>
-              <Ionicons name="notifications" size={20} color={theme.colors.accent} />
-              <Text style={styles.settingLabel}>Dose Reminders</Text>
+        <ScrollView 
+          style={styles.scroll} 
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
+          {/* NOTIFICATIONS SECTION */}
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <View style={[styles.sectionIcon, { backgroundColor: t.colors.accent + '15' }]}>
+                <Ionicons name="notifications" size={14} color={t.colors.accent} />
+              </View>
+              <Text style={styles.sectionTitle}>NOTIFICATIONS</Text>
             </View>
-            <Switch
-              value={settings.doseReminders}
-              onValueChange={() => toggleSetting('doseReminders')}
-              trackColor={{ false: theme.colors.border, true: theme.colors.accent }}
-              thumbColor={theme.colors.text}
-            />
+            
+            <View style={styles.glassCard}>
+              <SettingRow
+                icon="alarm"
+                iconColor={t.colors.accent}
+                label="Dose Reminders"
+                description="Get notified at scheduled times"
+                value={settings.doseReminders}
+                onToggle={() => toggleSetting('doseReminders')}
+                accent={t.colors.accent}
+              />
+              <SettingRow
+                icon="time"
+                iconColor={theme.colors.warning}
+                label="Smart Nudges"
+                description="Reminder 30 min after missed dose"
+                value={settings.nudgeReminders}
+                onToggle={() => toggleSetting('nudgeReminders')}
+                accent={t.colors.accent}
+              />
+              <SettingRow
+                icon="heart"
+                iconColor={theme.colors.error}
+                label="Motivation Alerts"
+                description="When friends send encouragement"
+                value={settings.motivationAlerts}
+                onToggle={() => toggleSetting('motivationAlerts')}
+                accent={t.colors.accent}
+              />
+              <SettingRow
+                icon="people"
+                iconColor={t.colors.success}
+                label="Social Updates"
+                description="Friend requests & activity"
+                value={settings.socialNotifications}
+                onToggle={() => toggleSetting('socialNotifications')}
+                isLast
+                accent={t.colors.accent}
+              />
+            </View>
+
+            {Platform.OS !== 'web' && (
+              <View style={[styles.glassCard, { marginTop: 10 }]}>
+                <ActionRow
+                  icon="key"
+                  iconColor={t.colors.accent}
+                  label="Request Permissions"
+                  onPress={handleRequestPermissions}
+                />
+                <ActionRow
+                  icon="trash"
+                  iconColor={theme.colors.error}
+                  label="Clear All Reminders"
+                  badge={scheduledCount > 0 ? String(scheduledCount) : undefined}
+                  onPress={handleClearNotifications}
+                  isLast
+                />
+              </View>
+            )}
           </View>
 
-          <View style={styles.settingRow}>
-            <View style={styles.settingInfo}>
-              <Ionicons name="time" size={20} color={theme.colors.warning} />
-              <Text style={styles.settingLabel}>Smart Nudges (+30 min)</Text>
+          {/* APPEARANCE SECTION */}
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <View style={[styles.sectionIcon, { backgroundColor: currentPreset.accent + '15' }]}>
+                <Ionicons name="color-palette" size={14} color={currentPreset.accent} />
+              </View>
+              <Text style={styles.sectionTitle}>APPEARANCE</Text>
             </View>
-            <Switch
-              value={settings.nudgeReminders}
-              onValueChange={() => toggleSetting('nudgeReminders')}
-              trackColor={{ false: theme.colors.border, true: theme.colors.accent }}
-              thumbColor={theme.colors.text}
-            />
+
+            <View style={styles.glassCard}>
+              <Text style={styles.inlineLabel}>Accent Color</Text>
+              <View style={styles.colorGrid}>
+                {THEME_PRESETS.map((preset) => {
+                  const isActive = activePresetId === preset.id;
+                  return (
+                    <TouchableOpacity
+                      key={preset.id}
+                      style={styles.colorOption}
+                      onPress={() => setPreset(preset.id)}
+                      activeOpacity={0.7}
+                      data-testid={`theme-preset-${preset.id}`}
+                    >
+                      <View style={[
+                        styles.colorSwatch,
+                        { backgroundColor: preset.accent },
+                        isActive && styles.colorSwatchActive,
+                      ]}>
+                        {isActive && (
+                          <Ionicons name="checkmark" size={16} color="#000" />
+                        )}
+                      </View>
+                      <Text style={[
+                        styles.colorLabel,
+                        isActive && { color: preset.accent, fontWeight: '600' }
+                      ]}>{preset.name}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
           </View>
 
-          <View style={styles.settingRow}>
-            <View style={styles.settingInfo}>
-              <Ionicons name="heart" size={20} color={theme.colors.error} />
-              <Text style={styles.settingLabel}>Motivation Alerts</Text>
+          {/* CALCULATOR PREFERENCES */}
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <View style={[styles.sectionIcon, { backgroundColor: t.colors.accent + '15' }]}>
+                <Ionicons name="calculator" size={14} color={t.colors.accent} />
+              </View>
+              <Text style={styles.sectionTitle}>CALCULATOR</Text>
             </View>
-            <Switch
-              value={settings.motivationAlerts}
-              onValueChange={() => toggleSetting('motivationAlerts')}
-              trackColor={{ false: theme.colors.border, true: theme.colors.accent }}
-              thumbColor={theme.colors.text}
-            />
-          </View>
 
-          <View style={[styles.settingRow, styles.settingRowLast]}>
-            <View style={styles.settingInfo}>
-              <Ionicons name="people" size={20} color={theme.colors.accent} />
-              <Text style={styles.settingLabel}>Social Notifications</Text>
-            </View>
-            <Switch
-              value={settings.socialNotifications}
-              onValueChange={() => toggleSetting('socialNotifications')}
-              trackColor={{ false: theme.colors.border, true: theme.colors.accent }}
-              thumbColor={theme.colors.text}
-            />
-          </View>
-        </View>
-
-        {Platform.OS !== 'web' && (
-          <>
-            <View style={styles.card}>
-              <TouchableOpacity style={styles.actionRow} onPress={handleRequestPermissions}>
-                <View style={styles.settingInfo}>
-                  <Ionicons name="key" size={20} color={theme.colors.accent} />
-                  <Text style={styles.settingLabel}>Request Permissions</Text>
+            <View style={styles.glassCard}>
+              <View style={styles.prefRow}>
+                <View style={styles.prefInfo}>
+                  <Text style={styles.prefLabel}>Default Syringe</Text>
+                  <Text style={styles.prefDesc}>Size used in calculations</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={20} color={theme.colors.textMuted} />
-              </TouchableOpacity>
-
-              <TouchableOpacity style={[styles.actionRow, styles.settingRowLast]} onPress={handleClearNotifications}>
-                <View style={styles.settingInfo}>
-                  <Ionicons name="trash" size={20} color={theme.colors.error} />
-                  <Text style={styles.settingLabel}>Clear All Reminders ({scheduledCount})</Text>
-                </View>
-                <Ionicons name="chevron-forward" size={20} color={theme.colors.textMuted} />
-              </TouchableOpacity>
-            </View>
-          </>
-        )}
-
-        {/* Theme Color */}
-        <Text style={styles.sectionTitle}>Theme Color</Text>
-        <View style={styles.card}>
-          <View style={styles.colorGrid}>
-            {THEME_PRESETS.map((preset) => {
-              const isActive = activePresetId === preset.id;
-              return (
-                <TouchableOpacity
-                  key={preset.id}
-                  style={styles.colorOption}
-                  onPress={() => setPreset(preset.id)}
-                  data-testid={`theme-preset-${preset.id}`}
-                >
-                  <View
-                    style={[
-                      styles.colorSwatch,
-                      { backgroundColor: preset.accent },
-                      isActive && styles.colorSwatchActive,
-                    ]}
+                <View style={styles.segmentedControl}>
+                  <TouchableOpacity
+                    style={[styles.segment, syringeSize === '0.5' && styles.segmentActive]}
+                    onPress={() => handleSyringeChange('0.5')}
                   >
-                    {isActive && (
-                      <Ionicons name="checkmark" size={18} color="#000" />
-                    )}
-                  </View>
-                  <Text style={[styles.colorLabel, isActive && { color: preset.accent, fontWeight: '600' }]}>
-                    {preset.name}
+                    <Text style={[styles.segmentText, syringeSize === '0.5' && styles.segmentTextActive]}>0.5mL</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.segment, syringeSize === '1' && styles.segmentActive]}
+                    onPress={() => handleSyringeChange('1')}
+                  >
+                    <Text style={[styles.segmentText, syringeSize === '1' && styles.segmentTextActive]}>1mL</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+
+              <View style={[styles.prefRow, styles.prefRowLast]}>
+                <View style={styles.prefInfo}>
+                  <Text style={styles.prefLabel}>Unit Preference</Text>
+                  <Text style={styles.prefDesc}>Display unit for doses</Text>
+                </View>
+                <View style={styles.segmentedControl}>
+                  <TouchableOpacity
+                    style={[styles.segment, units === 'mcg' && styles.segmentActive]}
+                    onPress={() => handleUnitsChange('mcg')}
+                  >
+                    <Text style={[styles.segmentText, units === 'mcg' && styles.segmentTextActive]}>mcg</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.segment, units === 'mg' && styles.segmentActive]}
+                    onPress={() => handleUnitsChange('mg')}
+                  >
+                    <Text style={[styles.segmentText, units === 'mg' && styles.segmentTextActive]}>mg</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </View>
+          </View>
+
+          {/* ACCOUNT SECTION */}
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <View style={[styles.sectionIcon, { backgroundColor: theme.colors.textSecondary + '20' }]}>
+                <Ionicons name="person" size={14} color={theme.colors.textSecondary} />
+              </View>
+              <Text style={styles.sectionTitle}>ACCOUNT</Text>
+            </View>
+
+            <View style={styles.glassCard}>
+              <View style={styles.accountInfo}>
+                <View style={[styles.accountAvatar, { backgroundColor: t.colors.accent + '20' }]}>
+                  <Text style={[styles.accountAvatarText, { color: t.colors.accent }]}>
+                    {user?.email?.charAt(0).toUpperCase()}
                   </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        </View>
-
-        {/* Preferences */}
-        <Text style={styles.sectionTitle}>Preferences</Text>
-        <View style={styles.card}>
-          <View style={styles.settingRow}>
-            <View style={styles.settingInfo}>
-              <Ionicons name="medical" size={20} color={theme.colors.accent} />
-              <Text style={styles.settingLabel}>Default Syringe Size</Text>
+                </View>
+                <View style={styles.accountDetails}>
+                  <Text style={styles.accountEmail}>{user?.email}</Text>
+                  <Text style={styles.accountMeta}>Signed in with email</Text>
+                </View>
+              </View>
             </View>
-            <View style={styles.optionButtons}>
-              <TouchableOpacity
-                style={[styles.optionButton, syringeSize === '0.5' && styles.optionButtonActive]}
-                onPress={() => handleSyringeChange('0.5')}
-              >
-                <Text style={[styles.optionButtonText, syringeSize === '0.5' && styles.optionButtonTextActive]}>
-                  0.5mL
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.optionButton, syringeSize === '1' && styles.optionButtonActive]}
-                onPress={() => handleSyringeChange('1')}
-              >
-                <Text style={[styles.optionButtonText, syringeSize === '1' && styles.optionButtonTextActive]}>
-                  1mL
-                </Text>
-              </TouchableOpacity>
+
+            <View style={[styles.glassCard, { marginTop: 10 }]}>
+              <ActionRow
+                icon="warning"
+                iconColor={theme.colors.error}
+                label="Delete Account"
+                onPress={handleDeleteAccount}
+                isLast
+                destructive
+              />
             </View>
           </View>
 
-          <View style={[styles.settingRow, styles.settingRowLast]}>
-            <View style={styles.settingInfo}>
-              <Ionicons name="flask" size={20} color={theme.colors.accent} />
-              <Text style={styles.settingLabel}>Unit Preference</Text>
+          {/* App Info Footer */}
+          <View style={styles.footer}>
+            <View style={styles.footerLogo}>
+              <Ionicons name="flask" size={20} color={t.colors.accent} />
             </View>
-            <View style={styles.optionButtons}>
-              <TouchableOpacity
-                style={[styles.optionButton, units === 'mcg' && styles.optionButtonActive]}
-                onPress={() => handleUnitsChange('mcg')}
-              >
-                <Text style={[styles.optionButtonText, units === 'mcg' && styles.optionButtonTextActive]}>
-                  mcg
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.optionButton, units === 'mg' && styles.optionButtonActive]}
-                onPress={() => handleUnitsChange('mg')}
-              >
-                <Text style={[styles.optionButtonText, units === 'mg' && styles.optionButtonTextActive]}>
-                  mg
-                </Text>
-              </TouchableOpacity>
-            </View>
+            <Text style={styles.footerAppName}>PepTrack</Text>
+            <Text style={styles.footerVersion}>Version 1.0.0</Text>
+            <Text style={styles.footerTagline}>Peptide Tracking & Accountability</Text>
           </View>
-        </View>
-
-        {/* Account */}
-        <Text style={styles.sectionTitle}>Account</Text>
-        <View style={styles.card}>
-          <View style={styles.settingRow}>
-            <View style={styles.settingInfo}>
-              <Ionicons name="mail" size={20} color={theme.colors.textSecondary} />
-              <Text style={styles.settingLabel}>{user?.email}</Text>
-            </View>
-          </View>
-
-          <TouchableOpacity style={[styles.actionRow, styles.settingRowLast]} onPress={handleDeleteAccount}>
-            <View style={styles.settingInfo}>
-              <Ionicons name="warning" size={20} color={theme.colors.error} />
-              <Text style={[styles.settingLabel, { color: theme.colors.error }]}>Delete Account</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color={theme.colors.textMuted} />
-          </TouchableOpacity>
-        </View>
-
-        {/* App Info */}
-        <View style={styles.appInfo}>
-          <Text style={styles.appInfoText}>PepTrack v1.0.0</Text>
-          <Text style={styles.appInfoSubtext}>Peptide Tracking & Accountability</Text>
-        </View>
-      </ScrollView>
+        </ScrollView>
+      </Animated.View>
     </SafeAreaView>
   );
 }
@@ -364,126 +461,284 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: theme.colors.background,
   },
+  animatedContainer: {
+    flex: 1,
+  },
   scroll: {
     flex: 1,
   },
   scrollContent: {
-    padding: theme.spacing.md,
+    paddingHorizontal: 16,
+    paddingBottom: 40,
   },
+  
+  // Header
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: theme.spacing.lg,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.divider,
+  },
+  backBtn: {
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: theme.colors.glass,
+    borderRadius: 0,
+  },
+  headerCenter: {
+    flex: 1,
+    alignItems: 'center',
   },
   headerTitle: {
     color: theme.colors.text,
-    fontSize: theme.fontSize.xl,
-    fontWeight: 'bold',
+    fontSize: 18,
+    fontWeight: '700',
+    letterSpacing: 0.3,
+  },
+  headerSubtitle: {
+    color: theme.colors.textMuted,
+    fontSize: 11,
+    marginTop: 2,
+  },
+
+  // Sections
+  section: {
+    marginTop: 24,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 12,
+  },
+  sectionIcon: {
+    width: 26,
+    height: 26,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 0,
   },
   sectionTitle: {
     color: theme.colors.textSecondary,
-    fontSize: theme.fontSize.sm,
-    fontWeight: '600',
-    marginBottom: theme.spacing.sm,
-    marginTop: theme.spacing.md,
-    textTransform: 'uppercase',
-    letterSpacing: 1,
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 2,
   },
-  card: {
-    backgroundColor: theme.colors.card,
-    borderRadius: theme.borderRadius.lg,
+
+  // Glass Card
+  glassCard: {
+    backgroundColor: theme.colors.glass,
+    borderWidth: 1,
+    borderColor: theme.colors.glassBorder,
+    borderRadius: 0,
     overflow: 'hidden',
   },
+
+  // Setting Rows
   settingRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: theme.spacing.md,
+    padding: 14,
+    gap: 12,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
+    borderBottomColor: theme.colors.divider,
   },
   settingRowLast: {
     borderBottomWidth: 0,
   },
-  actionRow: {
-    flexDirection: 'row',
+  settingIconBox: {
+    width: 36,
+    height: 36,
     alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: theme.spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
+    justifyContent: 'center',
+    borderRadius: 0,
   },
-  settingInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.md,
+  settingContent: {
+    flex: 1,
   },
   settingLabel: {
     color: theme.colors.text,
-    fontSize: theme.fontSize.md,
+    fontSize: 14,
+    fontWeight: '500',
   },
-  optionButtons: {
-    flexDirection: 'row',
-    gap: theme.spacing.xs,
-  },
-  optionButton: {
-    paddingHorizontal: theme.spacing.sm,
-    paddingVertical: theme.spacing.xs,
-    backgroundColor: theme.colors.cardElevated,
-    borderRadius: theme.borderRadius.sm,
-  },
-  optionButtonActive: {
-    backgroundColor: theme.colors.accent,
-  },
-  optionButtonText: {
-    color: theme.colors.textSecondary,
-    fontSize: theme.fontSize.sm,
-  },
-  optionButtonTextActive: {
-    color: theme.colors.background,
-    fontWeight: '600',
-  },
-  appInfo: {
-    alignItems: 'center',
-    marginTop: theme.spacing.xxl,
-    paddingBottom: theme.spacing.xl,
-  },
-  appInfoText: {
-    color: theme.colors.textSecondary,
-    fontSize: theme.fontSize.sm,
-  },
-  appInfoSubtext: {
+  settingDesc: {
     color: theme.colors.textMuted,
-    fontSize: theme.fontSize.xs,
-    marginTop: theme.spacing.xs,
+    fontSize: 11,
+    marginTop: 2,
+  },
+  badgeContainer: {
+    backgroundColor: theme.colors.error,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 0,
+    marginRight: 8,
+  },
+  badgeText: {
+    color: '#fff',
+    fontSize: 10,
+    fontWeight: '700',
+  },
+
+  // Color Grid
+  inlineLabel: {
+    color: theme.colors.textSecondary,
+    fontSize: 11,
+    fontWeight: '600',
+    letterSpacing: 0.5,
+    padding: 14,
+    paddingBottom: 8,
   },
   colorGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    padding: theme.spacing.md,
-    gap: theme.spacing.md,
-    justifyContent: 'flex-start',
+    padding: 10,
+    paddingTop: 0,
+    gap: 8,
   },
   colorOption: {
     alignItems: 'center',
-    width: 68,
+    width: 70,
+    paddingVertical: 8,
   },
   colorSwatch: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 40,
+    height: 40,
+    borderRadius: 0,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 6,
   },
   colorSwatchActive: {
-    borderWidth: 3,
+    borderWidth: 2,
     borderColor: '#FFFFFF',
   },
   colorLabel: {
-    color: theme.colors.textSecondary,
-    fontSize: 10,
+    color: theme.colors.textMuted,
+    fontSize: 9,
     textAlign: 'center',
+    letterSpacing: 0.3,
+  },
+
+  // Preference Rows
+  prefRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.divider,
+  },
+  prefRowLast: {
+    borderBottomWidth: 0,
+  },
+  prefInfo: {
+    flex: 1,
+  },
+  prefLabel: {
+    color: theme.colors.text,
+    fontSize: 14,
+    fontWeight: '500',
+  },
+  prefDesc: {
+    color: theme.colors.textMuted,
+    fontSize: 11,
+    marginTop: 2,
+  },
+
+  // Segmented Control
+  segmentedControl: {
+    flexDirection: 'row',
+    backgroundColor: theme.colors.glassMedium,
+    borderWidth: 1,
+    borderColor: theme.colors.glassBorder,
+    borderRadius: 0,
+    padding: 3,
+  },
+  segment: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 0,
+  },
+  segmentActive: {
+    backgroundColor: theme.colors.accent,
+  },
+  segmentText: {
+    color: theme.colors.textSecondary,
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  segmentTextActive: {
+    color: '#000',
+  },
+
+  // Account Info
+  accountInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    gap: 14,
+  },
+  accountAvatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  accountAvatarText: {
+    fontSize: 20,
+    fontWeight: '700',
+  },
+  accountDetails: {
+    flex: 1,
+  },
+  accountEmail: {
+    color: theme.colors.text,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  accountMeta: {
+    color: theme.colors.textMuted,
+    fontSize: 11,
+    marginTop: 2,
+  },
+
+  // Footer
+  footer: {
+    alignItems: 'center',
+    marginTop: 48,
+    paddingBottom: 20,
+  },
+  footerLogo: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: theme.colors.glass,
+    borderWidth: 1,
+    borderColor: theme.colors.glassBorder,
+    borderRadius: 0,
+    marginBottom: 12,
+  },
+  footerAppName: {
+    color: theme.colors.text,
+    fontSize: 16,
+    fontWeight: '700',
+    letterSpacing: 1,
+  },
+  footerVersion: {
+    color: theme.colors.textMuted,
+    fontSize: 11,
+    marginTop: 4,
+  },
+  footerTagline: {
+    color: theme.colors.textDim,
+    fontSize: 10,
+    marginTop: 8,
+    letterSpacing: 0.5,
   },
 });
