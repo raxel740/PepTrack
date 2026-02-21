@@ -110,6 +110,30 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
 - [x] AnimatedButton component with press animations
 - [x] Animation utilities library (useFadeIn, useScaleIn, useStaggeredList, usePulse, useShake)
 
+### Glassmorphism UI Overhaul (Feb 21, 2026)
+- [x] Enhanced theme system with expanded color palette (glass effects, glow colors, shadows)
+- [x] Professional Settings screen with:
+  - Section headers with icons (NOTIFICATIONS, APPEARANCE, CALCULATOR, ACCOUNT)
+  - Glassmorphism cards with sharp edges
+  - Enhanced toggle rows with icon boxes
+  - Segmented controls for syringe/unit preferences
+  - Theme color grid with 8 presets (Cyan Ice, Emerald, Violet, Rose, Amber, Sky Blue, Lime, Fuchsia)
+  - Account info display with avatar and email
+  - App footer with version info
+- [x] Enhanced Calculator dropdown modal with:
+  - Header with icon box and compound count
+  - Enhanced search bar with result count
+  - Category filter tabs (All, Peptides, Oil-Based)
+  - Section headers with badges showing counts
+  - Item rows with status badges (USING, INTERESTED)
+  - Compound request link with enhanced styling
+- [x] Enhanced Profile screen with:
+  - GlassCard component for consistent styling
+  - Stats grid with color-coded numbers
+  - Streak cards with StatBox component
+  - Privacy toggles with toggle boxes
+  - Menu rows with icon boxes
+
 ## Remaining Tasks
 
 ### P2
