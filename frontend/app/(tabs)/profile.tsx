@@ -23,6 +23,48 @@ import { useAuthStore } from '../../src/store/authStore';
 import { authAPI, profilePictureAPI, userFriendsAPI } from '../../src/services/api';
 import { AnimatedCard } from '../../src/utils/animations';
 
+function GlassCard({ children, style }: { children: React.ReactNode; style?: any }) {
+  return <View style={[styles.glassCard, style]}>{children}</View>;
+}
+
+function StatBox({ icon, iconColor, value, label }: { icon: string; iconColor: string; value: number; label: string }) {
+  return (
+    <View style={styles.statBox}>
+      <View style={[styles.statIconBox, { backgroundColor: iconColor + '15' }]}>
+        <Ionicons name={icon as any} size={18} color={iconColor} />
+      </View>
+      <Text style={styles.statValue}>{value}</Text>
+      <Text style={styles.statLabel}>{label}</Text>
+    </View>
+  );
+}
+
+function PrivacyToggle({ 
+  icon, iconColor, label, description, enabled, onToggle 
+}: { 
+  icon: string; iconColor: string; label: string; description: string; enabled: boolean; onToggle: () => void 
+}) {
+  const t = useTheme();
+  return (
+    <TouchableOpacity style={styles.privacyRow} onPress={onToggle} activeOpacity={0.7}>
+      <View style={[styles.privacyIcon, { backgroundColor: iconColor + '15' }]}>
+        <Ionicons name={icon as any} size={16} color={iconColor} />
+      </View>
+      <View style={styles.privacyContent}>
+        <Text style={styles.privacyLabel}>{label}</Text>
+        <Text style={styles.privacyDesc}>{description}</Text>
+      </View>
+      <View style={[styles.toggleBox, enabled && { backgroundColor: t.colors.accent + '20', borderColor: t.colors.accent + '40' }]}>
+        <Ionicons
+          name={enabled ? 'checkmark' : 'close'}
+          size={14}
+          color={enabled ? t.colors.accent : theme.colors.textMuted}
+        />
+      </View>
+    </TouchableOpacity>
+  );
+}
+
 export default function ProfileScreen() {
   const router = useRouter();
   const t = useTheme();
