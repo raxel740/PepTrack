@@ -62,24 +62,28 @@ export default function RegisterScreen() {
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.flex}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
       >
         <ScrollView 
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
+          {/* Header */}
           <View style={styles.header}>
-            <View style={styles.logo}>
-              <Ionicons name="flask" size={48} color={theme.colors.accent} />
+            <View style={styles.logoBox}>
+              <Ionicons name="flask" size={40} color={theme.colors.accent} />
             </View>
             <Text style={styles.title}>Create Account</Text>
             <Text style={styles.subtitle}>Join the PepTrack community</Text>
           </View>
           
+          {/* Form */}
           <View style={styles.form}>
-            <View style={styles.inputContainer}>
-              <Ionicons name="person-outline" size={20} color={theme.colors.textSecondary} style={styles.inputIcon} />
+            {/* Display Name */}
+            <View style={styles.inputWrapper}>
+              <View style={styles.inputIconBox}>
+                <Ionicons name="person-outline" size={18} color={theme.colors.textSecondary} />
+              </View>
               <TextInput
                 style={styles.input}
                 placeholder="Display Name"
@@ -90,8 +94,11 @@ export default function RegisterScreen() {
               />
             </View>
             
-            <View style={styles.inputContainer}>
-              <Ionicons name="mail-outline" size={20} color={theme.colors.textSecondary} style={styles.inputIcon} />
+            {/* Email */}
+            <View style={styles.inputWrapper}>
+              <View style={styles.inputIconBox}>
+                <Ionicons name="mail-outline" size={18} color={theme.colors.textSecondary} />
+              </View>
               <TextInput
                 style={styles.input}
                 placeholder="Email"
@@ -104,8 +111,11 @@ export default function RegisterScreen() {
               />
             </View>
             
-            <View style={styles.inputContainer}>
-              <Ionicons name="lock-closed-outline" size={20} color={theme.colors.textSecondary} style={styles.inputIcon} />
+            {/* Password */}
+            <View style={styles.inputWrapper}>
+              <View style={styles.inputIconBox}>
+                <Ionicons name="lock-closed-outline" size={18} color={theme.colors.textSecondary} />
+              </View>
               <TextInput
                 style={styles.input}
                 placeholder="Password"
@@ -114,17 +124,20 @@ export default function RegisterScreen() {
                 onChangeText={setPassword}
                 secureTextEntry={!showPassword}
               />
-              <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.eyeButton}>
+              <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.eyeBtn}>
                 <Ionicons
                   name={showPassword ? 'eye-off-outline' : 'eye-outline'}
-                  size={20}
+                  size={18}
                   color={theme.colors.textSecondary}
                 />
               </TouchableOpacity>
             </View>
             
-            <View style={styles.inputContainer}>
-              <Ionicons name="lock-closed-outline" size={20} color={theme.colors.textSecondary} style={styles.inputIcon} />
+            {/* Confirm Password */}
+            <View style={styles.inputWrapper}>
+              <View style={styles.inputIconBox}>
+                <Ionicons name="lock-closed-outline" size={18} color={theme.colors.textSecondary} />
+              </View>
               <TextInput
                 style={styles.input}
                 placeholder="Confirm Password"
@@ -135,23 +148,42 @@ export default function RegisterScreen() {
               />
             </View>
             
+            {/* Password Requirements */}
+            <View style={styles.requirements}>
+              <View style={styles.reqItem}>
+                <View style={[styles.reqDot, password.length >= 6 && styles.reqDotActive]} />
+                <Text style={[styles.reqText, password.length >= 6 && styles.reqTextActive]}>
+                  At least 6 characters
+                </Text>
+              </View>
+              <View style={styles.reqItem}>
+                <View style={[styles.reqDot, password === confirmPassword && password.length > 0 && styles.reqDotActive]} />
+                <Text style={[styles.reqText, password === confirmPassword && password.length > 0 && styles.reqTextActive]}>
+                  Passwords match
+                </Text>
+              </View>
+            </View>
+            
+            {/* Register Button */}
             <TouchableOpacity
-              style={[styles.registerButton, loading && styles.registerButtonDisabled]}
+              style={[styles.primaryBtn, loading && styles.btnDisabled]}
               onPress={handleRegister}
               disabled={loading}
+              activeOpacity={0.8}
             >
               {loading ? (
-                <ActivityIndicator color={theme.colors.background} />
+                <ActivityIndicator color="#000" />
               ) : (
-                <Text style={styles.registerButtonText}>Create Account</Text>
+                <Text style={styles.primaryBtnText}>Create Account</Text>
               )}
             </TouchableOpacity>
             
-            <View style={styles.loginContainer}>
-              <Text style={styles.loginText}>Already have an account? </Text>
+            {/* Login Link */}
+            <View style={styles.linkRow}>
+              <Text style={styles.linkText}>Already have an account? </Text>
               <Link href="/auth/login" asChild>
                 <TouchableOpacity>
-                  <Text style={styles.loginLink}>Login</Text>
+                  <Text style={styles.linkAccent}>Login</Text>
                 </TouchableOpacity>
               </Link>
             </View>
@@ -172,82 +204,130 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    padding: theme.spacing.lg,
+    padding: 24,
     justifyContent: 'center',
   },
+  
+  // Header
   header: {
     alignItems: 'center',
-    marginBottom: theme.spacing.xxl,
+    marginBottom: 36,
   },
-  logo: {
-    width: 80,
-    height: 80,
-    borderRadius: 20,
-    backgroundColor: theme.colors.card,
+  logoBox: {
+    width: 72,
+    height: 72,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: theme.spacing.md,
+    backgroundColor: theme.colors.glass,
+    borderWidth: 1,
+    borderColor: theme.colors.glassBorder,
+    borderRadius: 0,
+    marginBottom: 16,
   },
   title: {
     color: theme.colors.text,
-    fontSize: 28,
-    fontWeight: 'bold',
+    fontSize: 26,
+    fontWeight: '700',
+    letterSpacing: 0.3,
   },
   subtitle: {
     color: theme.colors.textSecondary,
-    fontSize: theme.fontSize.md,
-    marginTop: theme.spacing.xs,
+    fontSize: 13,
+    marginTop: 6,
   },
+  
+  // Form
   form: {
-    gap: theme.spacing.md,
+    gap: 12,
   },
-  inputContainer: {
+  inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: theme.colors.card,
-    borderRadius: theme.borderRadius.md,
+    backgroundColor: theme.colors.glass,
     borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderColor: theme.colors.glassBorder,
+    borderRadius: 0,
   },
-  inputIcon: {
-    paddingLeft: theme.spacing.md,
+  inputIconBox: {
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   input: {
     flex: 1,
-    padding: theme.spacing.md,
+    paddingVertical: 14,
+    paddingRight: 14,
     color: theme.colors.text,
-    fontSize: theme.fontSize.md,
+    fontSize: 15,
   },
-  eyeButton: {
-    padding: theme.spacing.md,
-  },
-  registerButton: {
-    backgroundColor: theme.colors.accent,
-    borderRadius: theme.borderRadius.md,
-    padding: theme.spacing.md,
+  eyeBtn: {
+    width: 48,
+    height: 48,
     alignItems: 'center',
-    marginTop: theme.spacing.md,
+    justifyContent: 'center',
   },
-  registerButtonDisabled: {
-    opacity: 0.7,
+  
+  // Requirements
+  requirements: {
+    flexDirection: 'row',
+    gap: 16,
+    paddingVertical: 8,
+    paddingLeft: 4,
   },
-  registerButtonText: {
-    color: theme.colors.background,
-    fontSize: theme.fontSize.lg,
-    fontWeight: '600',
+  reqItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
-  loginContainer: {
+  reqDot: {
+    width: 8,
+    height: 8,
+    backgroundColor: theme.colors.glassBorder,
+    borderRadius: 0,
+  },
+  reqDotActive: {
+    backgroundColor: theme.colors.success,
+  },
+  reqText: {
+    color: theme.colors.textMuted,
+    fontSize: 11,
+  },
+  reqTextActive: {
+    color: theme.colors.success,
+  },
+  
+  // Primary Button
+  primaryBtn: {
+    backgroundColor: theme.colors.accent,
+    paddingVertical: 16,
+    alignItems: 'center',
+    marginTop: 12,
+    borderRadius: 0,
+  },
+  primaryBtnText: {
+    color: '#000',
+    fontSize: 16,
+    fontWeight: '700',
+    letterSpacing: 0.3,
+  },
+  btnDisabled: {
+    opacity: 0.6,
+  },
+  
+  // Link Row
+  linkRow: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginTop: theme.spacing.lg,
+    marginTop: 24,
   },
-  loginText: {
+  linkText: {
     color: theme.colors.textSecondary,
-    fontSize: theme.fontSize.md,
+    fontSize: 14,
   },
-  loginLink: {
+  linkAccent: {
     color: theme.colors.accent,
-    fontSize: theme.fontSize.md,
+    fontSize: 14,
     fontWeight: '600',
   },
 });
