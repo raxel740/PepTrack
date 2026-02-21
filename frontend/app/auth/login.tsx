@@ -38,7 +38,6 @@ export default function LoginScreen() {
     setLoading(true);
     try {
       await login(email.trim(), password);
-      // Check if onboarding completed
       const user = useAuthStore.getState().user;
       if (user && !user.onboarding_completed) {
         router.replace('/onboarding');
@@ -53,19 +52,13 @@ export default function LoginScreen() {
     }
   };
   
-  // REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
   const handleGoogleLogin = async () => {
     setGoogleLoading(true);
     try {
-      // Get the app's origin URL dynamically
       const backendUrl = Constants.expoConfig?.extra?.backendUrl || process.env.EXPO_PUBLIC_BACKEND_URL || '';
-      // Extract just the origin (remove /api suffix if present)
       const origin = backendUrl.replace('/api', '').replace(/\/$/, '');
       const redirectUrl = `${origin}/auth/callback`;
-      
       const authUrl = `https://auth.emergentagent.com/?redirect=${encodeURIComponent(redirectUrl)}`;
-      
-      // Open in browser
       await Linking.openURL(authUrl);
     } catch (error) {
       console.error('Google login error:', error);
@@ -75,7 +68,6 @@ export default function LoginScreen() {
     }
   };
   
-  // REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS
   const handleAppleLogin = async () => {
     setAppleLoading(true);
     try {
@@ -85,15 +77,12 @@ export default function LoginScreen() {
       const appleClientId = process.env.EXPO_PUBLIC_APPLE_CLIENT_ID || '';
       
       if (!appleClientId) {
-        Alert.alert('Configuration Required', 'Apple Sign-In is not yet configured. Please set up your Apple Developer credentials.');
+        Alert.alert('Configuration Required', 'Apple Sign-In is not yet configured.');
         return;
       }
       
-      // Generate nonce for security
       const nonce = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-      
       const authUrl = `https://appleid.apple.com/auth/authorize?client_id=${encodeURIComponent(appleClientId)}&redirect_uri=${encodeURIComponent(redirectUrl)}&response_type=code%20id_token&scope=name%20email&response_mode=fragment&nonce=${nonce}`;
-      
       await Linking.openURL(authUrl);
     } catch (error) {
       console.error('Apple login error:', error);
@@ -108,24 +97,28 @@ export default function LoginScreen() {
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.flex}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
       >
         <ScrollView 
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
+          {/* Logo & Header */}
           <View style={styles.header}>
-            <View style={styles.logo}>
-              <Ionicons name="flask" size={48} color={theme.colors.accent} />
+            <View style={styles.logoBox}>
+              <Ionicons name="flask" size={40} color={theme.colors.accent} />
             </View>
             <Text style={styles.title}>PepTrack</Text>
             <Text style={styles.subtitle}>Peptide Tracking & Accountability</Text>
           </View>
           
+          {/* Login Form */}
           <View style={styles.form}>
-            <View style={styles.inputContainer}>
-              <Ionicons name="mail-outline" size={20} color={theme.colors.textSecondary} style={styles.inputIcon} />
+            {/* Email Input */}
+            <View style={styles.inputWrapper}>
+              <View style={styles.inputIconBox}>
+                <Ionicons name="mail-outline" size={18} color={theme.colors.textSecondary} />
+              </View>
               <TextInput
                 style={styles.input}
                 placeholder="Email"
@@ -138,8 +131,11 @@ export default function LoginScreen() {
               />
             </View>
             
-            <View style={styles.inputContainer}>
-              <Ionicons name="lock-closed-outline" size={20} color={theme.colors.textSecondary} style={styles.inputIcon} />
+            {/* Password Input */}
+            <View style={styles.inputWrapper}>
+              <View style={styles.inputIconBox}>
+                <Ionicons name="lock-closed-outline" size={18} color={theme.colors.textSecondary} />
+              </View>
               <TextInput
                 style={styles.input}
                 placeholder="Password"
@@ -149,71 +145,79 @@ export default function LoginScreen() {
                 secureTextEntry={!showPassword}
                 autoComplete="password"
               />
-              <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.eyeButton}>
+              <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.eyeBtn}>
                 <Ionicons
                   name={showPassword ? 'eye-off-outline' : 'eye-outline'}
-                  size={20}
+                  size={18}
                   color={theme.colors.textSecondary}
                 />
               </TouchableOpacity>
             </View>
             
+            {/* Login Button */}
             <TouchableOpacity
-              style={[styles.loginButton, loading && styles.loginButtonDisabled]}
+              style={[styles.primaryBtn, loading && styles.btnDisabled]}
               onPress={handleLogin}
               disabled={loading}
               data-testid="login-button"
+              activeOpacity={0.8}
             >
               {loading ? (
-                <ActivityIndicator color={theme.colors.background} />
+                <ActivityIndicator color="#000" />
               ) : (
-                <Text style={styles.loginButtonText}>Login</Text>
+                <Text style={styles.primaryBtnText}>Login</Text>
               )}
             </TouchableOpacity>
             
+            {/* Divider */}
             <View style={styles.divider}>
               <View style={styles.dividerLine} />
               <Text style={styles.dividerText}>or</Text>
               <View style={styles.dividerLine} />
             </View>
             
+            {/* Google Button */}
             <TouchableOpacity
-              style={[styles.googleButton, googleLoading && styles.loginButtonDisabled]}
+              style={[styles.socialBtn, googleLoading && styles.btnDisabled]}
               onPress={handleGoogleLogin}
               disabled={googleLoading}
               data-testid="google-login-button"
+              activeOpacity={0.7}
             >
               {googleLoading ? (
                 <ActivityIndicator color={theme.colors.text} />
               ) : (
                 <>
-                  <Ionicons name="logo-google" size={20} color={theme.colors.text} />
-                  <Text style={styles.googleButtonText}>Continue with Google</Text>
+                  <Ionicons name="logo-google" size={18} color={theme.colors.text} />
+                  <Text style={styles.socialBtnText}>Continue with Google</Text>
                 </>
               )}
             </TouchableOpacity>
             
+            {/* Apple Button */}
             <TouchableOpacity
-              style={[styles.appleButton, appleLoading && styles.loginButtonDisabled]}
+              style={[styles.appleBtn, appleLoading && styles.btnDisabled]}
               onPress={handleAppleLogin}
               disabled={appleLoading}
               data-testid="apple-login-button"
+              activeOpacity={0.7}
             >
               {appleLoading ? (
-                <ActivityIndicator color="#FFFFFF" />
+                <ActivityIndicator color="#fff" />
               ) : (
                 <>
-                  <Ionicons name="logo-apple" size={22} color="#FFFFFF" />
-                  <Text style={styles.appleButtonText}>Continue with Apple</Text>
+                  <Ionicons name="logo-apple" size={20} color="#fff" />
+                  <Text style={styles.appleBtnText}>Continue with Apple</Text>
                 </>
               )}
             </TouchableOpacity>
             
-            <View style={styles.signupContainer}>
-              <Text style={styles.signupText}>Do not have an account? </Text>
+            {/* Sign Up Link */}
+            <View style={styles.linkRow}>
+              <Text style={styles.linkText}>Do not have an account? </Text>
               <Link href="/auth/register" asChild>
                 <TouchableOpacity>
-                  <Text style={styles.signupLink}>Sign Up</Text>
+                  <Text style={styles.linkAccent}>Sign Up</Text>
                 </TouchableOpacity>
               </Link>
             </View>
@@ -234,129 +238,152 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    padding: theme.spacing.lg,
+    padding: 24,
     justifyContent: 'center',
   },
+  
+  // Header
   header: {
     alignItems: 'center',
-    marginBottom: theme.spacing.xxl,
+    marginBottom: 40,
   },
-  logo: {
-    width: 80,
-    height: 80,
-    borderRadius: 20,
-    backgroundColor: theme.colors.card,
+  logoBox: {
+    width: 72,
+    height: 72,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: theme.spacing.md,
+    backgroundColor: theme.colors.glass,
+    borderWidth: 1,
+    borderColor: theme.colors.glassBorder,
+    borderRadius: 0,
+    marginBottom: 16,
   },
   title: {
     color: theme.colors.text,
-    fontSize: 32,
-    fontWeight: 'bold',
+    fontSize: 28,
+    fontWeight: '700',
+    letterSpacing: 0.5,
   },
   subtitle: {
     color: theme.colors.textSecondary,
-    fontSize: theme.fontSize.md,
-    marginTop: theme.spacing.xs,
+    fontSize: 13,
+    marginTop: 6,
   },
+  
+  // Form
   form: {
-    gap: theme.spacing.md,
+    gap: 14,
   },
-  inputContainer: {
+  inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: theme.colors.card,
-    borderRadius: theme.borderRadius.md,
+    backgroundColor: theme.colors.glass,
     borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderColor: theme.colors.glassBorder,
+    borderRadius: 0,
   },
-  inputIcon: {
-    paddingLeft: theme.spacing.md,
+  inputIconBox: {
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   input: {
     flex: 1,
-    padding: theme.spacing.md,
+    paddingVertical: 14,
+    paddingRight: 14,
     color: theme.colors.text,
-    fontSize: theme.fontSize.md,
+    fontSize: 15,
   },
-  eyeButton: {
-    padding: theme.spacing.md,
-  },
-  loginButton: {
-    backgroundColor: theme.colors.accent,
-    borderRadius: theme.borderRadius.md,
-    padding: theme.spacing.md,
+  eyeBtn: {
+    width: 48,
+    height: 48,
     alignItems: 'center',
-    marginTop: theme.spacing.md,
+    justifyContent: 'center',
   },
-  loginButtonDisabled: {
-    opacity: 0.7,
+  
+  // Primary Button
+  primaryBtn: {
+    backgroundColor: theme.colors.accent,
+    paddingVertical: 16,
+    alignItems: 'center',
+    marginTop: 8,
+    borderRadius: 0,
   },
-  loginButtonText: {
-    color: theme.colors.background,
-    fontSize: theme.fontSize.lg,
-    fontWeight: '600',
+  primaryBtnText: {
+    color: '#000',
+    fontSize: 16,
+    fontWeight: '700',
+    letterSpacing: 0.3,
   },
+  btnDisabled: {
+    opacity: 0.6,
+  },
+  
+  // Divider
   divider: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginVertical: theme.spacing.lg,
+    marginVertical: 20,
   },
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: theme.colors.border,
+    backgroundColor: theme.colors.divider,
   },
   dividerText: {
-    color: theme.colors.textSecondary,
-    paddingHorizontal: theme.spacing.md,
-    fontSize: theme.fontSize.sm,
+    color: theme.colors.textMuted,
+    fontSize: 12,
+    paddingHorizontal: 16,
   },
-  googleButton: {
+  
+  // Social Buttons
+  socialBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.card,
-    borderRadius: theme.borderRadius.md,
-    padding: theme.spacing.md,
+    gap: 10,
+    backgroundColor: theme.colors.glass,
     borderWidth: 1,
-    borderColor: theme.colors.border,
-    gap: theme.spacing.sm,
+    borderColor: theme.colors.glassBorder,
+    paddingVertical: 14,
+    borderRadius: 0,
   },
-  googleButtonText: {
+  socialBtnText: {
     color: theme.colors.text,
-    fontSize: theme.fontSize.md,
+    fontSize: 14,
     fontWeight: '600',
   },
-  appleButton: {
+  appleBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#000000',
-    borderRadius: theme.borderRadius.md,
-    padding: theme.spacing.md,
+    gap: 10,
+    backgroundColor: '#000',
     borderWidth: 1,
-    borderColor: '#333333',
-    gap: theme.spacing.sm,
+    borderColor: '#222',
+    paddingVertical: 14,
+    borderRadius: 0,
   },
-  appleButtonText: {
-    color: '#FFFFFF',
-    fontSize: theme.fontSize.md,
+  appleBtnText: {
+    color: '#fff',
+    fontSize: 14,
     fontWeight: '600',
   },
-  signupContainer: {
+  
+  // Link Row
+  linkRow: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginTop: theme.spacing.lg,
+    marginTop: 24,
   },
-  signupText: {
+  linkText: {
     color: theme.colors.textSecondary,
-    fontSize: theme.fontSize.md,
+    fontSize: 14,
   },
-  signupLink: {
+  linkAccent: {
     color: theme.colors.accent,
-    fontSize: theme.fontSize.md,
+    fontSize: 14,
     fontWeight: '600',
   },
 });
