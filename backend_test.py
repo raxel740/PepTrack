@@ -10,7 +10,7 @@ import base64
 import sys
 
 # Backend URL from frontend .env
-BACKEND_URL = "https://calc-validation.preview.emergentagent.com/api"
+BACKEND_URL = "https://dose-tracker-glass.preview.emergentagent.com/api"
 
 def test_new_endpoints():
     """Test the new backend API endpoints for PepTrack"""
