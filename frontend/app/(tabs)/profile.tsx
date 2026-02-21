@@ -237,21 +237,22 @@ export default function ProfileScreen() {
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={t.colors.accent} />
         }
+        showsVerticalScrollIndicator={false}
       >
-        {/* Profile Header */}
-        <View style={styles.header}>
-          <TouchableOpacity onPress={handleProfilePicture} style={styles.avatarContainer}>
+        {/* Profile Header - Enhanced */}
+        <View style={styles.profileHeader}>
+          <TouchableOpacity onPress={handleProfilePicture} style={styles.avatarContainer} activeOpacity={0.8}>
             {user.profile_picture ? (
               <Image source={{ uri: user.profile_picture }} style={styles.avatarImage} />
             ) : (
-              <View style={[styles.avatar, { backgroundColor: t.colors.accent }]}>
-                <Text style={styles.avatarText}>
+              <View style={[styles.avatar, { backgroundColor: t.colors.accent + '20' }]}>
+                <Text style={[styles.avatarText, { color: t.colors.accent }]}>
                   {user.display_name.charAt(0).toUpperCase()}
                 </Text>
               </View>
             )}
-            <View style={styles.cameraIcon}>
-              <Ionicons name="camera" size={14} color={theme.colors.text} />
+            <View style={[styles.cameraBtn, { backgroundColor: t.colors.accent }]}>
+              <Ionicons name="camera" size={12} color="#000" />
             </View>
             {uploadingPic && (
               <View style={styles.uploadOverlay}>
@@ -260,174 +261,142 @@ export default function ProfileScreen() {
             )}
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={() => { setNameText(user.display_name); setEditingName(true); }}>
-            <Text style={styles.name}>{user.display_name}</Text>
+          <TouchableOpacity onPress={() => { setNameText(user.display_name); setEditingName(true); }} activeOpacity={0.7}>
+            <Text style={styles.userName}>{user.display_name}</Text>
           </TouchableOpacity>
-          <Text style={styles.email}>{user.email}</Text>
+          <Text style={styles.userEmail}>{user.email}</Text>
 
           {/* Bio */}
           <TouchableOpacity
-            style={styles.bioContainer}
+            style={styles.bioBox}
             onPress={() => { setBioText(user.bio || ''); setEditingBio(true); }}
+            activeOpacity={0.7}
           >
-            <Text style={user.bio ? styles.bio : styles.bioPlaceholder}>
+            <Text style={user.bio ? styles.bioText : styles.bioPlaceholder}>
               {user.bio || 'Tap to add a bio...'}
             </Text>
           </TouchableOpacity>
 
-          <Text style={styles.memberSince}>
-            <Ionicons name="calendar-outline" size={12} color={theme.colors.textMuted} /> Member since {memberSince}
-          </Text>
+          <View style={styles.memberBadge}>
+            <Ionicons name="calendar-outline" size={11} color={theme.colors.textMuted} />
+            <Text style={styles.memberText}>Member since {memberSince}</Text>
+          </View>
         </View>
 
-        {/* Social Stats Row */}
+        {/* Stats Grid */}
         <AnimatedCard delay={100}>
-          <View style={styles.socialRow}>
+          <GlassCard style={styles.statsGrid}>
             <TouchableOpacity
-              style={styles.socialStat}
+              style={styles.statItem}
               onPress={() => router.push({ pathname: '/friends-list', params: { userId: user.id, userName: user.display_name } })}
+              activeOpacity={0.7}
             >
-              <Text style={styles.socialStatValue}>{friendCount}</Text>
-              <Text style={styles.socialStatLabel}>Friends</Text>
+              <Text style={[styles.statNumber, { color: t.colors.accent }]}>{friendCount}</Text>
+              <Text style={styles.statTitle}>Friends</Text>
             </TouchableOpacity>
-            <View style={styles.socialDivider} />
-            <View style={styles.socialStat}>
-              <Text style={styles.socialStatValue}>{user.total_doses_logged}</Text>
-              <Text style={styles.socialStatLabel}>Doses</Text>
-            </View>
-            <View style={styles.socialDivider} />
-            <View style={styles.socialStat}>
-              <Text style={styles.socialStatValue}>{user.total_days_tracked}</Text>
-              <Text style={styles.socialStatLabel}>Days</Text>
-            </View>
-          </View>
-        </AnimatedCard>
-
-        {/* Streak Stats */}
-        <AnimatedCard delay={200}>
-          <View style={styles.statsCard}>
-            <View style={styles.statBox}>
-              <Ionicons name="flame" size={24} color={theme.colors.warning} />
-              <Text style={styles.statValue}>{user.current_streak}</Text>
-              <Text style={styles.statLabel}>Current Streak</Text>
+            <View style={styles.statDivider} />
+            <View style={styles.statItem}>
+              <Text style={[styles.statNumber, { color: theme.colors.success }]}>{user.total_doses_logged}</Text>
+              <Text style={styles.statTitle}>Doses</Text>
             </View>
             <View style={styles.statDivider} />
-            <View style={styles.statBox}>
-              <Ionicons name="trophy" size={24} color={t.colors.accent} />
-              <Text style={styles.statValue}>{user.longest_streak}</Text>
-              <Text style={styles.statLabel}>Best Streak</Text>
+            <View style={styles.statItem}>
+              <Text style={[styles.statNumber, { color: theme.colors.warning }]}>{user.total_days_tracked}</Text>
+              <Text style={styles.statTitle}>Days</Text>
             </View>
-          </View>
+          </GlassCard>
         </AnimatedCard>
 
-        {/* Privacy Settings */}
-        <Text style={styles.sectionTitle}>Privacy</Text>
-        <View style={styles.settingsCard}>
-          <TouchableOpacity
-            style={styles.settingItem}
-            onPress={() => toggleSetting('friends_list_public', user.friends_list_public)}
-          >
-            <View style={styles.settingInfo}>
-              <Ionicons name="people" size={20} color={theme.colors.accent} />
-              <View>
-                <Text style={styles.settingLabel}>Public Friends List</Text>
-                <Text style={styles.settingDesc}>Anyone can see your friends</Text>
-              </View>
-            </View>
-            <Ionicons
-              name={user.friends_list_public ? 'checkmark-circle' : 'ellipse-outline'}
-              size={24}
-              color={user.friends_list_public ? theme.colors.success : theme.colors.textMuted}
-            />
-          </TouchableOpacity>
+        {/* Streaks Card */}
+        <AnimatedCard delay={200}>
+          <GlassCard style={styles.streakCard}>
+            <StatBox icon="flame" iconColor={theme.colors.warning} value={user.current_streak} label="Current Streak" />
+            <View style={styles.streakDivider} />
+            <StatBox icon="trophy" iconColor={t.colors.accent} value={user.longest_streak} label="Best Streak" />
+          </GlassCard>
+        </AnimatedCard>
 
-          <TouchableOpacity
-            style={styles.settingItem}
-            onPress={() => toggleSetting('show_peptides_to_friends', user.show_peptides_to_friends)}
-          >
-            <View style={styles.settingInfo}>
-              <Ionicons name="flask" size={20} color={theme.colors.accent} />
-              <View>
-                <Text style={styles.settingLabel}>Show Peptides to Friends</Text>
-                <Text style={styles.settingDesc}>Friends can see your peptide protocols</Text>
-              </View>
-            </View>
-            <Ionicons
-              name={user.show_peptides_to_friends ? 'checkmark-circle' : 'ellipse-outline'}
-              size={24}
-              color={user.show_peptides_to_friends ? theme.colors.success : theme.colors.textMuted}
-            />
-          </TouchableOpacity>
+        {/* Privacy Section */}
+        <View style={styles.sectionHeader}>
+          <View style={[styles.sectionIcon, { backgroundColor: t.colors.accent + '15' }]}>
+            <Ionicons name="shield-checkmark" size={12} color={t.colors.accent} />
+          </View>
+          <Text style={styles.sectionTitle}>PRIVACY CONTROLS</Text>
+        </View>
+        
+        <GlassCard>
+          <PrivacyToggle
+            icon="people"
+            iconColor={t.colors.accent}
+            label="Public Friends List"
+            description="Anyone can see your friends"
+            enabled={user.friends_list_public}
+            onToggle={() => toggleSetting('friends_list_public', user.friends_list_public)}
+          />
+          <PrivacyToggle
+            icon="flask"
+            iconColor={theme.colors.success}
+            label="Show Peptides"
+            description="Friends see your protocols"
+            enabled={user.show_peptides_to_friends}
+            onToggle={() => toggleSetting('show_peptides_to_friends', user.show_peptides_to_friends)}
+          />
+          <PrivacyToggle
+            icon="trophy"
+            iconColor={theme.colors.warning}
+            label="Leaderboards"
+            description="Appear in friend rankings"
+            enabled={user.appear_on_leaderboards}
+            onToggle={() => toggleSetting('appear_on_leaderboards', user.appear_on_leaderboards)}
+          />
+          <PrivacyToggle
+            icon="heart"
+            iconColor={theme.colors.error}
+            label="Allow Motivations"
+            description="Friends can send nudges"
+            enabled={user.allow_motivations}
+            onToggle={() => toggleSetting('allow_motivations', user.allow_motivations)}
+          />
+        </GlassCard>
 
-          <TouchableOpacity
-            style={styles.settingItem}
-            onPress={() => toggleSetting('appear_on_leaderboards', user.appear_on_leaderboards)}
-          >
-            <View style={styles.settingInfo}>
-              <Ionicons name="trophy" size={20} color={theme.colors.warning} />
-              <View>
-                <Text style={styles.settingLabel}>Appear on Leaderboards</Text>
-                <Text style={styles.settingDesc}>Show in friends leaderboard</Text>
-              </View>
-            </View>
-            <Ionicons
-              name={user.appear_on_leaderboards ? 'checkmark-circle' : 'ellipse-outline'}
-              size={24}
-              color={user.appear_on_leaderboards ? theme.colors.success : theme.colors.textMuted}
-            />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.settingItem, styles.settingItemLast]}
-            onPress={() => toggleSetting('allow_motivations', user.allow_motivations)}
-          >
-            <View style={styles.settingInfo}>
-              <Ionicons name="heart" size={20} color={theme.colors.error} />
-              <View>
-                <Text style={styles.settingLabel}>Allow Motivations</Text>
-                <Text style={styles.settingDesc}>Friends can send you nudges</Text>
-              </View>
-            </View>
-            <Ionicons
-              name={user.allow_motivations ? 'checkmark-circle' : 'ellipse-outline'}
-              size={24}
-              color={user.allow_motivations ? theme.colors.success : theme.colors.textMuted}
-            />
-          </TouchableOpacity>
+        {/* Account Section */}
+        <View style={styles.sectionHeader}>
+          <View style={[styles.sectionIcon, { backgroundColor: theme.colors.textSecondary + '15' }]}>
+            <Ionicons name="person" size={12} color={theme.colors.textSecondary} />
+          </View>
+          <Text style={styles.sectionTitle}>ACCOUNT</Text>
         </View>
 
-        {/* Account Actions */}
-        <Text style={styles.sectionTitle}>Account</Text>
-        <View style={styles.settingsCard}>
-          <TouchableOpacity style={styles.settingItem} onPress={() => router.push('/resources')}>
-            <View style={styles.settingInfo}>
-              <Ionicons name="school" size={20} color={theme.colors.success} />
-              <Text style={styles.settingLabel}>Peptide Safety Guide</Text>
+        <GlassCard>
+          <TouchableOpacity style={styles.menuRow} onPress={() => router.push('/resources')} activeOpacity={0.7}>
+            <View style={[styles.menuIcon, { backgroundColor: theme.colors.success + '15' }]}>
+              <Ionicons name="school" size={16} color={theme.colors.success} />
             </View>
-            <Ionicons name="chevron-forward" size={20} color={theme.colors.textMuted} />
+            <Text style={styles.menuLabel}>Peptide Safety Guide</Text>
+            <Ionicons name="chevron-forward" size={16} color={theme.colors.textMuted} />
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.settingItem} onPress={() => router.push('/settings')}>
-            <View style={styles.settingInfo}>
-              <Ionicons name="settings" size={20} color={theme.colors.accent} />
-              <Text style={styles.settingLabel}>Settings</Text>
+          <TouchableOpacity style={styles.menuRow} onPress={() => router.push('/settings')} activeOpacity={0.7}>
+            <View style={[styles.menuIcon, { backgroundColor: t.colors.accent + '15' }]}>
+              <Ionicons name="settings" size={16} color={t.colors.accent} />
             </View>
-            <Ionicons name="chevron-forward" size={20} color={theme.colors.textMuted} />
+            <Text style={styles.menuLabel}>Settings</Text>
+            <Ionicons name="chevron-forward" size={16} color={theme.colors.textMuted} />
           </TouchableOpacity>
 
-          <TouchableOpacity style={[styles.settingItem, styles.settingItemLast]} onPress={handleLogout}>
-            <View style={styles.settingInfo}>
-              <Ionicons name="log-out" size={20} color={theme.colors.error} />
-              <Text style={[styles.settingLabel, { color: theme.colors.error }]}>Logout</Text>
+          <TouchableOpacity style={[styles.menuRow, styles.menuRowLast]} onPress={handleLogout} activeOpacity={0.7}>
+            <View style={[styles.menuIcon, { backgroundColor: theme.colors.error + '15' }]}>
+              <Ionicons name="log-out" size={16} color={theme.colors.error} />
             </View>
-            <Ionicons name="chevron-forward" size={20} color={theme.colors.textMuted} />
+            <Text style={[styles.menuLabel, { color: theme.colors.error }]}>Logout</Text>
+            <Ionicons name="chevron-forward" size={16} color={theme.colors.textMuted} />
           </TouchableOpacity>
-        </View>
+        </GlassCard>
 
         <View style={{ height: 32 }} />
       </ScrollView>
 
-      {/* Edit Bio Modal */}
+      {/* Edit Bio Modal - Enhanced */}
       <Modal visible={editingBio} animationType="slide" transparent>
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
@@ -437,7 +406,7 @@ export default function ProfileScreen() {
               </TouchableOpacity>
               <Text style={styles.modalTitle}>Edit Bio</Text>
               <TouchableOpacity onPress={handleSaveBio}>
-                <Text style={styles.modalSave}>Save</Text>
+                <Text style={[styles.modalSave, { color: t.colors.accent }]}>Save</Text>
               </TouchableOpacity>
             </View>
             <TextInput
@@ -455,7 +424,7 @@ export default function ProfileScreen() {
         </View>
       </Modal>
 
-      {/* Edit Name Modal */}
+      {/* Edit Name Modal - Enhanced */}
       <Modal visible={editingName} animationType="slide" transparent>
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
@@ -465,7 +434,7 @@ export default function ProfileScreen() {
               </TouchableOpacity>
               <Text style={styles.modalTitle}>Edit Name</Text>
               <TouchableOpacity onPress={handleSaveName}>
-                <Text style={styles.modalSave}>Save</Text>
+                <Text style={[styles.modalSave, { color: t.colors.accent }]}>Save</Text>
               </TouchableOpacity>
             </View>
             <TextInput
