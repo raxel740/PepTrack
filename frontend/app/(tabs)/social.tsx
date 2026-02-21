@@ -6,19 +6,47 @@ import {
   ScrollView,
   TouchableOpacity,
   RefreshControl,
-  Animated,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
-import { theme } from '../../src/utils/theme';
+import { theme, useTheme } from '../../src/utils/theme';
 import { FriendCard } from '../../src/components/FriendCard';
 import { friendsAPI, motivationsAPI } from '../../src/services/api';
 import { Friend } from '../../src/types';
 import { AnimatedCard } from '../../src/utils/animations';
 
+function ActionButton({ 
+  icon, 
+  label, 
+  badge, 
+  onPress,
+  accent
+}: { 
+  icon: string; 
+  label: string; 
+  badge?: number; 
+  onPress: () => void;
+  accent: string;
+}) {
+  return (
+    <TouchableOpacity style={styles.actionBtn} onPress={onPress} activeOpacity={0.7}>
+      <View style={[styles.actionIconBox, { backgroundColor: accent + '15' }]}>
+        <Ionicons name={icon as any} size={18} color={accent} />
+      </View>
+      <Text style={styles.actionLabel}>{label}</Text>
+      {badge && badge > 0 && (
+        <View style={styles.badge}>
+          <Text style={styles.badgeText}>{badge}</Text>
+        </View>
+      )}
+    </TouchableOpacity>
+  );
+}
+
 export default function SocialScreen() {
   const router = useRouter();
+  const t = useTheme();
   const [refreshing, setRefreshing] = useState(false);
   const [friends, setFriends] = useState<Friend[]>([]);
   const [pendingRequests, setPendingRequests] = useState(0);
@@ -57,54 +85,57 @@ export default function SocialScreen() {
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.accent} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={t.colors.accent} />
         }
+        showsVerticalScrollIndicator={false}
       >
-        {/* Header Actions */}
-        <View style={styles.headerActions}>
-          <TouchableOpacity
-            style={styles.headerButton}
-            onPress={() => router.push('/social/search')}
-          >
-            <Ionicons name="person-add" size={20} color={theme.colors.accent} />
-            <Text style={styles.headerButtonText}>Add Friends</Text>
-          </TouchableOpacity>
-          
-          <TouchableOpacity
-            style={styles.headerButton}
-            onPress={() => router.push('/social/requests')}
-          >
-            <Ionicons name="mail" size={20} color={theme.colors.accent} />
-            <Text style={styles.headerButtonText}>Requests</Text>
-            {pendingRequests > 0 && (
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>{pendingRequests}</Text>
-              </View>
-            )}
-          </TouchableOpacity>
-          
-          <TouchableOpacity
-            style={styles.headerButton}
-            onPress={() => router.push('/social/leaderboard')}
-          >
-            <Ionicons name="trophy" size={20} color={theme.colors.accent} />
-            <Text style={styles.headerButtonText}>Ranks</Text>
-          </TouchableOpacity>
+        {/* Quick Actions */}
+        <View style={styles.actionsRow}>
+          <ActionButton 
+            icon="person-add" 
+            label="Add" 
+            onPress={() => router.push('/social/search')} 
+            accent={t.colors.accent}
+          />
+          <ActionButton 
+            icon="mail" 
+            label="Requests" 
+            badge={pendingRequests}
+            onPress={() => router.push('/social/requests')} 
+            accent={theme.colors.warning}
+          />
+          <ActionButton 
+            icon="trophy" 
+            label="Ranks" 
+            onPress={() => router.push('/social/leaderboard')} 
+            accent={theme.colors.success}
+          />
         </View>
-        
+
         {/* Motivations Card */}
         <AnimatedCard delay={50}>
           <View style={styles.motivationsCard}>
-            <Ionicons name="heart" size={24} color={theme.colors.error} />
-            <View style={styles.motivationsInfo}>
-              <Text style={styles.motivationsValue}>{motivationsThisWeek}</Text>
-              <Text style={styles.motivationsLabel}>motivations received this week</Text>
+            <View style={[styles.motivationIconBox, { backgroundColor: theme.colors.error + '15' }]}>
+              <Ionicons name="heart" size={22} color={theme.colors.error} />
+            </View>
+            <View style={styles.motivationsContent}>
+              <Text style={[styles.motivationsValue, { color: theme.colors.error }]}>{motivationsThisWeek}</Text>
+              <Text style={styles.motivationsLabel}>motivations this week</Text>
+            </View>
+            <View style={styles.motivationsTrend}>
+              <Ionicons name="trending-up" size={16} color={theme.colors.success} />
             </View>
           </View>
         </AnimatedCard>
         
-        {/* Friends Feed */}
-        <Text style={styles.sectionTitle}>Friend Activity</Text>
+        {/* Section Header */}
+        <View style={styles.sectionHeader}>
+          <View style={[styles.sectionIcon, { backgroundColor: t.colors.accent + '15' }]}>
+            <Ionicons name="pulse" size={12} color={t.colors.accent} />
+          </View>
+          <Text style={styles.sectionTitle}>FRIEND ACTIVITY</Text>
+          <Text style={styles.sectionCount}>{friends.length}</Text>
+        </View>
         
         {friends.length > 0 ? (
           friends.map((friend, index) => (
@@ -114,17 +145,23 @@ export default function SocialScreen() {
           ))
         ) : (
           <View style={styles.emptyState}>
-            <Ionicons name="people-outline" size={48} color={theme.colors.textMuted} />
-            <Text style={styles.emptyText}>No friends yet</Text>
-            <Text style={styles.emptySubtext}>Add friends to see their activity</Text>
+            <View style={[styles.emptyIconBox, { backgroundColor: t.colors.accent + '10' }]}>
+              <Ionicons name="people-outline" size={40} color={t.colors.accent} />
+            </View>
+            <Text style={styles.emptyTitle}>No Friends Yet</Text>
+            <Text style={styles.emptySubtitle}>Connect with others to stay motivated</Text>
             <TouchableOpacity
-              style={styles.addFriendsButton}
+              style={[styles.emptyButton, { backgroundColor: t.colors.accent }]}
               onPress={() => router.push('/social/search')}
+              activeOpacity={0.8}
             >
-              <Text style={styles.addFriendsButtonText}>Find Friends</Text>
+              <Ionicons name="search" size={16} color="#000" />
+              <Text style={styles.emptyButtonText}>Find Friends</Text>
             </TouchableOpacity>
           </View>
         )}
+
+        <View style={{ height: 40 }} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -139,93 +176,160 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    padding: theme.spacing.md,
+    padding: 16,
   },
-  headerActions: {
+
+  // Actions Row
+  actionsRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: theme.spacing.md,
-    gap: theme.spacing.sm,
+    gap: 10,
+    marginBottom: 16,
   },
-  headerButton: {
+  actionBtn: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.card,
-    borderRadius: theme.borderRadius.md,
-    padding: theme.spacing.sm,
-    gap: theme.spacing.xs,
+    gap: 8,
+    backgroundColor: theme.colors.glass,
+    borderWidth: 1,
+    borderColor: theme.colors.glassBorder,
+    padding: 12,
+    borderRadius: 0,
   },
-  headerButtonText: {
+  actionIconBox: {
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 0,
+  },
+  actionLabel: {
     color: theme.colors.text,
-    fontSize: theme.fontSize.sm,
+    fontSize: 12,
+    fontWeight: '600',
   },
   badge: {
     backgroundColor: theme.colors.error,
-    borderRadius: theme.borderRadius.full,
     paddingHorizontal: 6,
     paddingVertical: 2,
+    borderRadius: 0,
     minWidth: 18,
     alignItems: 'center',
   },
   badgeText: {
-    color: theme.colors.text,
-    fontSize: theme.fontSize.xs,
-    fontWeight: 'bold',
+    color: '#fff',
+    fontSize: 10,
+    fontWeight: '700',
   },
+
+  // Motivations Card
   motivationsCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: theme.colors.card,
-    borderRadius: theme.borderRadius.lg,
-    padding: theme.spacing.md,
-    marginBottom: theme.spacing.lg,
-    gap: theme.spacing.md,
+    backgroundColor: theme.colors.glass,
+    borderWidth: 1,
+    borderColor: theme.colors.glassBorder,
+    padding: 16,
+    marginBottom: 20,
+    borderRadius: 0,
+    gap: 14,
   },
-  motivationsInfo: {
+  motivationIconBox: {
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 0,
+  },
+  motivationsContent: {
     flex: 1,
   },
   motivationsValue: {
-    color: theme.colors.text,
-    fontSize: theme.fontSize.xxl,
-    fontWeight: 'bold',
+    fontSize: 28,
+    fontWeight: '700',
+    letterSpacing: -0.5,
   },
   motivationsLabel: {
     color: theme.colors.textSecondary,
-    fontSize: theme.fontSize.sm,
+    fontSize: 12,
+    marginTop: 2,
+  },
+  motivationsTrend: {
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: theme.colors.glass,
+    borderWidth: 1,
+    borderColor: theme.colors.glassBorder,
+    borderRadius: 0,
+  },
+
+  // Section Header
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 14,
+  },
+  sectionIcon: {
+    width: 24,
+    height: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 0,
   },
   sectionTitle: {
-    color: theme.colors.text,
-    fontSize: theme.fontSize.lg,
-    fontWeight: '600',
-    marginBottom: theme.spacing.md,
+    color: theme.colors.textSecondary,
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 2,
+    flex: 1,
   },
+  sectionCount: {
+    color: theme.colors.textMuted,
+    fontSize: 11,
+    fontWeight: '600',
+  },
+
+  // Empty State
   emptyState: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: theme.spacing.xxl,
+    paddingVertical: 48,
   },
-  emptyText: {
+  emptyIconBox: {
+    width: 88,
+    height: 88,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 0,
+    marginBottom: 16,
+  },
+  emptyTitle: {
     color: theme.colors.text,
-    fontSize: theme.fontSize.lg,
-    marginTop: theme.spacing.md,
+    fontSize: 18,
+    fontWeight: '700',
+    letterSpacing: 0.3,
   },
-  emptySubtext: {
+  emptySubtitle: {
     color: theme.colors.textSecondary,
-    fontSize: theme.fontSize.md,
-    marginTop: theme.spacing.xs,
+    fontSize: 13,
+    marginTop: 6,
   },
-  addFriendsButton: {
-    backgroundColor: theme.colors.accent,
-    paddingHorizontal: theme.spacing.lg,
-    paddingVertical: theme.spacing.sm,
-    borderRadius: theme.borderRadius.md,
-    marginTop: theme.spacing.md,
+  emptyButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    marginTop: 20,
+    borderRadius: 0,
   },
-  addFriendsButtonText: {
-    color: theme.colors.background,
-    fontSize: theme.fontSize.md,
-    fontWeight: '600',
+  emptyButtonText: {
+    color: '#000',
+    fontSize: 14,
+    fontWeight: '700',
   },
 });
