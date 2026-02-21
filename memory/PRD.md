@@ -133,6 +133,17 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
   - Streak cards with StatBox component
   - Privacy toggles with toggle boxes
   - Menu rows with icon boxes
+- [x] Enhanced Social screen with:
+  - ActionButton component with icon boxes
+  - Quick actions row (Add, Requests, Ranks)
+  - Motivations card with trend indicator
+  - Enhanced empty state with centered icon box
+- [x] Enhanced Auth screens (Login/Register) with:
+  - Logo box with glassmorphism
+  - Input fields with icon boxes
+  - Password requirements indicators with visual dots
+  - Social login buttons with consistent styling
+  - Sharp edges (borderRadius: 0) throughout
 
 ## Remaining Tasks
 
