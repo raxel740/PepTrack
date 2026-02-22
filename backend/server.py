@@ -1394,6 +1394,18 @@ async def seed_peptides():
             "category": "Anti-Aging",
             "notes": "Research peptide targeting cardiolipin. May improve energy and exercise capacity."
         },
+        {
+            "id": str(uuid.uuid4()),
+            "name": "Glow70",
+            "description": "Advanced peptide complex targeting skin radiance, collagen synthesis, and cellular rejuvenation. Promotes youthful skin appearance.",
+            "common_dose_range": "100-250 mcg",
+            "frequency": "Daily or every other day",
+            "timing": "Morning or evening, consistent timing preferred",
+            "half_life": "~4-6 hours",
+            "storage": "Refrigerate after reconstitution. Use within 3-4 weeks.",
+            "category": "Anti-Aging",
+            "notes": "Can be combined with GHK-Cu for enhanced skin benefits. Results typically visible after 4-6 weeks."
+        },
         # ============== OIL-BASED INJECTABLES ==============
         {
             "id": str(uuid.uuid4()),
