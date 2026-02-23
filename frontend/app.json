@@ -18,6 +18,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.peptrack.app",
+      "appleTeamId": "ZP56L735S8",
       "infoPlist": {
         "NSCameraUsageDescription": "Take photos for your profile",
         "NSPhotoLibraryUsageDescription": "Choose a profile picture"
