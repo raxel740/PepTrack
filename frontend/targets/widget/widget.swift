@@ -342,6 +342,7 @@ struct PepTrackWidgetMediumView: View {
                         Text("No doses scheduled")
                             .font(.system(size: 18, weight: .bold))
                             .foregroundColor(.white)
+                        Spacer()
                     } else {
                         Text(entry.peptideName)
                             .font(.system(size: 20, weight: .bold))
@@ -362,7 +363,7 @@ struct PepTrackWidgetMediumView: View {
                                         .font(.system(size: 10))
                                         .foregroundColor(.white.opacity(0.5))
                                     Text(scheduledTime, style: .timer)
-                                        .font(.system(size: 28, weight: .bold, design: .monospaced))
+                                        .font(.system(size: 26, weight: .bold, design: .monospaced))
                                         .foregroundColor(.white)
                                 }
                             } else {
@@ -370,7 +371,7 @@ struct PepTrackWidgetMediumView: View {
                                     Image(systemName: "exclamationmark.circle.fill")
                                         .foregroundColor(.orange)
                                     Text("Due now!")
-                                        .font(.system(size: 16, weight: .bold))
+                                        .font(.system(size: 14, weight: .bold))
                                         .foregroundColor(.orange)
                                 }
                             }
@@ -380,8 +381,8 @@ struct PepTrackWidgetMediumView: View {
                 
                 Spacer()
                 
-                // Right: Stats
-                VStack(alignment: .trailing, spacing: 12) {
+                // Right: Stats and Quick Log
+                VStack(alignment: .trailing, spacing: 8) {
                     // Streak
                     VStack(alignment: .trailing, spacing: 2) {
                         HStack(spacing: 4) {
@@ -389,7 +390,7 @@ struct PepTrackWidgetMediumView: View {
                                 .font(.system(size: 14))
                                 .foregroundColor(.orange)
                             Text("\(entry.currentStreak)")
-                                .font(.system(size: 24, weight: .bold))
+                                .font(.system(size: 22, weight: .bold))
                                 .foregroundColor(.white)
                         }
                         Text("day streak")
@@ -397,16 +398,33 @@ struct PepTrackWidgetMediumView: View {
                             .foregroundColor(.white.opacity(0.5))
                     }
                     
-                    Spacer()
-                    
                     // Remaining doses
                     VStack(alignment: .trailing, spacing: 2) {
                         Text("\(entry.dosesRemaining)")
-                            .font(.system(size: 20, weight: .bold))
+                            .font(.system(size: 18, weight: .bold))
                             .foregroundColor(accentColor)
                         Text("doses left")
                             .font(.system(size: 10))
                             .foregroundColor(.white.opacity(0.5))
+                    }
+                    
+                    Spacer()
+                    
+                    // Quick Log Button
+                    if !entry.peptideName.isEmpty, let url = entry.quickLogURL {
+                        Link(destination: url) {
+                            HStack(spacing: 6) {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .font(.system(size: 14))
+                                Text("Quick Log")
+                                    .font(.system(size: 13, weight: .semibold))
+                            }
+                            .foregroundColor(.black)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
+                            .background(accentColor)
+                            .cornerRadius(14)
+                        }
                     }
                 }
             }
