@@ -134,7 +134,9 @@ struct PepTrackProvider: TimelineProvider {
                     scheduledTime: entry.scheduledTime,
                     currentStreak: entry.currentStreak,
                     dosesRemaining: entry.dosesRemaining,
-                    isPlaceholder: false
+                    isPlaceholder: false,
+                    peptideId: entry.peptideId,
+                    reminderId: entry.reminderId
                 )
                 entries.append(expiredEntry)
             }
@@ -162,11 +164,15 @@ struct PepTrackProvider: TimelineProvider {
             var peptideName = ""
             var doseMcg = 0.0
             var doseUnit = "mcg"
+            var peptideId: String? = nil
+            var reminderId: String? = nil
             
             if let nextDose = widgetData.nextDose {
                 peptideName = nextDose.peptideName
                 doseMcg = nextDose.doseMcg
                 doseUnit = nextDose.doseUnit
+                peptideId = nextDose.peptideId
+                reminderId = nextDose.reminderId
                 
                 // Parse ISO datetime
                 let formatter = ISO8601DateFormatter()
@@ -195,7 +201,9 @@ struct PepTrackProvider: TimelineProvider {
                 scheduledTime: scheduledDate,
                 currentStreak: widgetData.currentStreak,
                 dosesRemaining: widgetData.dosesRemainingToday,
-                isPlaceholder: false
+                isPlaceholder: false,
+                peptideId: peptideId,
+                reminderId: reminderId
             )
         } catch {
             print("Widget data decode error: \(error)")
