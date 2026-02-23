@@ -145,14 +145,44 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
   - Social login buttons with consistent styling
   - Sharp edges (borderRadius: 0) throughout
 
+### Phase 1 Features (Feb 23, 2026)
+- [x] **Vial Inventory Tracker**
+  - New Inventory tab with sub-tabs (Vials, Stacks, Costs)
+  - Add/edit/delete vials with peptide selection
+  - Track remaining amount with progress bars
+  - Low stock warnings (<20%)
+  - Auto-deduct from inventory when logging doses
+  - Concentration calculator (mcg/mL)
+- [x] **Stacking Presets**
+  - Save peptide combinations with doses and frequencies
+  - Apply stacks to create protocols with one tap
+  - Stack cards with peptide breakdown
+- [x] **Cost Tracking**
+  - Cost per vial tracking
+  - Total spent, monthly average, cost per dose analytics
+  - Breakdown by peptide
+
+### Phase 2 Features - Backend Ready (Feb 23, 2026)
+- [x] Photo Logging (backend: photo_url field in DoseLog, API ready)
+- [x] Export Reports API (GET /api/export/report with comprehensive data)
+- [x] Export CSV API (GET /api/export/doses-csv for dose data export)
+- [ ] Photo Logging frontend (camera integration)
+- [ ] Export frontend with PDF generation and share sheet
+
 ## Remaining Tasks
 
-### P2
-- [ ] Backend refactoring: Break server.py into route modules (auth, protocols, social, etc.)
+### Phase 2 - Frontend
+- [ ] Photo Logging UI (camera/gallery picker, photo display in dose history)
+- [ ] Export/Share Reports UI (date picker, PDF preview, share)
 
-### P3
-- [ ] Deployment preparation
-- [ ] Performance optimization for production
+### Phase 3 - Platform Integrations
+- [ ] Home Screen Widget (Expo widget support)
+- [ ] Apple Health / Google Fit Integration
+- [ ] Weekly Progress Summary (scheduled push notifications)
+
+### Deployment
+- [ ] Deploy the Application
+- [ ] Backend refactoring: Break server.py into route modules
 
 ## 3rd Party Integrations
 - expo-notifications (push notifications)
