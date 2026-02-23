@@ -187,6 +187,12 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
   - Medium widget: Enhanced layout with stats panel (streak, doses remaining)
   - Lock screen widgets: Circular, rectangular, and inline formats
   - App groups data sharing (group.com.peptrack.app.widget)
+- [x] **Quick Log Feature**
+  - Tap widget's "Quick Log" button to open app with pre-filled dose
+  - Deep link support (peptrack://quicklog?peptide_name=...&dose=...&unit=...)
+  - Dedicated Quick Log screen with one-tap confirmation
+  - Auto-sync widget data after logging
+  - Success animation and streak encouragement
 - [x] **Manual Reminders System**
   - Create custom reminders independent of protocols
   - Select peptide from database or enter custom name
