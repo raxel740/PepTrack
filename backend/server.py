@@ -2321,6 +2321,127 @@ async def get_share_card(
         "longest_streak": current_user.get("longest_streak", 0),
     }
 
+# ============== EXPORT ROUTES ==============
+
+@api_router.get("/export/report")
+async def export_report(
+    start_date: str,
+    end_date: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Generate comprehensive report data for export/PDF generation"""
+    
+    # Get dose history
+    doses = await db.doses.find({
+        "user_id": current_user["id"],
+        "scheduled_date": {"$gte": start_date, "$lte": end_date}
+    }, {"_id": 0}).to_list(10000)
+    
+    # Get protocols
+    protocols = await db.protocols.find({
+        "user_id": current_user["id"]
+    }, {"_id": 0}).to_list(100)
+    
+    # Get vials/inventory
+    vials = await db.vials.find({
+        "user_id": current_user["id"]
+    }, {"_id": 0}).to_list(100)
+    
+    # Calculate statistics
+    peptide_counts: Dict[str, int] = {}
+    daily_counts: Dict[str, int] = {}
+    for d in doses:
+        pname = d.get("peptide_name", "Unknown")
+        peptide_counts[pname] = peptide_counts.get(pname, 0) + 1
+        date = d.get("scheduled_date", "")
+        daily_counts[date] = daily_counts.get(date, 0) + 1
+    
+    # Cost summary
+    total_cost = sum(v.get("cost", 0) or 0 for v in vials)
+    cost_per_dose = total_cost / len(doses) if doses else 0
+    
+    # Days tracked
+    unique_dates = set(d.get("scheduled_date") for d in doses)
+    start = datetime.strptime(start_date, "%Y-%m-%d").date()
+    end = datetime.strptime(end_date, "%Y-%m-%d").date()
+    total_days = (end - start).days + 1
+    adherence = round((len(unique_dates) / total_days) * 100, 1) if total_days > 0 else 0
+    
+    return {
+        "report_generated": datetime.utcnow().isoformat(),
+        "user": {
+            "display_name": current_user["display_name"],
+            "email": current_user["email"],
+            "member_since": current_user.get("created_at", "").isoformat() if isinstance(current_user.get("created_at"), datetime) else str(current_user.get("created_at", "")),
+            "current_streak": current_user.get("current_streak", 0),
+            "longest_streak": current_user.get("longest_streak", 0),
+            "total_doses_logged": current_user.get("total_doses_logged", 0),
+        },
+        "period": {
+            "start_date": start_date,
+            "end_date": end_date,
+            "total_days": total_days,
+        },
+        "summary": {
+            "total_doses": len(doses),
+            "unique_days_tracked": len(unique_dates),
+            "adherence_percent": adherence,
+            "total_cost": round(total_cost, 2),
+            "cost_per_dose": round(cost_per_dose, 2),
+        },
+        "peptide_breakdown": [
+            {"name": name, "count": count, "percentage": round(count / len(doses) * 100, 1) if doses else 0}
+            for name, count in sorted(peptide_counts.items(), key=lambda x: x[1], reverse=True)
+        ],
+        "daily_data": [
+            {"date": date, "doses": count}
+            for date, count in sorted(daily_counts.items())
+        ],
+        "protocols": [{
+            "name": p.get("name", ""),
+            "is_active": p.get("is_active", True),
+            "peptides_count": len(p.get("peptides", [])),
+        } for p in protocols],
+        "inventory": [{
+            "peptide_name": v.get("peptide_name", ""),
+            "remaining_mg": v.get("remaining_amount_mg", 0),
+            "total_mg": v.get("total_amount_mg", 0),
+            "cost": v.get("cost", 0),
+        } for v in vials if v.get("is_active", True)],
+    }
+
+@api_router.get("/export/doses-csv")
+async def export_doses_csv(
+    start_date: Optional[str] = None,
+    end_date: Optional[str] = None,
+    current_user: dict = Depends(get_current_user)
+):
+    """Export dose logs as CSV-ready data"""
+    query = {"user_id": current_user["id"]}
+    if start_date and end_date:
+        query["scheduled_date"] = {"$gte": start_date, "$lte": end_date}
+    
+    doses = await db.doses.find(query, {"_id": 0}).sort("logged_at", -1).to_list(10000)
+    
+    # Format for CSV
+    csv_data = []
+    for d in doses:
+        csv_data.append({
+            "date": d.get("scheduled_date", ""),
+            "time": d.get("logged_at", "").strftime("%H:%M") if isinstance(d.get("logged_at"), datetime) else "",
+            "peptide": d.get("peptide_name", ""),
+            "dose_mcg": d.get("dose_mcg", 0),
+            "notes": d.get("notes", "") or "",
+            "photo": "Yes" if d.get("photo_url") else "No",
+        })
+    
+    return {
+        "filename": f"peptrack_doses_{start_date or 'all'}_{end_date or 'all'}.csv",
+        "columns": ["date", "time", "peptide", "dose_mcg", "notes", "photo"],
+        "data": csv_data,
+        "total_records": len(csv_data),
+    }
+
 # ============== REMINDER PREFERENCES ROUTES ==============
 
 @api_router.get("/reminders")
