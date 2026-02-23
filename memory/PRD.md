@@ -201,12 +201,14 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
 
 ## Remaining Tasks
 
-### Phase 2 - Frontend
+### Phase 2 - Frontend (Remaining)
 - [ ] Photo Logging UI (camera/gallery picker, photo display in dose history)
 - [ ] Export/Share Reports UI (date picker, PDF preview, share)
+- [ ] Stacking Presets UI (frontend for creating/applying stacks)
 
 ### Phase 3 - Platform Integrations
-- [ ] Home Screen Widget (Expo widget support)
+- [x] iOS Home Screen Widget (completed - SwiftUI WidgetKit)
+- [x] iOS Lock Screen Widget (completed - accessory widgets)
 - [ ] Apple Health / Google Fit Integration
 - [ ] Weekly Progress Summary (scheduled push notifications)
 
