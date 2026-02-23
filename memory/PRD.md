@@ -169,6 +169,36 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
 - [ ] Photo Logging frontend (camera integration)
 - [ ] Export frontend with PDF generation and share sheet
 
+### iOS Widget Feature (Feb 23, 2026)
+- [x] **iOS Home Screen & Lock Screen Widgets**
+  - SwiftUI WidgetKit implementation with countdown timer to next dose
+  - Live timer that automatically updates and switches to next dose when timer hits 0
+  - Small widget: Shows peptide name, dose, countdown, and streak
+  - Medium widget: Enhanced layout with stats panel (streak, doses remaining)
+  - Lock screen widgets: Circular, rectangular, and inline formats
+  - App groups data sharing (group.com.peptrack.app.widget)
+- [x] **Manual Reminders System**
+  - Create custom reminders independent of protocols
+  - Select peptide from database or enter custom name
+  - Configure dose, time, and repeat days
+  - Toggle reminders on/off
+  - Backend API: GET/POST/PUT/DELETE /api/reminders/manual
+- [x] **Widget Data Sync**
+  - Backend API: GET /api/widget/data, GET /api/widget/next-dose
+  - Combines protocol schedules + manual reminders
+  - Auto-sync on app foreground/background
+  - Data sharing via react-native-shared-group-preferences
+- [x] **Widget Reminders Screen**
+  - New screen accessible from Settings (iOS only)
+  - Widget preview showing next dose and stats
+  - Manual reminder management with add/edit/delete
+  - Day picker for custom schedules (weekdays/weekends/every day)
+  - Instructions for adding widget to Home/Lock Screen
+- [x] **Notification Integration**
+  - Notifications fire when widget countdown reaches 0
+  - Smart nudge reminder 30 min after scheduled time
+  - Push tokens synced with backend for remote notifications
+
 ## Remaining Tasks
 
 ### Phase 2 - Frontend
