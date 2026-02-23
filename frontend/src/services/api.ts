@@ -508,4 +508,50 @@ export const exportAPI = {
   },
 };
 
+// ============== MANUAL REMINDERS API ==============
+export const manualRemindersAPI = {
+  getAll: async () => {
+    const response = await api.get('/reminders/manual');
+    return response.data;
+  },
+  create: async (data: {
+    peptide_id?: string;
+    peptide_name: string;
+    dose_mcg: number;
+    dose_unit?: string;
+    reminder_time: string;
+    days_of_week?: number[];
+  }) => {
+    const response = await api.post('/reminders/manual', data);
+    return response.data;
+  },
+  update: async (id: string, data: {
+    peptide_name?: string;
+    dose_mcg?: number;
+    dose_unit?: string;
+    reminder_time?: string;
+    days_of_week?: number[];
+    is_active?: boolean;
+  }) => {
+    const response = await api.put(`/reminders/manual/${id}`, data);
+    return response.data;
+  },
+  delete: async (id: string) => {
+    const response = await api.delete(`/reminders/manual/${id}`);
+    return response.data;
+  },
+};
+
+// ============== WIDGET DATA API ==============
+export const widgetAPI = {
+  getData: async () => {
+    const response = await api.get('/widget/data');
+    return response.data;
+  },
+  getNextDose: async () => {
+    const response = await api.get('/widget/next-dose');
+    return response.data;
+  },
+};
+
 export default api;
