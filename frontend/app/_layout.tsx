@@ -6,6 +6,7 @@ import { useAuthStore } from '../src/store/authStore';
 import { useThemeStore } from '../src/store/themeStore';
 import { theme, useTheme } from '../src/utils/theme';
 import { registerForPushNotifications, setupNotificationListeners } from '../src/services/notifications';
+import { startWidgetSync, stopWidgetSync, clearWidgetData, syncWidgetData } from '../src/services/widgetSync';
 import * as Notifications from 'expo-notifications';
 
 export default function RootLayout() {
@@ -33,6 +34,10 @@ export default function RootLayout() {
       (notification) => {
         // Handle notification received while app is open
         console.log('Notification received:', notification.request.content);
+        // Also sync widget data when a notification is received
+        if (Platform.OS === 'ios') {
+          syncWidgetData();
+        }
       },
       (response) => {
         // Handle notification tap
@@ -51,6 +56,26 @@ export default function RootLayout() {
       }
     };
   }, []);
+
+  // Manage widget sync based on authentication state
+  useEffect(() => {
+    if (isLoading) return;
+
+    if (isAuthenticated && Platform.OS === 'ios') {
+      // Start widget sync when user is authenticated
+      startWidgetSync();
+    } else if (!isAuthenticated && Platform.OS === 'ios') {
+      // Stop widget sync and clear data when user logs out
+      stopWidgetSync();
+      clearWidgetData();
+    }
+
+    return () => {
+      if (Platform.OS === 'ios') {
+        stopWidgetSync();
+      }
+    };
+  }, [isAuthenticated, isLoading]);
 
   useEffect(() => {
     if (isLoading) return;
