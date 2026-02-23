@@ -21,6 +21,11 @@
       "infoPlist": {
         "NSCameraUsageDescription": "Take photos for your profile",
         "NSPhotoLibraryUsageDescription": "Choose a profile picture"
+      },
+      "entitlements": {
+        "com.apple.security.application-groups": [
+          "group.com.peptrack.app.widget"
+        ]
       }
     },
     "android": {
