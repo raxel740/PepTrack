@@ -224,6 +224,8 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
 - react-native-svg (vector graphics)
 - Emergent-managed Google Auth
 - Apple Sign-In (JWKS verification via appleid.apple.com)
+- @bacons/apple-targets (iOS widget native target)
+- react-native-shared-group-preferences (widget data sharing)
 
 ## Test Credentials
 - testuser@test.com / password123
