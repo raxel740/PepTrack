@@ -13,7 +13,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_BACKEND_URL": "https://dose-tracker-glass.preview.emergentagent.com"
+        "EXPO_PUBLIC_BACKEND_URL": "https://dose-tracker-staging-1.preview.emergentagent.com"
       }
     },
     "simulator": {
@@ -23,7 +23,7 @@
         "simulator": true
       },
       "env": {
-        "EXPO_PUBLIC_BACKEND_URL": "https://dose-tracker-glass.preview.emergentagent.com"
+        "EXPO_PUBLIC_BACKEND_URL": "https://dose-tracker-staging-1.preview.emergentagent.com"
       }
     },
     "preview": {
@@ -32,12 +32,12 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_BACKEND_URL": "https://dose-tracker-glass.preview.emergentagent.com"
+        "EXPO_PUBLIC_BACKEND_URL": "https://dose-tracker-staging-1.preview.emergentagent.com"
       }
     },
     "production": {
       "env": {
-        "EXPO_PUBLIC_BACKEND_URL": "https://dose-tracker-glass.preview.emergentagent.com"
+        "EXPO_PUBLIC_BACKEND_URL": "https://dose-tracker-staging-1.preview.emergentagent.com"
       }
     }
   },
