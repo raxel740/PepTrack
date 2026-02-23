@@ -108,9 +108,11 @@ export default function LoginScreen() {
         >
           {/* Logo & Header */}
           <View style={styles.header}>
-            <View style={styles.logoBox}>
-              <Ionicons name="flask" size={40} color={theme.colors.accent} />
-            </View>
+            <Image 
+              source={{ uri: LOGO_URL }} 
+              style={styles.logo}
+              resizeMode="contain"
+            />
             <Text style={styles.title}>PepTrack</Text>
             <Text style={styles.subtitle}>Peptide Tracking & Accountability</Text>
           </View>
