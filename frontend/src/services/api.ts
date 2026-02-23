@@ -493,4 +493,19 @@ export const costsAPI = {
   },
 };
 
+// ============== EXPORT API ==============
+export const exportAPI = {
+  getReport: async (startDate: string, endDate: string) => {
+    const response = await api.get(`/export/report?start_date=${startDate}&end_date=${endDate}`);
+    return response.data;
+  },
+  getDosesCSV: async (startDate?: string, endDate?: string) => {
+    const params = new URLSearchParams();
+    if (startDate) params.append('start_date', startDate);
+    if (endDate) params.append('end_date', endDate);
+    const response = await api.get(`/export/doses-csv?${params.toString()}`);
+    return response.data;
+  },
+};
+
 export default api;
