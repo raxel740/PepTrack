@@ -86,7 +86,7 @@ export function reloadWidgets(): void {
 
 // Track app state for automatic syncing
 let appStateSubscription: any = null;
-let syncInterval: NodeJS.Timeout | null = null;
+let syncInterval: ReturnType<typeof setInterval> | null = null;
 
 /**
  * Start automatic widget sync when app state changes
