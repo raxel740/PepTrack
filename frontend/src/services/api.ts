@@ -385,4 +385,112 @@ export const cyclesAPI = {
   },
 };
 
+// ============== VIAL INVENTORY API ==============
+export const vialsAPI = {
+  getAll: async () => {
+    const response = await api.get('/vials');
+    return response.data;
+  },
+  getAllIncludingInactive: async () => {
+    const response = await api.get('/vials/all');
+    return response.data;
+  },
+  getLowStock: async () => {
+    const response = await api.get('/vials/low-stock');
+    return response.data;
+  },
+  create: async (data: {
+    peptide_id: string;
+    peptide_name: string;
+    total_amount_mg: number;
+    cost?: number;
+    purchase_date?: string;
+    expiry_date?: string;
+    reconstitution_ml?: number;
+    notes?: string;
+  }) => {
+    const response = await api.post('/vials', data);
+    return response.data;
+  },
+  update: async (id: string, data: {
+    remaining_amount_mg?: number;
+    cost?: number;
+    expiry_date?: string;
+    reconstitution_ml?: number;
+    notes?: string;
+    is_active?: boolean;
+  }) => {
+    const response = await api.put(`/vials/${id}`, data);
+    return response.data;
+  },
+  deduct: async (id: string, amount_mcg: number) => {
+    const response = await api.post(`/vials/${id}/deduct?amount_mcg=${amount_mcg}`);
+    return response.data;
+  },
+  delete: async (id: string) => {
+    const response = await api.delete(`/vials/${id}`);
+    return response.data;
+  },
+};
+
+// ============== STACKING PRESETS API ==============
+export const stacksAPI = {
+  getAll: async () => {
+    const response = await api.get('/stacks');
+    return response.data;
+  },
+  getCommunity: async () => {
+    const response = await api.get('/stacks/community');
+    return response.data;
+  },
+  create: async (data: {
+    name: string;
+    description?: string;
+    peptides: Array<{
+      peptide_id: string;
+      peptide_name: string;
+      dose_mcg: number;
+      frequency: string;
+      timing?: string;
+    }>;
+    category?: string;
+    is_public?: boolean;
+  }) => {
+    const response = await api.post('/stacks', data);
+    return response.data;
+  },
+  update: async (id: string, data: {
+    name?: string;
+    description?: string;
+    peptides?: Array<{
+      peptide_id: string;
+      peptide_name: string;
+      dose_mcg: number;
+      frequency: string;
+      timing?: string;
+    }>;
+    category?: string;
+    is_public?: boolean;
+  }) => {
+    const response = await api.put(`/stacks/${id}`, data);
+    return response.data;
+  },
+  delete: async (id: string) => {
+    const response = await api.delete(`/stacks/${id}`);
+    return response.data;
+  },
+  applyToProtocol: async (id: string) => {
+    const response = await api.post(`/stacks/${id}/apply`);
+    return response.data;
+  },
+};
+
+// ============== COST TRACKING API ==============
+export const costsAPI = {
+  getSummary: async () => {
+    const response = await api.get('/costs/summary');
+    return response.data;
+  },
+};
+
 export default api;
