@@ -33,16 +33,26 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
 │   └── tests/
 ├── frontend/
 │   ├── app/
-│   │   ├── (tabs)/ - Main tab screens (calculator, protocol, analytics, social, profile)
+│   │   ├── (tabs)/ - Main tab screens (calculator, protocol, inventory, analytics, social, profile)
 │   │   ├── auth/ - Login, Register, Callback, Apple Callback
 │   │   ├── protocol/ - Protocol CRUD screens
 │   │   ├── social/ - Search, Requests, Leaderboard screens
+│   │   ├── widget-reminders.tsx - Widget & manual reminders management
 │   │   └── ... other screens
 │   ├── src/
 │   │   ├── components/ - Reusable components (SyringeVisual, DoseCard, FriendCard, AnimatedButton)
-│   │   ├── services/api.ts - API client
+│   │   ├── services/
+│   │   │   ├── api.ts - API client (includes widgetAPI, manualRemindersAPI)
+│   │   │   ├── notifications.ts - Push notification service
+│   │   │   └── widgetSync.ts - iOS widget data sync service
 │   │   ├── store/authStore.ts - Auth state management
 │   │   └── utils/ - Theme, animations
+│   ├── targets/
+│   │   └── widget/ - iOS widget target
+│   │       ├── expo-target.config.js - Widget configuration
+│   │       └── widget.swift - SwiftUI WidgetKit implementation
+│   ├── app.json - Expo config with iOS entitlements
+│   ├── eas.json - EAS build configuration
 │   └── .env
 └── memory/
     └── PRD.md
