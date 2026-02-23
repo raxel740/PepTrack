@@ -175,6 +175,84 @@ class FavoritePeptide(BaseModel):
     peptide_id: str
     created_at: datetime = Field(default_factory=datetime.utcnow)
 
+# ============== VIAL INVENTORY MODELS ==============
+
+class Vial(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    peptide_id: str
+    peptide_name: str
+    total_amount_mg: float  # Total mg in vial
+    remaining_amount_mg: float  # Remaining mg
+    cost: Optional[float] = None  # Cost in user's currency
+    purchase_date: Optional[datetime] = None
+    expiry_date: Optional[datetime] = None
+    reconstitution_ml: Optional[float] = None  # mL of BAC water added
+    concentration_mcg_per_ml: Optional[float] = None  # Calculated concentration
+    notes: Optional[str] = None
+    is_active: bool = True
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+class VialCreate(BaseModel):
+    peptide_id: str
+    peptide_name: str
+    total_amount_mg: float
+    cost: Optional[float] = None
+    purchase_date: Optional[str] = None  # ISO date string
+    expiry_date: Optional[str] = None  # ISO date string
+    reconstitution_ml: Optional[float] = None
+    notes: Optional[str] = None
+
+class VialUpdate(BaseModel):
+    remaining_amount_mg: Optional[float] = None
+    cost: Optional[float] = None
+    expiry_date: Optional[str] = None
+    reconstitution_ml: Optional[float] = None
+    notes: Optional[str] = None
+    is_active: Optional[bool] = None
+
+# ============== STACKING PRESETS MODELS ==============
+
+class StackPeptide(BaseModel):
+    peptide_id: str
+    peptide_name: str
+    dose_mcg: float
+    frequency: str  # daily, eod, weekly, etc.
+    timing: Optional[str] = None
+
+class Stack(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    name: str
+    description: Optional[str] = None
+    peptides: List[StackPeptide]
+    category: Optional[str] = None  # healing, growth, metabolic, etc.
+    is_public: bool = False  # Allow sharing with community
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+class StackCreate(BaseModel):
+    name: str
+    description: Optional[str] = None
+    peptides: List[StackPeptide]
+    category: Optional[str] = None
+    is_public: bool = False
+
+class StackUpdate(BaseModel):
+    name: Optional[str] = None
+    description: Optional[str] = None
+    peptides: Optional[List[StackPeptide]] = None
+    category: Optional[str] = None
+    is_public: Optional[bool] = None
+
+# ============== COST TRACKING MODELS ==============
+
+class CostSummary(BaseModel):
+    total_spent: float
+    monthly_average: float
+    cost_per_dose_average: float
+    by_peptide: Dict[str, float]
+    by_month: Dict[str, float]
+
 # ============== HELPER FUNCTIONS ==============
 
 def hash_password(password: str) -> str:
