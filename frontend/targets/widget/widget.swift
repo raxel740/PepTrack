@@ -229,7 +229,7 @@ struct PepTrackWidgetSmallView: View {
                 endPoint: .bottomTrailing
             )
             
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 6) {
                 // Header
                 HStack {
                     Image(systemName: "syringe.fill")
@@ -238,11 +238,20 @@ struct PepTrackWidgetSmallView: View {
                     Text("PepTrack")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundColor(.white.opacity(0.7))
+                    Spacer()
+                    // Streak badge
+                    HStack(spacing: 2) {
+                        Image(systemName: "flame.fill")
+                            .font(.system(size: 10))
+                            .foregroundColor(.orange)
+                        Text("\(entry.currentStreak)")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundColor(.white.opacity(0.8))
+                    }
                 }
                 
-                Spacer()
-                
                 if entry.peptideName.isEmpty && !entry.isPlaceholder {
+                    Spacer()
                     // No doses scheduled
                     Text("No doses")
                         .font(.system(size: 16, weight: .bold))
@@ -250,16 +259,17 @@ struct PepTrackWidgetSmallView: View {
                     Text("scheduled")
                         .font(.system(size: 14))
                         .foregroundColor(.white.opacity(0.6))
+                    Spacer()
                 } else {
                     // Peptide name
                     Text(entry.peptideName)
-                        .font(.system(size: 16, weight: .bold))
+                        .font(.system(size: 15, weight: .bold))
                         .foregroundColor(.white)
                         .lineLimit(1)
                     
                     // Dose
                     Text("\(Int(entry.doseMcg)) \(entry.doseUnit)")
-                        .font(.system(size: 13))
+                        .font(.system(size: 12))
                         .foregroundColor(accentColor)
                     
                     Spacer()
@@ -268,26 +278,31 @@ struct PepTrackWidgetSmallView: View {
                     if let scheduledTime = entry.scheduledTime {
                         if scheduledTime > Date() {
                             Text(scheduledTime, style: .timer)
-                                .font(.system(size: 20, weight: .bold, design: .monospaced))
+                                .font(.system(size: 18, weight: .bold, design: .monospaced))
                                 .foregroundColor(.white)
                         } else {
                             Text("Due now!")
-                                .font(.system(size: 14, weight: .bold))
+                                .font(.system(size: 13, weight: .bold))
                                 .foregroundColor(Color.orange)
                         }
                     }
-                }
-                
-                Spacer()
-                
-                // Streak badge
-                HStack(spacing: 4) {
-                    Image(systemName: "flame.fill")
-                        .font(.system(size: 10))
-                        .foregroundColor(.orange)
-                    Text("\(entry.currentStreak)")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundColor(.white.opacity(0.8))
+                    
+                    // Quick Log Button
+                    if let url = entry.quickLogURL {
+                        Link(destination: url) {
+                            HStack(spacing: 4) {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .font(.system(size: 12))
+                                Text("Quick Log")
+                                    .font(.system(size: 11, weight: .semibold))
+                            }
+                            .foregroundColor(.black)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .background(accentColor)
+                            .cornerRadius(12)
+                        }
+                    }
                 }
             }
             .padding(12)
