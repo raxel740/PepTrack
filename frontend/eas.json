@@ -16,6 +16,16 @@
         "EXPO_PUBLIC_BACKEND_URL": "https://dose-tracker-glass.preview.emergentagent.com"
       }
     },
+    "simulator": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "ios": {
+        "simulator": true
+      },
+      "env": {
+        "EXPO_PUBLIC_BACKEND_URL": "https://dose-tracker-glass.preview.emergentagent.com"
+      }
+    },
     "preview": {
       "distribution": "internal",
       "android": {
