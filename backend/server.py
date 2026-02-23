@@ -950,9 +950,24 @@ async def log_dose(dose_data: DoseLogCreate, current_user: dict = Depends(get_cu
         peptide_id=dose_data.peptide_id,
         peptide_name=dose_data.peptide_name,
         dose_mcg=dose_data.dose_mcg,
-        scheduled_date=scheduled_date
+        scheduled_date=scheduled_date,
+        photo_url=dose_data.photo_url,
+        notes=dose_data.notes,
+        vial_id=dose_data.vial_id
     )
     await db.doses.insert_one(dose.dict())
+    
+    # If linked to a vial, deduct from inventory
+    if dose_data.vial_id:
+        vial = await db.vials.find_one({"id": dose_data.vial_id, "user_id": current_user["id"]})
+        if vial:
+            amount_mg = dose_data.dose_mcg / 1000
+            new_remaining = max(0, vial.get("remaining_amount_mg", 0) - amount_mg)
+            is_active = new_remaining > 0
+            await db.vials.update_one(
+                {"id": dose_data.vial_id},
+                {"$set": {"remaining_amount_mg": new_remaining, "is_active": is_active}}
+            )
     
     # Update user stats
     await db.users.update_one(
