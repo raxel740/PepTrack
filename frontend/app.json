@@ -8,7 +8,7 @@
     "scheme": "peptrack",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
-    "owner": "peptrack-app",
+    "owner": "axelzammit",
     "extra": {
       "eas": {
         "projectId": "peptrack-dev"
