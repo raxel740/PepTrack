@@ -325,7 +325,7 @@ export default function SettingsScreen() {
                   icon="timer"
                   iconColor={t.colors.accent}
                   label="Widget Reminders"
-                  onPress={() => router.push('/widget-reminders')}
+                  onPress={() => router.push('/widget-reminders' as any)}
                 />
                 <View style={styles.widgetPromo}>
                   <Ionicons name="sparkles" size={16} color={t.colors.accent} />
