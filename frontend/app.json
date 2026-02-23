@@ -9,11 +9,6 @@
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "owner": "axelzammit",
-    "extra": {
-      "eas": {
-        "projectId": "peptrack-dev"
-      }
-    },
     "updates": {
       "url": "https://dose-tracker-glass.preview.emergentagent.com"
     },
