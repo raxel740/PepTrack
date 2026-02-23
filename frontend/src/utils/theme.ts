@@ -14,11 +14,11 @@ const baseTheme = {
     glassBorder: 'rgba(255,255,255,0.06)',
     glassBorderStrong: 'rgba(255,255,255,0.12)',
     glassHover: 'rgba(255,255,255,0.08)',
-    // Accent colors
-    accent: '#00D4FF',
-    accentDark: '#00A3C4',
-    accentGlow: 'rgba(0,212,255,0.15)',
-    accentBorder: 'rgba(0,212,255,0.25)',
+    // Accent colors - Updated to match logo green
+    accent: '#00E676',
+    accentDark: '#00C853',
+    accentGlow: 'rgba(0,230,118,0.15)',
+    accentBorder: 'rgba(0,230,118,0.25)',
     // Text hierarchy
     text: '#FFFFFF',
     textPrimary: '#F0F0F5',
@@ -26,9 +26,9 @@ const baseTheme = {
     textMuted: '#4A4A55',
     textDim: '#2A2A35',
     // Status colors
-    success: '#00FF88',
-    successDark: '#00CC6A',
-    successGlow: 'rgba(0,255,136,0.12)',
+    success: '#00E676',
+    successDark: '#00C853',
+    successGlow: 'rgba(0,230,118,0.12)',
     error: '#FF4466',
     errorDark: '#CC3355',
     errorGlow: 'rgba(255,68,102,0.12)',
@@ -42,7 +42,7 @@ const baseTheme = {
     // Input specific
     inputBg: '#0A0A0F',
     inputBorder: 'rgba(255,255,255,0.08)',
-    inputFocus: 'rgba(0,212,255,0.3)',
+    inputFocus: 'rgba(0,230,118,0.3)',
   },
   spacing: {
     xs: 4,
