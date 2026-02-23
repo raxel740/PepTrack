@@ -48,6 +48,30 @@ struct PepTrackEntry: TimelineEntry {
     let currentStreak: Int
     let dosesRemaining: Int
     let isPlaceholder: Bool
+    let peptideId: String?
+    let reminderId: String?
+    
+    // Generate deep link URL for quick logging
+    var quickLogURL: URL? {
+        var components = URLComponents()
+        components.scheme = "peptrack"
+        components.host = "quicklog"
+        
+        var queryItems: [URLQueryItem] = []
+        queryItems.append(URLQueryItem(name: "peptide_name", value: peptideName))
+        queryItems.append(URLQueryItem(name: "dose", value: String(doseMcg)))
+        queryItems.append(URLQueryItem(name: "unit", value: doseUnit))
+        
+        if let peptideId = peptideId {
+            queryItems.append(URLQueryItem(name: "peptide_id", value: peptideId))
+        }
+        if let reminderId = reminderId {
+            queryItems.append(URLQueryItem(name: "reminder_id", value: reminderId))
+        }
+        
+        components.queryItems = queryItems
+        return components.url
+    }
     
     static func placeholder() -> PepTrackEntry {
         PepTrackEntry(
@@ -58,7 +82,9 @@ struct PepTrackEntry: TimelineEntry {
             scheduledTime: Date().addingTimeInterval(3600),
             currentStreak: 7,
             dosesRemaining: 2,
-            isPlaceholder: true
+            isPlaceholder: true,
+            peptideId: nil,
+            reminderId: nil
         )
     }
     
@@ -71,7 +97,9 @@ struct PepTrackEntry: TimelineEntry {
             scheduledTime: nil,
             currentStreak: 0,
             dosesRemaining: 0,
-            isPlaceholder: false
+            isPlaceholder: false,
+            peptideId: nil,
+            reminderId: nil
         )
     }
 }
