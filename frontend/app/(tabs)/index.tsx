@@ -458,12 +458,12 @@ const s = StyleSheet.create({
     backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder,
     padding: 16, marginBottom: 8, borderRadius: 0,
   },
-  selectorIcon: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,212,255,0.08)', borderRadius: 0 },
+  selectorIcon: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,230,118,0.08)', borderRadius: 0 },
   selectorLabel: { color: '#555', fontSize: 10, fontWeight: '700', letterSpacing: 1.5 },
   selectorValue: { color: '#fff', fontSize: 15, fontWeight: '500', marginTop: 1 },
 
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 20, paddingHorizontal: 2 },
-  metaChip: { borderWidth: 1, borderColor: 'rgba(0,212,255,0.2)', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 0 },
+  metaChip: { borderWidth: 1, borderColor: 'rgba(0,230,118,0.2)', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 0 },
   metaChipText: { color: theme.colors.accent, fontSize: 10, fontWeight: '600', letterSpacing: 0.5 },
   metaText: { color: '#888', fontSize: 12 },
   metaDim: { color: '#555', fontSize: 12 },
@@ -482,7 +482,7 @@ const s = StyleSheet.create({
     borderWidth: 1, borderColor: theme.colors.glassBorder, borderRadius: 0, minWidth: 40, alignItems: 'center',
   },
   chipActive: { backgroundColor: theme.colors.accent, borderColor: theme.colors.accent },
-  chipOutline: { borderColor: 'rgba(0,212,255,0.2)' },
+  chipOutline: { borderColor: 'rgba(0,230,118,0.2)' },
   chipText: { color: '#aaa', fontSize: 13, fontWeight: '500' },
   chipTextActive: { color: '#000', fontWeight: '700' },
 
@@ -507,8 +507,8 @@ const s = StyleSheet.create({
 
   // Quick dose
   quickRow: { flexDirection: 'row', gap: 6, marginTop: 10 },
-  quickChip: { paddingHorizontal: 14, paddingVertical: 6, backgroundColor: 'transparent', borderWidth: 1, borderColor: 'rgba(0,212,255,0.2)', borderRadius: 0 },
-  quickChipActive: { backgroundColor: 'rgba(0,212,255,0.1)', borderColor: theme.colors.accent },
+  quickChip: { paddingHorizontal: 14, paddingVertical: 6, backgroundColor: 'transparent', borderWidth: 1, borderColor: 'rgba(0,230,118,0.2)', borderRadius: 0 },
+  quickChipActive: { backgroundColor: 'rgba(0,230,118,0.1)', borderColor: theme.colors.accent },
   quickChipText: { color: theme.colors.accent, fontSize: 12, fontWeight: '500' },
   quickChipTextActive: { fontWeight: '700' },
 
@@ -536,7 +536,7 @@ const s = StyleSheet.create({
   modalHeadLeft: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   modalIconBox: { 
     width: 36, height: 36, alignItems: 'center', justifyContent: 'center', 
-    backgroundColor: 'rgba(0,212,255,0.1)', borderRadius: 0,
+    backgroundColor: 'rgba(0,230,118,0.1)', borderRadius: 0,
   },
   modalTitle: { color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 0.3 },
   modalSubtitle: { color: '#555', fontSize: 11, marginTop: 2 },
@@ -580,7 +580,7 @@ const s = StyleSheet.create({
   oilSectionHead: { borderTopWidth: 1, borderTopColor: 'rgba(255,184,0,0.12)' },
   sectionIconSmall: {
     width: 22, height: 22, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: 'rgba(0,212,255,0.1)', borderRadius: 0,
+    backgroundColor: 'rgba(0,230,118,0.1)', borderRadius: 0,
   },
   modalSectionHeadText: { color: theme.colors.accent, fontSize: 10, fontWeight: '700', letterSpacing: 1.5 },
   sectionBadge: {
@@ -595,7 +595,7 @@ const s = StyleSheet.create({
     paddingVertical: 14, paddingHorizontal: 16, 
     borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.03)',
   },
-  modalItemActive: { backgroundColor: 'rgba(0,212,255,0.04)' },
+  modalItemActive: { backgroundColor: 'rgba(0,230,118,0.04)' },
   itemIndicator: { 
     width: 3, height: 32, backgroundColor: 'transparent', 
     marginRight: 12, borderRadius: 0,
@@ -605,8 +605,8 @@ const s = StyleSheet.create({
   modalItemName: { color: '#ddd', fontSize: 14, fontWeight: '500' },
   statusBadge: {
     paddingHorizontal: 6, paddingVertical: 2,
-    backgroundColor: 'rgba(0,212,255,0.1)', 
-    borderWidth: 1, borderColor: 'rgba(0,212,255,0.2)', borderRadius: 0,
+    backgroundColor: 'rgba(0,230,118,0.1)', 
+    borderWidth: 1, borderColor: 'rgba(0,230,118,0.2)', borderRadius: 0,
   },
   statusBadgeText: { color: theme.colors.accent, fontSize: 8, fontWeight: '700', letterSpacing: 0.5 },
   itemMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
@@ -618,13 +618,13 @@ const s = StyleSheet.create({
   modalFooterLink: { 
     flexDirection: 'row', alignItems: 'center', gap: 12,
     padding: 18, margin: 12, marginTop: 4,
-    backgroundColor: 'rgba(0,212,255,0.04)', 
-    borderWidth: 1, borderColor: 'rgba(0,212,255,0.1)', 
+    backgroundColor: 'rgba(0,230,118,0.04)', 
+    borderWidth: 1, borderColor: 'rgba(0,230,118,0.1)', 
     borderStyle: 'dashed', borderRadius: 0,
   },
   footerIconBox: {
     width: 32, height: 32, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: 'rgba(0,212,255,0.1)', borderRadius: 0,
+    backgroundColor: 'rgba(0,230,118,0.1)', borderRadius: 0,
   },
   footerLinkTitle: { color: theme.colors.accent, fontSize: 13, fontWeight: '600' },
   footerLinkSub: { color: '#444', fontSize: 11, marginTop: 2 },

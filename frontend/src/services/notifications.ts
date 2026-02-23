@@ -22,7 +22,7 @@ export async function registerForPushNotifications(): Promise<string | null> {
       name: 'PepTrack Reminders',
       importance: Notifications.AndroidImportance.MAX,
       vibrationPattern: [0, 250, 250, 250],
-      lightColor: '#00D4FF',
+      lightColor: '#00E676',
     });
   }
 

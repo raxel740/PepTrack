@@ -412,7 +412,7 @@ function CycleDetailModal({ cycle, onClose }: { cycle: any; onClose: () => void 
   const t = useTheme();
   const [selectedWeek, setSelectedWeek] = useState(1);
   const dayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const colors = ['#00D4FF', '#FF6B6B', '#FFD93D', '#6BCB77', '#C084FC', '#F472B6', '#38BDF8'];
+  const colors = ['#00E676', '#FF6B6B', '#FFD93D', '#6BCB77', '#C084FC', '#F472B6', '#38BDF8'];
 
   const weekEvents = useMemo(() => {
     const events: { day: number; compound: string; dose: string; color: string }[] = [];
@@ -541,7 +541,7 @@ const s = StyleSheet.create({
   activeDot: { color: theme.colors.success, fontSize: 10, fontWeight: '700', letterSpacing: 1 },
 
   compoundChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
-  compChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: 'rgba(0,212,255,0.06)', borderWidth: 1, borderColor: 'rgba(0,212,255,0.1)', borderRadius: 0 },
+  compChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: 'rgba(0,230,118,0.06)', borderWidth: 1, borderColor: 'rgba(0,230,118,0.1)', borderRadius: 0 },
   compChipName: { color: theme.colors.accent, fontSize: 11, fontWeight: '600' },
   compChipDose: { color: '#555', fontSize: 10 },
 
@@ -579,7 +579,7 @@ const s = StyleSheet.create({
   freqPillText: { color: '#666', fontSize: 10, fontWeight: '700' },
   freqPillTextActive: { color: '#000' },
 
-  addCompBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 1, borderColor: 'rgba(0,212,255,0.15)', borderStyle: 'dashed', paddingVertical: 14, marginBottom: 16, borderRadius: 0 },
+  addCompBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 1, borderColor: 'rgba(0,230,118,0.15)', borderStyle: 'dashed', paddingVertical: 14, marginBottom: 16, borderRadius: 0 },
 
   saveBtn: { backgroundColor: theme.colors.accent, paddingVertical: 14, alignItems: 'center', marginTop: 12, borderRadius: 0 },
   saveBtnText: { color: '#000', fontSize: 14, fontWeight: '700', letterSpacing: 0.5 },
