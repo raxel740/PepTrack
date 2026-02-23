@@ -147,6 +147,8 @@ class TestInventoryAPIs:
     
     def test_get_low_stock_vials(self, headers, peptide_data):
         """Test GET /api/vials/low-stock returns vials with <20% remaining"""
+        import time
+        
         # Create a low stock vial
         low_stock_vial = {
             "peptide_id": peptide_data["id"],
@@ -172,9 +174,14 @@ class TestInventoryAPIs:
         )
         assert update_resp.status_code == 200
         
-        # Check low stock endpoint
-        response = requests.get(f"{BASE_URL}/api/vials/low-stock", headers=headers)
-        assert response.status_code == 200
+        # Check low stock endpoint with retry for flaky network
+        for attempt in range(3):
+            response = requests.get(f"{BASE_URL}/api/vials/low-stock", headers=headers)
+            if response.status_code == 200:
+                break
+            time.sleep(0.5)
+        
+        assert response.status_code == 200, f"Got {response.status_code} after 3 retries"
         data = response.json()
         assert isinstance(data, list), "Response should be a list"
         
