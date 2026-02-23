@@ -638,6 +638,233 @@ async def remove_favorite(peptide_id: str, current_user: dict = Depends(get_curr
     })
     return {"success": True}
 
+# ============== VIAL INVENTORY ROUTES ==============
+
+@api_router.get("/vials", response_model=List[Vial])
+async def get_vials(current_user: dict = Depends(get_current_user)):
+    vials = await db.vials.find({"user_id": current_user["id"], "is_active": True}).to_list(100)
+    return [Vial(**v) for v in vials]
+
+@api_router.get("/vials/all", response_model=List[Vial])
+async def get_all_vials(current_user: dict = Depends(get_current_user)):
+    """Get all vials including inactive/empty ones"""
+    vials = await db.vials.find({"user_id": current_user["id"]}).to_list(100)
+    return [Vial(**v) for v in vials]
+
+@api_router.get("/vials/low-stock")
+async def get_low_stock_vials(current_user: dict = Depends(get_current_user)):
+    """Get vials with less than 20% remaining"""
+    vials = await db.vials.find({"user_id": current_user["id"], "is_active": True}).to_list(100)
+    low_stock = []
+    for v in vials:
+        if v.get("total_amount_mg", 0) > 0:
+            remaining_pct = (v.get("remaining_amount_mg", 0) / v["total_amount_mg"]) * 100
+            if remaining_pct < 20:
+                v["remaining_percentage"] = remaining_pct
+                low_stock.append(v)
+    return low_stock
+
+@api_router.post("/vials", response_model=Vial)
+async def create_vial(vial_data: VialCreate, current_user: dict = Depends(get_current_user)):
+    # Calculate concentration if reconstitution provided
+    concentration = None
+    if vial_data.reconstitution_ml and vial_data.reconstitution_ml > 0:
+        concentration = (vial_data.total_amount_mg * 1000) / vial_data.reconstitution_ml  # mcg/mL
+    
+    vial = Vial(
+        user_id=current_user["id"],
+        peptide_id=vial_data.peptide_id,
+        peptide_name=vial_data.peptide_name,
+        total_amount_mg=vial_data.total_amount_mg,
+        remaining_amount_mg=vial_data.total_amount_mg,  # Start full
+        cost=vial_data.cost,
+        purchase_date=datetime.fromisoformat(vial_data.purchase_date) if vial_data.purchase_date else None,
+        expiry_date=datetime.fromisoformat(vial_data.expiry_date) if vial_data.expiry_date else None,
+        reconstitution_ml=vial_data.reconstitution_ml,
+        concentration_mcg_per_ml=concentration,
+        notes=vial_data.notes
+    )
+    await db.vials.insert_one(vial.dict())
+    return vial
+
+@api_router.put("/vials/{vial_id}", response_model=Vial)
+async def update_vial(vial_id: str, vial_data: VialUpdate, current_user: dict = Depends(get_current_user)):
+    vial = await db.vials.find_one({"id": vial_id, "user_id": current_user["id"]})
+    if not vial:
+        raise HTTPException(status_code=404, detail="Vial not found")
+    
+    update_fields = {k: v for k, v in vial_data.dict().items() if v is not None}
+    if "expiry_date" in update_fields and isinstance(update_fields["expiry_date"], str):
+        update_fields["expiry_date"] = datetime.fromisoformat(update_fields["expiry_date"])
+    
+    if update_fields:
+        await db.vials.update_one({"id": vial_id}, {"$set": update_fields})
+    
+    updated = await db.vials.find_one({"id": vial_id})
+    return Vial(**updated)
+
+@api_router.post("/vials/{vial_id}/deduct")
+async def deduct_from_vial(vial_id: str, amount_mcg: float, current_user: dict = Depends(get_current_user)):
+    """Deduct amount from vial after logging a dose"""
+    vial = await db.vials.find_one({"id": vial_id, "user_id": current_user["id"]})
+    if not vial:
+        raise HTTPException(status_code=404, detail="Vial not found")
+    
+    amount_mg = amount_mcg / 1000  # Convert mcg to mg
+    new_remaining = max(0, vial.get("remaining_amount_mg", 0) - amount_mg)
+    
+    # Mark as inactive if empty
+    is_active = new_remaining > 0
+    
+    await db.vials.update_one(
+        {"id": vial_id},
+        {"$set": {"remaining_amount_mg": new_remaining, "is_active": is_active}}
+    )
+    
+    return {
+        "vial_id": vial_id,
+        "deducted_mg": amount_mg,
+        "remaining_mg": new_remaining,
+        "is_active": is_active
+    }
+
+@api_router.delete("/vials/{vial_id}")
+async def delete_vial(vial_id: str, current_user: dict = Depends(get_current_user)):
+    result = await db.vials.delete_one({"id": vial_id, "user_id": current_user["id"]})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Vial not found")
+    return {"success": True}
+
+# ============== STACKING PRESETS ROUTES ==============
+
+@api_router.get("/stacks", response_model=List[Stack])
+async def get_stacks(current_user: dict = Depends(get_current_user)):
+    """Get user's saved stacks"""
+    stacks = await db.stacks.find({"user_id": current_user["id"]}).to_list(100)
+    return [Stack(**s) for s in stacks]
+
+@api_router.get("/stacks/community")
+async def get_community_stacks(current_user: dict = Depends(get_current_user)):
+    """Get public stacks from community"""
+    stacks = await db.stacks.find({"is_public": True}).to_list(50)
+    result = []
+    for s in stacks:
+        # Get creator info
+        creator = await db.users.find_one({"id": s["user_id"]})
+        stack_data = Stack(**s).dict()
+        stack_data["creator_name"] = creator.get("display_name", "Unknown") if creator else "Unknown"
+        result.append(stack_data)
+    return result
+
+@api_router.post("/stacks", response_model=Stack)
+async def create_stack(stack_data: StackCreate, current_user: dict = Depends(get_current_user)):
+    stack = Stack(
+        user_id=current_user["id"],
+        name=stack_data.name,
+        description=stack_data.description,
+        peptides=stack_data.peptides,
+        category=stack_data.category,
+        is_public=stack_data.is_public
+    )
+    await db.stacks.insert_one(stack.dict())
+    return stack
+
+@api_router.put("/stacks/{stack_id}", response_model=Stack)
+async def update_stack(stack_id: str, stack_data: StackUpdate, current_user: dict = Depends(get_current_user)):
+    stack = await db.stacks.find_one({"id": stack_id, "user_id": current_user["id"]})
+    if not stack:
+        raise HTTPException(status_code=404, detail="Stack not found")
+    
+    update_fields = {k: v for k, v in stack_data.dict().items() if v is not None}
+    if "peptides" in update_fields:
+        update_fields["peptides"] = [p.dict() if hasattr(p, 'dict') else p for p in update_fields["peptides"]]
+    
+    if update_fields:
+        await db.stacks.update_one({"id": stack_id}, {"$set": update_fields})
+    
+    updated = await db.stacks.find_one({"id": stack_id})
+    return Stack(**updated)
+
+@api_router.delete("/stacks/{stack_id}")
+async def delete_stack(stack_id: str, current_user: dict = Depends(get_current_user)):
+    result = await db.stacks.delete_one({"id": stack_id, "user_id": current_user["id"]})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Stack not found")
+    return {"success": True}
+
+@api_router.post("/stacks/{stack_id}/apply")
+async def apply_stack_to_protocol(stack_id: str, current_user: dict = Depends(get_current_user)):
+    """Create a new protocol from a stack"""
+    stack = await db.stacks.find_one({
+        "$or": [
+            {"id": stack_id, "user_id": current_user["id"]},
+            {"id": stack_id, "is_public": True}
+        ]
+    })
+    if not stack:
+        raise HTTPException(status_code=404, detail="Stack not found")
+    
+    # Convert stack peptides to protocol format
+    protocol_peptides = []
+    for sp in stack.get("peptides", []):
+        protocol_peptides.append(ProtocolPeptide(
+            peptide_id=sp["peptide_id"],
+            peptide_name=sp["peptide_name"],
+            dose_mcg=sp["dose_mcg"],
+            schedule_type=sp.get("frequency", "daily"),
+            reminder_time=sp.get("timing")
+        ))
+    
+    protocol = Protocol(
+        user_id=current_user["id"],
+        name=f"{stack['name']} Protocol",
+        peptides=protocol_peptides
+    )
+    await db.protocols.insert_one(protocol.dict())
+    return protocol
+
+# ============== COST TRACKING ROUTES ==============
+
+@api_router.get("/costs/summary")
+async def get_cost_summary(current_user: dict = Depends(get_current_user)):
+    """Get cost tracking summary"""
+    vials = await db.vials.find({"user_id": current_user["id"]}).to_list(500)
+    
+    total_spent = 0
+    by_peptide = {}
+    by_month = {}
+    
+    for v in vials:
+        cost = v.get("cost", 0) or 0
+        total_spent += cost
+        
+        # By peptide
+        peptide_name = v.get("peptide_name", "Unknown")
+        by_peptide[peptide_name] = by_peptide.get(peptide_name, 0) + cost
+        
+        # By month
+        purchase_date = v.get("purchase_date") or v.get("created_at")
+        if purchase_date:
+            month_key = purchase_date.strftime("%Y-%m")
+            by_month[month_key] = by_month.get(month_key, 0) + cost
+    
+    # Calculate monthly average
+    num_months = max(1, len(by_month))
+    monthly_average = total_spent / num_months
+    
+    # Calculate cost per dose
+    doses = await db.dose_logs.find({"user_id": current_user["id"]}).to_list(10000)
+    num_doses = len(doses)
+    cost_per_dose = total_spent / num_doses if num_doses > 0 else 0
+    
+    return CostSummary(
+        total_spent=round(total_spent, 2),
+        monthly_average=round(monthly_average, 2),
+        cost_per_dose_average=round(cost_per_dose, 2),
+        by_peptide=by_peptide,
+        by_month=dict(sorted(by_month.items()))
+    )
+
 # ============== PROTOCOL ROUTES ==============
 
 @api_router.get("/protocols", response_model=List[Protocol])
