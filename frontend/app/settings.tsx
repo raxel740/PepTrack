@@ -310,6 +310,33 @@ export default function SettingsScreen() {
             )}
           </View>
 
+          {/* WIDGET & REMINDERS SECTION */}
+          {Platform.OS === 'ios' && (
+            <View style={styles.section}>
+              <View style={styles.sectionHeader}>
+                <View style={[styles.sectionIcon, { backgroundColor: t.colors.accent + '15' }]}>
+                  <Ionicons name="apps" size={14} color={t.colors.accent} />
+                </View>
+                <Text style={styles.sectionTitle}>WIDGET & TIMER</Text>
+              </View>
+              
+              <View style={styles.glassCard}>
+                <ActionRow
+                  icon="timer"
+                  iconColor={t.colors.accent}
+                  label="Widget Reminders"
+                  onPress={() => router.push('/widget-reminders')}
+                />
+                <View style={styles.widgetPromo}>
+                  <Ionicons name="sparkles" size={16} color={t.colors.accent} />
+                  <Text style={styles.widgetPromoText}>
+                    Add live countdown widgets to your Home Screen and Lock Screen
+                  </Text>
+                </View>
+              </View>
+            </View>
+          )}
+
           {/* APPEARANCE SECTION */}
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
