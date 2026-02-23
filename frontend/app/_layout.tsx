@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { View, ActivityIndicator, StyleSheet, Platform } from 'react-native';
+import { View, ActivityIndicator, StyleSheet, Platform, Linking } from 'react-native';
 import { useAuthStore } from '../src/store/authStore';
 import { useThemeStore } from '../src/store/themeStore';
 import { theme, useTheme } from '../src/utils/theme';
@@ -16,6 +16,37 @@ export default function RootLayout() {
   const segments = useSegments();
   const router = useRouter();
   const notificationListener = useRef<(() => void) | null>(null);
+
+  // Handle deep links from widget
+  const handleDeepLink = (url: string | null) => {
+    if (!url) return;
+    
+    try {
+      const parsedUrl = new URL(url);
+      
+      // Handle quicklog deep link from widget
+      if (parsedUrl.host === 'quicklog') {
+        const params = new URLSearchParams(parsedUrl.search);
+        const peptideName = params.get('peptide_name') || '';
+        const dose = params.get('dose') || '0';
+        const unit = params.get('unit') || 'mcg';
+        const peptideId = params.get('peptide_id') || '';
+        
+        // Navigate to quicklog screen with params
+        router.push({
+          pathname: '/quicklog',
+          params: {
+            peptide_name: peptideName,
+            dose: dose,
+            unit: unit,
+            peptide_id: peptideId,
+          },
+        } as any);
+      }
+    } catch (error) {
+      console.error('Error handling deep link:', error);
+    }
+  };
 
   useEffect(() => {
     loadPreset();
@@ -50,10 +81,26 @@ export default function RootLayout() {
       }
     );
 
+    // Handle initial deep link (when app is opened via URL)
+    const getInitialURL = async () => {
+      const initialUrl = await Linking.getInitialURL();
+      if (initialUrl) {
+        // Wait for auth to complete before handling deep link
+        setTimeout(() => handleDeepLink(initialUrl), 500);
+      }
+    };
+    getInitialURL();
+
+    // Listen for deep links while app is running
+    const linkingSubscription = Linking.addEventListener('url', (event) => {
+      handleDeepLink(event.url);
+    });
+
     return () => {
       if (notificationListener.current) {
         notificationListener.current();
       }
+      linkingSubscription.remove();
     };
   }, []);
 
