@@ -768,4 +768,21 @@ const styles = StyleSheet.create({
     marginTop: 8,
     letterSpacing: 0.5,
   },
+  
+  // Widget Promo
+  widgetPromo: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+    padding: 14,
+    backgroundColor: theme.colors.accentGlow,
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.divider,
+  },
+  widgetPromoText: {
+    flex: 1,
+    color: theme.colors.accent,
+    fontSize: 12,
+    lineHeight: 18,
+  },
 });
