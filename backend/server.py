@@ -142,6 +142,9 @@ class DoseLog(BaseModel):
     dose_mcg: float
     logged_at: datetime = Field(default_factory=datetime.utcnow)
     scheduled_date: str  # YYYY-MM-DD
+    photo_url: Optional[str] = None  # Photo of injection site
+    notes: Optional[str] = None
+    vial_id: Optional[str] = None  # Link to inventory vial
 
 class DoseLogCreate(BaseModel):
     protocol_id: str
@@ -149,6 +152,9 @@ class DoseLogCreate(BaseModel):
     peptide_name: str
     dose_mcg: float
     scheduled_date: Optional[str] = None
+    photo_url: Optional[str] = None
+    notes: Optional[str] = None
+    vial_id: Optional[str] = None
 
 class FriendRequest(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
