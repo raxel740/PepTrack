@@ -73,9 +73,11 @@ export default function RegisterScreen() {
         >
           {/* Header */}
           <View style={styles.header}>
-            <View style={styles.logoBox}>
-              <Ionicons name="flask" size={40} color={theme.colors.accent} />
-            </View>
+            <Image 
+              source={{ uri: LOGO_URL }} 
+              style={styles.logo}
+              resizeMode="contain"
+            />
             <Text style={styles.title}>Create Account</Text>
             <Text style={styles.subtitle}>Join the PepTrack community</Text>
           </View>
