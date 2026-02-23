@@ -218,15 +218,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 36,
   },
-  logoBox: {
-    width: 72,
-    height: 72,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: theme.colors.glass,
-    borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
-    borderRadius: 0,
+  logo: {
+    width: 80,
+    height: 80,
     marginBottom: 16,
   },
   title: {
