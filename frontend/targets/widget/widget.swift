@@ -9,6 +9,8 @@ struct DoseData: Codable {
     let scheduledDatetime: String
     let source: String
     let isLogged: Bool
+    let peptideId: String?
+    let reminderId: String?
     
     enum CodingKeys: String, CodingKey {
         case peptideName = "peptide_name"
@@ -17,6 +19,8 @@ struct DoseData: Codable {
         case scheduledDatetime = "scheduled_datetime"
         case source
         case isLogged = "is_logged"
+        case peptideId = "peptide_id"
+        case reminderId = "reminder_id"
     }
 }
 
