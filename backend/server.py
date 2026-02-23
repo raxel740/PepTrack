@@ -2559,6 +2559,254 @@ async def delete_cycle(cycle_id: str, current_user: dict = Depends(get_current_u
         raise HTTPException(status_code=404, detail="Cycle not found")
     return {"message": "Cycle deleted"}
 
+# ============== WIDGET DATA & MANUAL REMINDERS ==============
+
+class ManualReminder(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    peptide_id: Optional[str] = None
+    peptide_name: str
+    dose_mcg: float
+    dose_unit: str = "mcg"
+    reminder_time: str  # HH:MM format
+    days_of_week: List[int] = [0, 1, 2, 3, 4, 5, 6]  # 0=Monday, 6=Sunday
+    is_active: bool = True
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+class ManualReminderCreate(BaseModel):
+    peptide_id: Optional[str] = None
+    peptide_name: str
+    dose_mcg: float
+    dose_unit: str = "mcg"
+    reminder_time: str  # HH:MM format
+    days_of_week: List[int] = [0, 1, 2, 3, 4, 5, 6]
+
+class ManualReminderUpdate(BaseModel):
+    peptide_name: Optional[str] = None
+    dose_mcg: Optional[float] = None
+    dose_unit: Optional[str] = None
+    reminder_time: Optional[str] = None
+    days_of_week: Optional[List[int]] = None
+    is_active: Optional[bool] = None
+
+class WidgetData(BaseModel):
+    next_dose: Optional[dict] = None
+    upcoming_doses: List[dict] = []
+    current_streak: int = 0
+    doses_completed_today: int = 0
+    doses_remaining_today: int = 0
+    last_updated: str
+
+@api_router.get("/reminders/manual", response_model=List[ManualReminder])
+async def get_manual_reminders(current_user: dict = Depends(get_current_user)):
+    """Get all manual reminders for current user"""
+    reminders = await db.manual_reminders.find({"user_id": current_user["id"]}).to_list(100)
+    return [ManualReminder(**r) for r in reminders]
+
+@api_router.post("/reminders/manual", response_model=ManualReminder)
+async def create_manual_reminder(reminder_data: ManualReminderCreate, current_user: dict = Depends(get_current_user)):
+    """Create a new manual reminder"""
+    reminder = ManualReminder(
+        user_id=current_user["id"],
+        peptide_id=reminder_data.peptide_id,
+        peptide_name=reminder_data.peptide_name,
+        dose_mcg=reminder_data.dose_mcg,
+        dose_unit=reminder_data.dose_unit,
+        reminder_time=reminder_data.reminder_time,
+        days_of_week=reminder_data.days_of_week
+    )
+    await db.manual_reminders.insert_one(reminder.dict())
+    return reminder
+
+@api_router.put("/reminders/manual/{reminder_id}", response_model=ManualReminder)
+async def update_manual_reminder(
+    reminder_id: str, 
+    reminder_data: ManualReminderUpdate, 
+    current_user: dict = Depends(get_current_user)
+):
+    """Update a manual reminder"""
+    reminder = await db.manual_reminders.find_one({"id": reminder_id, "user_id": current_user["id"]})
+    if not reminder:
+        raise HTTPException(status_code=404, detail="Reminder not found")
+    
+    update_fields = {k: v for k, v in reminder_data.dict().items() if v is not None}
+    if update_fields:
+        await db.manual_reminders.update_one({"id": reminder_id}, {"$set": update_fields})
+    
+    updated = await db.manual_reminders.find_one({"id": reminder_id})
+    return ManualReminder(**updated)
+
+@api_router.delete("/reminders/manual/{reminder_id}")
+async def delete_manual_reminder(reminder_id: str, current_user: dict = Depends(get_current_user)):
+    """Delete a manual reminder"""
+    result = await db.manual_reminders.delete_one({"id": reminder_id, "user_id": current_user["id"]})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Reminder not found")
+    return {"success": True}
+
+@api_router.get("/widget/data")
+async def get_widget_data(current_user: dict = Depends(get_current_user)):
+    """Get data for the iOS widget - combines protocol schedules and manual reminders"""
+    today = datetime.utcnow()
+    today_str = today.strftime("%Y-%m-%d")
+    day_of_week = today.weekday()  # 0 = Monday
+    current_time = today.strftime("%H:%M")
+    
+    upcoming_doses = []
+    
+    # 1. Get scheduled doses from active protocols
+    protocols = await db.protocols.find({
+        "user_id": current_user["id"],
+        "is_active": True
+    }).to_list(100)
+    
+    # Get today's logged doses
+    logged_today = await db.doses.find({
+        "user_id": current_user["id"],
+        "scheduled_date": today_str
+    }).to_list(100)
+    logged_peptide_ids = set(d["peptide_id"] for d in logged_today)
+    
+    for protocol in protocols:
+        for peptide in protocol.get("peptides", []):
+            schedule = peptide.get("schedule_type", "daily")
+            is_due = False
+            
+            if schedule == "daily":
+                is_due = True
+            elif schedule == "eod":
+                is_due = today.day % 2 == 1
+            elif schedule == "5on2off":
+                is_due = day_of_week < 5
+            elif schedule == "weekly":
+                is_due = day_of_week == 0
+            elif schedule == "custom":
+                custom_days = peptide.get("custom_days", [])
+                is_due = day_of_week in custom_days
+            
+            if is_due:
+                reminder_time = peptide.get("reminder_time", "09:00")
+                is_logged = peptide["peptide_id"] in logged_peptide_ids
+                
+                upcoming_doses.append({
+                    "source": "protocol",
+                    "protocol_id": protocol["id"],
+                    "protocol_name": protocol["name"],
+                    "peptide_id": peptide["peptide_id"],
+                    "peptide_name": peptide["peptide_name"],
+                    "dose_mcg": peptide["dose_mcg"],
+                    "dose_unit": "mcg",
+                    "reminder_time": reminder_time,
+                    "is_logged": is_logged,
+                    "scheduled_datetime": f"{today_str}T{reminder_time}:00"
+                })
+    
+    # 2. Get manual reminders for today
+    manual_reminders = await db.manual_reminders.find({
+        "user_id": current_user["id"],
+        "is_active": True,
+        "days_of_week": day_of_week
+    }).to_list(100)
+    
+    for reminder in manual_reminders:
+        # Check if this manual reminder has been logged today
+        is_logged = any(
+            d.get("peptide_name") == reminder["peptide_name"] and 
+            d.get("scheduled_date") == today_str
+            for d in logged_today
+        )
+        
+        upcoming_doses.append({
+            "source": "manual",
+            "reminder_id": reminder["id"],
+            "peptide_id": reminder.get("peptide_id"),
+            "peptide_name": reminder["peptide_name"],
+            "dose_mcg": reminder["dose_mcg"],
+            "dose_unit": reminder.get("dose_unit", "mcg"),
+            "reminder_time": reminder["reminder_time"],
+            "is_logged": is_logged,
+            "scheduled_datetime": f"{today_str}T{reminder['reminder_time']}:00"
+        })
+    
+    # Sort by reminder time
+    upcoming_doses.sort(key=lambda x: x["reminder_time"])
+    
+    # Find next due dose (not logged and time hasn't passed or just the next one)
+    next_dose = None
+    for dose in upcoming_doses:
+        if not dose["is_logged"]:
+            # Check if time hasn't passed yet, or get the first unlogged one
+            if dose["reminder_time"] >= current_time or next_dose is None:
+                next_dose = dose
+                if dose["reminder_time"] >= current_time:
+                    break
+    
+    # If all doses for today are logged, check tomorrow's schedule
+    if not next_dose and all(d["is_logged"] for d in upcoming_doses):
+        tomorrow = today + timedelta(days=1)
+        tomorrow_str = tomorrow.strftime("%Y-%m-%d")
+        tomorrow_dow = tomorrow.weekday()
+        
+        # Check protocols for tomorrow
+        for protocol in protocols:
+            for peptide in protocol.get("peptides", []):
+                schedule = peptide.get("schedule_type", "daily")
+                is_due = False
+                
+                if schedule == "daily":
+                    is_due = True
+                elif schedule == "eod":
+                    is_due = tomorrow.day % 2 == 1
+                elif schedule == "5on2off":
+                    is_due = tomorrow_dow < 5
+                elif schedule == "weekly":
+                    is_due = tomorrow_dow == 0
+                elif schedule == "custom":
+                    custom_days = peptide.get("custom_days", [])
+                    is_due = tomorrow_dow in custom_days
+                
+                if is_due:
+                    reminder_time = peptide.get("reminder_time", "09:00")
+                    next_dose = {
+                        "source": "protocol",
+                        "protocol_id": protocol["id"],
+                        "protocol_name": protocol["name"],
+                        "peptide_id": peptide["peptide_id"],
+                        "peptide_name": peptide["peptide_name"],
+                        "dose_mcg": peptide["dose_mcg"],
+                        "dose_unit": "mcg",
+                        "reminder_time": reminder_time,
+                        "is_logged": False,
+                        "scheduled_datetime": f"{tomorrow_str}T{reminder_time}:00"
+                    }
+                    break
+            if next_dose:
+                break
+    
+    # Calculate stats
+    doses_completed_today = len([d for d in upcoming_doses if d["is_logged"]])
+    doses_remaining_today = len([d for d in upcoming_doses if not d["is_logged"]])
+    
+    return WidgetData(
+        next_dose=next_dose,
+        upcoming_doses=upcoming_doses,
+        current_streak=current_user.get("current_streak", 0),
+        doses_completed_today=doses_completed_today,
+        doses_remaining_today=doses_remaining_today,
+        last_updated=datetime.utcnow().isoformat()
+    )
+
+@api_router.get("/widget/next-dose")
+async def get_next_dose(current_user: dict = Depends(get_current_user)):
+    """Lightweight endpoint for widget - returns only next dose info"""
+    widget_data = await get_widget_data(current_user)
+    return {
+        "next_dose": widget_data.next_dose,
+        "current_streak": widget_data.current_streak,
+        "doses_remaining_today": widget_data.doses_remaining_today,
+        "last_updated": widget_data.last_updated
+    }
+
 # ========== HEALTH ==========
 
 @api_router.get("/health")
