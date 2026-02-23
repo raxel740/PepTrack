@@ -11,6 +11,7 @@ export interface ThemePreset {
 }
 
 export const THEME_PRESETS: ThemePreset[] = [
+  { id: 'peptrack', name: 'PepTrack', accent: '#00E676', accentDark: '#00C853', success: '#00E676', warning: '#FFB800' },
   { id: 'cyan', name: 'Cyan Ice', accent: '#00D4FF', accentDark: '#00A3C4', success: '#00FF88', warning: '#FFB800' },
   { id: 'emerald', name: 'Emerald', accent: '#10B981', accentDark: '#059669', success: '#34D399', warning: '#FBBF24' },
   { id: 'violet', name: 'Violet', accent: '#8B5CF6', accentDark: '#7C3AED', success: '#A78BFA', warning: '#F59E0B' },
@@ -18,7 +19,6 @@ export const THEME_PRESETS: ThemePreset[] = [
   { id: 'amber', name: 'Amber', accent: '#F59E0B', accentDark: '#D97706', success: '#FBBF24', warning: '#FB923C' },
   { id: 'sky', name: 'Sky Blue', accent: '#38BDF8', accentDark: '#0EA5E9', success: '#22D3EE', warning: '#FACC15' },
   { id: 'lime', name: 'Lime', accent: '#84CC16', accentDark: '#65A30D', success: '#A3E635', warning: '#EAB308' },
-  { id: 'fuchsia', name: 'Fuchsia', accent: '#D946EF', accentDark: '#C026D3', success: '#E879F9', warning: '#F59E0B' },
 ];
 
 interface ThemeState {
@@ -29,7 +29,7 @@ interface ThemeState {
 }
 
 export const useThemeStore = create<ThemeState>((set, get) => ({
-  activePresetId: 'cyan',
+  activePresetId: 'peptrack',
 
   getPreset: () => {
     return THEME_PRESETS.find(p => p.id === get().activePresetId) || THEME_PRESETS[0];
