@@ -8,14 +8,28 @@
     "scheme": "peptrack",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
+    "owner": "peptrack-app",
+    "extra": {
+      "eas": {
+        "projectId": "peptrack-dev"
+      }
+    },
+    "updates": {
+      "url": "https://dose-tracker-glass.preview.emergentagent.com"
+    },
+    "runtimeVersion": {
+      "policy": "sdkVersion"
+    },
     "ios": {
       "supportsTablet": true,
+      "bundleIdentifier": "com.peptrack.app",
       "infoPlist": {
         "NSCameraUsageDescription": "Take photos for your profile",
         "NSPhotoLibraryUsageDescription": "Choose a profile picture"
       }
     },
     "android": {
+      "package": "com.peptrack.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#0D0D0D"
