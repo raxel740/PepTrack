@@ -172,12 +172,13 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
   - Total spent, monthly average, cost per dose analytics
   - Breakdown by peptide
 
-### Phase 2 Features - Backend Ready (Feb 23, 2026)
+### Phase 2 Features - Frontend Complete (Feb 24, 2026)
 - [x] Photo Logging (backend: photo_url field in DoseLog, API ready)
 - [x] Export Reports API (GET /api/export/report with comprehensive data)
 - [x] Export CSV API (GET /api/export/doses-csv for dose data export)
-- [ ] Photo Logging frontend (camera integration)
-- [ ] Export frontend with PDF generation and share sheet
+- [x] **Photo Logging Service** - Created photoService.ts with camera/gallery support
+- [x] **Export Reports Screen** - Full UI with format selection (Summary/CSV/Detailed), date range picker, and share functionality
+- [x] Export Reports link added to Profile page under Account section
 
 ### iOS Widget Feature (Feb 23, 2026)
 - [x] **iOS Home Screen & Lock Screen Widgets**
