@@ -178,6 +178,7 @@ export default function RootLayout() {
         <Stack.Screen name="reminders" options={{ headerShown: false, presentation: 'modal' }} />
         <Stack.Screen name="widget-reminders" options={{ headerShown: false, presentation: 'modal' }} />
         <Stack.Screen name="quicklog" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
+        <Stack.Screen name="export-reports" options={{ headerShown: false, presentation: 'modal' }} />
         <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="friends-list" options={{ headerShown: false, presentation: 'modal' }} />
         <Stack.Screen name="index" options={{ headerShown: false }} />
