@@ -368,6 +368,14 @@ export default function ProfileScreen() {
         </View>
 
         <GlassCard>
+          <TouchableOpacity style={styles.menuRow} onPress={() => router.push('/export-reports' as any)} activeOpacity={0.7}>
+            <View style={[styles.menuIcon, { backgroundColor: theme.colors.info + '15' }]}>
+              <Ionicons name="share" size={16} color={theme.colors.info} />
+            </View>
+            <Text style={styles.menuLabel}>Export Reports</Text>
+            <Ionicons name="chevron-forward" size={16} color={theme.colors.textMuted} />
+          </TouchableOpacity>
+
           <TouchableOpacity style={styles.menuRow} onPress={() => router.push('/resources')} activeOpacity={0.7}>
             <View style={[styles.menuIcon, { backgroundColor: theme.colors.success + '15' }]}>
               <Ionicons name="school" size={16} color={theme.colors.success} />
