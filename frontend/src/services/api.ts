@@ -222,8 +222,33 @@ export const dosesAPI = {
     peptide_name: string;
     dose_mcg: number;
     scheduled_date?: string;
+    photo_url?: string;
   }) => {
     const response = await api.post('/doses', data);
+    return response.data;
+  },
+
+  logDose: async (data: {
+    peptide_id: string;
+    peptide_name: string;
+    dose_mcg: number;
+    unit?: string;
+    timestamp?: string;
+    photo_url?: string;
+  }) => {
+    const response = await api.post('/doses', {
+      protocol_id: 'manual',
+      peptide_id: data.peptide_id,
+      peptide_name: data.peptide_name,
+      dose_mcg: data.dose_mcg,
+      scheduled_date: data.timestamp ? data.timestamp.split('T')[0] : new Date().toISOString().split('T')[0],
+      photo_url: data.photo_url,
+    });
+    return response.data;
+  },
+
+  updatePhoto: async (doseId: string, photoUrl: string) => {
+    const response = await api.put(`/doses/${doseId}`, { photo_url: photoUrl });
     return response.data;
   },
   
