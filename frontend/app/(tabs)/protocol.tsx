@@ -100,6 +100,9 @@ export default function ProtocolScreen() {
   const [showCycleCreator, setShowCycleCreator] = useState(false);
   const [viewingCycle, setViewingCycle] = useState<any>(null);
   const [templateToClone, setTemplateToClone] = useState<any>(null);
+  // Dose logging modal state
+  const [showDoseModal, setShowDoseModal] = useState(false);
+  const [doseToLog, setDoseToLog] = useState<{ protocolId: string; peptide: any } | null>(null);
 
   useFocusEffect(useCallback(() => { loadProtocols(); loadCycles(); }, []));
 
@@ -107,11 +110,9 @@ export default function ProtocolScreen() {
   const loadCycles = async () => { try { setCycles(await cyclesAPI.getAll()); } catch {} finally { setLoadingCycles(false); } };
   const deleteCycle = async (id: string) => { try { await cyclesAPI.delete(id); setCycles(p => p.filter(c => c.id !== id)); } catch { Alert.alert('Error', 'Failed to delete'); } };
 
-  const logDose = async (protocolId: string, peptide: any) => {
-    try {
-      await dosesAPI.log({ protocol_id: protocolId, peptide_id: peptide.peptide_id, peptide_name: peptide.peptide_name, amount: peptide.dose_mcg, unit: 'mcg' });
-      Alert.alert('Logged', `${peptide.peptide_name} dose logged!`);
-    } catch { Alert.alert('Error', 'Failed to log dose'); }
+  const openDoseModal = (protocolId: string, peptide: any) => {
+    setDoseToLog({ protocolId, peptide });
+    setShowDoseModal(true);
   };
 
   const cloneTemplate = (tmpl: any) => {
@@ -131,13 +132,22 @@ export default function ProtocolScreen() {
       </View>
 
       {subTab === 'protocols' ? (
-        <ProtocolsList protocols={protocols} loading={loadingProtocols} onLogDose={logDose} router={router} />
+        <ProtocolsList protocols={protocols} loading={loadingProtocols} onLogDose={openDoseModal} router={router} />
       ) : (
         <CyclesList cycles={cycles} loading={loadingCycles} onDelete={deleteCycle} onView={setViewingCycle} onCreateNew={() => { setTemplateToClone(null); setShowCycleCreator(true); }} onCloneTemplate={cloneTemplate} />
       )}
 
       {showCycleCreator && <CycleCreatorModal visible onClose={() => { setShowCycleCreator(false); setTemplateToClone(null); }} onCreated={() => { setShowCycleCreator(false); setTemplateToClone(null); loadCycles(); }} template={templateToClone} />}
       {viewingCycle && <CycleDetailModal cycle={viewingCycle} onClose={() => setViewingCycle(null)} />}
+      {showDoseModal && doseToLog && (
+        <DoseLogModal
+          visible={showDoseModal}
+          protocolId={doseToLog.protocolId}
+          peptide={doseToLog.peptide}
+          onClose={() => { setShowDoseModal(false); setDoseToLog(null); }}
+          onLogged={() => { setShowDoseModal(false); setDoseToLog(null); loadProtocols(); }}
+        />
+      )}
     </SafeAreaView>
   );
 }
