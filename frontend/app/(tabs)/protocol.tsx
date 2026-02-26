@@ -1,13 +1,15 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput,
-  Alert, ActivityIndicator, KeyboardAvoidingView, Platform, Modal, SectionList,
+  Alert, ActivityIndicator, KeyboardAvoidingView, Platform, Modal, SectionList, Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { theme, useTheme } from '../../src/utils/theme';
-import { protocolsAPI, dosesAPI, peptidesAPI, cyclesAPI } from '../../src/services/api';
+import { protocolsAPI, dosesAPI, peptidesAPI, cyclesAPI, stacksAPI } from '../../src/services/api';
+import { takePhoto, pickPhoto, showPhotoOptions } from '../../src/services/photoService';
+import { syncWidgetData } from '../../src/services/widgetSync';
 import { Peptide } from '../../src/types';
 
 type SubTab = 'protocols' | 'cycles';
