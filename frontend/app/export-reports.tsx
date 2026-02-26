@@ -13,10 +13,17 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import * as FileSystem from 'expo-file-system';
-import * as Sharing from 'expo-sharing';
 import { theme } from '../src/utils/theme';
 import { exportAPI, dosesAPI } from '../src/services/api';
+
+// Conditionally import native modules
+let FileSystem: any = null;
+let Sharing: any = null;
+
+if (Platform.OS !== 'web') {
+  FileSystem = require('expo-file-system');
+  Sharing = require('expo-sharing');
+}
 
 type ExportFormat = 'summary' | 'csv' | 'detailed';
 type DateRange = '7d' | '30d' | '90d' | 'all';
