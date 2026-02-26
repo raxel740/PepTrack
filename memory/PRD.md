@@ -172,13 +172,25 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
   - Total spent, monthly average, cost per dose analytics
   - Breakdown by peptide
 
-### Phase 2 Features - Frontend Complete (Feb 24, 2026)
+### Phase 2 Features - Frontend Complete (Feb 26, 2026)
 - [x] Photo Logging (backend: photo_url field in DoseLog, API ready)
 - [x] Export Reports API (GET /api/export/report with comprehensive data)
 - [x] Export CSV API (GET /api/export/doses-csv for dose data export)
 - [x] **Photo Logging Service** - Created photoService.ts with camera/gallery support
 - [x] **Export Reports Screen** - Full UI with format selection (Summary/CSV/Detailed), date range picker, and share functionality
 - [x] Export Reports link added to Profile page under Account section
+- [x] **Photo Capture in Dose Logging** - New DoseLogModal with:
+  - Photo capture option (camera or gallery)
+  - Tip: "Include your syringe with the dose drawn and the vial in the photo for accurate tracking"
+  - Photo preview with retake/remove options
+  - Notes field for additional context
+  - Widget data sync after logging
+- [x] **Stacking Presets UI** - Full frontend implementation:
+  - Create/Edit/Delete stacks with compound combinations
+  - "Apply to New Cycle" button to quickly create cycles from presets
+  - Accessible from Protocol → Cycle Builder → "Stacking Presets" button
+  - Searchable peptide picker for adding compounds
+  - Dose and unit configuration per compound
 
 ### iOS Widget Feature (Feb 23, 2026)
 - [x] **iOS Home Screen & Lock Screen Widgets**
