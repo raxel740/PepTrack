@@ -192,9 +192,20 @@ function ProtocolsList({ protocols, loading, onLogDose, router }: any) {
 
 // ============ CYCLES LIST + TEMPLATES ============
 function CyclesList({ cycles, loading, onDelete, onView, onCreateNew, onCloneTemplate }: any) {
+  const router = useRouter();
   if (loading) return <View style={s.center}><ActivityIndicator size="large" color={theme.colors.accent} /></View>;
   return (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={s.listContent} showsVerticalScrollIndicator={false}>
+      {/* Stacking Presets Link */}
+      <TouchableOpacity 
+        style={[s.actionBtn, { backgroundColor: 'transparent', borderWidth: 1, borderColor: theme.colors.accent }]} 
+        onPress={() => router.push('/stacking-presets' as any)}
+        data-testid="stacking-presets-btn"
+      >
+        <Ionicons name="layers" size={16} color={theme.colors.accent} />
+        <Text style={[s.actionBtnText, { color: theme.colors.accent, marginLeft: 8 }]}>Stacking Presets</Text>
+      </TouchableOpacity>
+
       {/* Templates */}
       <Text style={s.miniHead}>TEMPLATES</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 24 }}>
