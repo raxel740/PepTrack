@@ -230,9 +230,8 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
 
 ## Remaining Tasks
 
-### Phase 2 - Frontend (Remaining)
-- [ ] Integrate Photo capture UI into dose logging flow
-- [ ] Stacking Presets UI (frontend for creating/applying stacks)
+### UI Polish
+- [x] All boxes and dropdown menus have 4px border radius (sharp edges as requested)
 
 ### Phase 3 - Platform Integrations
 - [x] iOS Home Screen Widget (completed - SwiftUI WidgetKit)
