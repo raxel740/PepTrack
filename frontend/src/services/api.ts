@@ -579,4 +579,116 @@ export const widgetAPI = {
   },
 };
 
+// ============== INJECTION SITE API ==============
+export const injectionSiteAPI = {
+  getSites: async () => {
+    const response = await api.get('/injection-sites');
+    return response.data;
+  },
+  logInjection: async (data: {
+    dose_id?: string;
+    peptide_name: string;
+    site_name: string;
+    body_area: string;
+    notes?: string;
+  }) => {
+    const response = await api.post('/injection-sites/log', data);
+    return response.data;
+  },
+  getHistory: async (limit = 30) => {
+    const response = await api.get(`/injection-sites/history?limit=${limit}`);
+    return response.data;
+  },
+};
+
+// ============== SIDE EFFECTS API ==============
+export const sideEffectsAPI = {
+  getTypes: async () => {
+    const response = await api.get('/side-effects/types');
+    return response.data;
+  },
+  log: async (data: {
+    peptide_name?: string;
+    dose_id?: string;
+    effect_type: string;
+    severity?: number;
+    description?: string;
+    onset_time?: string;
+    duration_minutes?: number;
+    resolved?: boolean;
+  }) => {
+    const response = await api.post('/side-effects', data);
+    return response.data;
+  },
+  getAll: async (startDate?: string, endDate?: string) => {
+    const params = new URLSearchParams();
+    if (startDate) params.append('start_date', startDate);
+    if (endDate) params.append('end_date', endDate);
+    const response = await api.get(`/side-effects?${params.toString()}`);
+    return response.data;
+  },
+  update: async (id: string, data: any) => {
+    const response = await api.put(`/side-effects/${id}`, data);
+    return response.data;
+  },
+  delete: async (id: string) => {
+    const response = await api.delete(`/side-effects/${id}`);
+    return response.data;
+  },
+};
+
+// ============== BLOOD WORK API ==============
+export const bloodworkAPI = {
+  getMarkers: async () => {
+    const response = await api.get('/bloodwork/markers');
+    return response.data;
+  },
+  add: async (data: {
+    test_date: string;
+    lab_name?: string;
+    markers: Array<{ name: string; value: number; unit: string; reference_range?: string; status?: string }>;
+    notes?: string;
+    photo_url?: string;
+  }) => {
+    const response = await api.post('/bloodwork', data);
+    return response.data;
+  },
+  getAll: async () => {
+    const response = await api.get('/bloodwork');
+    return response.data;
+  },
+  getDetail: async (id: string) => {
+    const response = await api.get(`/bloodwork/${id}`);
+    return response.data;
+  },
+  update: async (id: string, data: any) => {
+    const response = await api.put(`/bloodwork/${id}`, data);
+    return response.data;
+  },
+  delete: async (id: string) => {
+    const response = await api.delete(`/bloodwork/${id}`);
+    return response.data;
+  },
+  getTrends: async (markerName: string) => {
+    const response = await api.get(`/bloodwork/trends/${encodeURIComponent(markerName)}`);
+    return response.data;
+  },
+};
+
+// ============== AI INSIGHTS API ==============
+export const insightsAPI = {
+  get: async () => {
+    const response = await api.get('/insights');
+    return response.data;
+  },
+};
+
+// ============== PROGRESS PHOTOS API ==============
+export const progressPhotosAPI = {
+  getAll: async (limit = 50) => {
+    const response = await api.get(`/progress-photos?limit=${limit}`);
+    return response.data;
+  },
+};
+
 export default api;
