@@ -2807,6 +2807,515 @@ async def get_next_dose(current_user: dict = Depends(get_current_user)):
         "last_updated": widget_data.last_updated
     }
 
+# ============== INJECTION SITE TRACKER ==============
+
+class InjectionSite(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    site_name: str  # e.g., "Left Deltoid", "Right Glute", "Abdomen Left"
+    body_area: str  # e.g., "arm", "glute", "abdomen", "thigh"
+    last_used: Optional[str] = None
+    use_count: int = 0
+    notes: Optional[str] = None
+
+class InjectionLog(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    dose_id: Optional[str] = None
+    peptide_name: str
+    site_name: str
+    body_area: str
+    timestamp: str = Field(default_factory=lambda: datetime.utcnow().isoformat())
+    notes: Optional[str] = None
+
+INJECTION_SITES = [
+    {"site_name": "Left Deltoid", "body_area": "arm"},
+    {"site_name": "Right Deltoid", "body_area": "arm"},
+    {"site_name": "Left Glute", "body_area": "glute"},
+    {"site_name": "Right Glute", "body_area": "glute"},
+    {"site_name": "Abdomen Left", "body_area": "abdomen"},
+    {"site_name": "Abdomen Right", "body_area": "abdomen"},
+    {"site_name": "Abdomen Center", "body_area": "abdomen"},
+    {"site_name": "Left Thigh", "body_area": "thigh"},
+    {"site_name": "Right Thigh", "body_area": "thigh"},
+    {"site_name": "Left Tricep", "body_area": "arm"},
+    {"site_name": "Right Tricep", "body_area": "arm"},
+]
+
+@api_router.get("/injection-sites")
+async def get_injection_sites(current_user: dict = Depends(get_current_user)):
+    """Get all injection sites with usage stats for the user"""
+    sites = await db.injection_sites.find({"user_id": current_user["id"]}).to_list(100)
+    
+    if not sites:
+        # Initialize default sites for the user
+        for site in INJECTION_SITES:
+            new_site = InjectionSite(
+                user_id=current_user["id"],
+                site_name=site["site_name"],
+                body_area=site["body_area"]
+            )
+            await db.injection_sites.insert_one(new_site.dict())
+        sites = await db.injection_sites.find({"user_id": current_user["id"]}).to_list(100)
+    
+    # Get recommended site (least recently used)
+    sorted_sites = sorted(sites, key=lambda x: (x.get("last_used") or "0000-00-00", x.get("use_count", 0)))
+    recommended = sorted_sites[0]["site_name"] if sorted_sites else None
+    
+    return {
+        "sites": [{k: v for k, v in s.items() if k != "_id"} for s in sites],
+        "recommended_site": recommended
+    }
+
+@api_router.post("/injection-sites/log")
+async def log_injection_site(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Log an injection at a specific site"""
+    log = InjectionLog(
+        user_id=current_user["id"],
+        dose_id=data.get("dose_id"),
+        peptide_name=data["peptide_name"],
+        site_name=data["site_name"],
+        body_area=data["body_area"],
+        notes=data.get("notes")
+    )
+    await db.injection_logs.insert_one(log.dict())
+    
+    # Update site stats
+    await db.injection_sites.update_one(
+        {"user_id": current_user["id"], "site_name": data["site_name"]},
+        {"$set": {"last_used": log.timestamp}, "$inc": {"use_count": 1}}
+    )
+    
+    return {"success": True, "log_id": log.id}
+
+@api_router.get("/injection-sites/history")
+async def get_injection_history(
+    limit: int = 30,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get recent injection history"""
+    logs = await db.injection_logs.find(
+        {"user_id": current_user["id"]}
+    ).sort("timestamp", -1).limit(limit).to_list(limit)
+    
+    return [{k: v for k, v in log.items() if k != "_id"} for log in logs]
+
+# ============== SIDE EFFECTS LOGGER ==============
+
+class SideEffect(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    peptide_name: Optional[str] = None
+    dose_id: Optional[str] = None
+    effect_type: str  # e.g., "nausea", "headache", "fatigue", "injection_pain"
+    severity: int = 1  # 1-5 scale
+    description: Optional[str] = None
+    onset_time: str  # When the effect started
+    duration_minutes: Optional[int] = None
+    resolved: bool = False
+    created_at: str = Field(default_factory=lambda: datetime.utcnow().isoformat())
+
+COMMON_SIDE_EFFECTS = [
+    "Injection Site Pain",
+    "Injection Site Redness",
+    "Nausea",
+    "Headache",
+    "Fatigue",
+    "Dizziness",
+    "Flushing",
+    "Increased Hunger",
+    "Water Retention",
+    "Muscle Pain",
+    "Joint Pain",
+    "Insomnia",
+    "Vivid Dreams",
+    "Increased Heart Rate",
+    "Tingling/Numbness",
+    "Other"
+]
+
+@api_router.get("/side-effects/types")
+async def get_side_effect_types():
+    """Get list of common side effect types"""
+    return {"types": COMMON_SIDE_EFFECTS}
+
+@api_router.post("/side-effects")
+async def log_side_effect(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Log a side effect"""
+    effect = SideEffect(
+        user_id=current_user["id"],
+        peptide_name=data.get("peptide_name"),
+        dose_id=data.get("dose_id"),
+        effect_type=data["effect_type"],
+        severity=data.get("severity", 1),
+        description=data.get("description"),
+        onset_time=data.get("onset_time", datetime.utcnow().isoformat()),
+        duration_minutes=data.get("duration_minutes"),
+        resolved=data.get("resolved", False)
+    )
+    await db.side_effects.insert_one(effect.dict())
+    return {"success": True, "id": effect.id}
+
+@api_router.get("/side-effects")
+async def get_side_effects(
+    start_date: Optional[str] = None,
+    end_date: Optional[str] = None,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get all side effects for the user"""
+    query = {"user_id": current_user["id"]}
+    if start_date:
+        query["onset_time"] = {"$gte": start_date}
+    if end_date:
+        query.setdefault("onset_time", {})["$lte"] = end_date
+    
+    effects = await db.side_effects.find(query).sort("onset_time", -1).to_list(500)
+    return [{k: v for k, v in e.items() if k != "_id"} for e in effects]
+
+@api_router.put("/side-effects/{effect_id}")
+async def update_side_effect(
+    effect_id: str,
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Update a side effect (e.g., mark as resolved)"""
+    update_fields = {k: v for k, v in data.items() if v is not None}
+    result = await db.side_effects.update_one(
+        {"id": effect_id, "user_id": current_user["id"]},
+        {"$set": update_fields}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Side effect not found")
+    return {"success": True}
+
+@api_router.delete("/side-effects/{effect_id}")
+async def delete_side_effect(
+    effect_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Delete a side effect"""
+    result = await db.side_effects.delete_one({"id": effect_id, "user_id": current_user["id"]})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Side effect not found")
+    return {"success": True}
+
+# ============== BLOOD WORK TRACKER ==============
+
+class BloodWorkResult(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    test_date: str
+    lab_name: Optional[str] = None
+    markers: List[dict]  # [{name, value, unit, reference_range, status}]
+    notes: Optional[str] = None
+    photo_url: Optional[str] = None
+    created_at: str = Field(default_factory=lambda: datetime.utcnow().isoformat())
+
+COMMON_BLOOD_MARKERS = [
+    {"name": "Testosterone (Total)", "unit": "ng/dL", "reference_range": "300-1000"},
+    {"name": "Testosterone (Free)", "unit": "pg/mL", "reference_range": "9-30"},
+    {"name": "Estradiol (E2)", "unit": "pg/mL", "reference_range": "10-40"},
+    {"name": "IGF-1", "unit": "ng/mL", "reference_range": "115-307"},
+    {"name": "GH (Growth Hormone)", "unit": "ng/mL", "reference_range": "0.4-10"},
+    {"name": "LH", "unit": "mIU/mL", "reference_range": "1.7-8.6"},
+    {"name": "FSH", "unit": "mIU/mL", "reference_range": "1.5-12.4"},
+    {"name": "Prolactin", "unit": "ng/mL", "reference_range": "4-15"},
+    {"name": "TSH", "unit": "mIU/L", "reference_range": "0.4-4.0"},
+    {"name": "HbA1c", "unit": "%", "reference_range": "4.0-5.6"},
+    {"name": "Fasting Glucose", "unit": "mg/dL", "reference_range": "70-100"},
+    {"name": "Insulin", "unit": "uIU/mL", "reference_range": "2.6-24.9"},
+    {"name": "Hemoglobin", "unit": "g/dL", "reference_range": "13.5-17.5"},
+    {"name": "Hematocrit", "unit": "%", "reference_range": "38.3-48.6"},
+    {"name": "PSA", "unit": "ng/mL", "reference_range": "0-4.0"},
+    {"name": "ALT", "unit": "U/L", "reference_range": "7-56"},
+    {"name": "AST", "unit": "U/L", "reference_range": "10-40"},
+    {"name": "Creatinine", "unit": "mg/dL", "reference_range": "0.7-1.3"},
+    {"name": "eGFR", "unit": "mL/min", "reference_range": ">60"},
+    {"name": "Total Cholesterol", "unit": "mg/dL", "reference_range": "<200"},
+    {"name": "LDL", "unit": "mg/dL", "reference_range": "<100"},
+    {"name": "HDL", "unit": "mg/dL", "reference_range": ">40"},
+    {"name": "Triglycerides", "unit": "mg/dL", "reference_range": "<150"},
+]
+
+@api_router.get("/bloodwork/markers")
+async def get_blood_markers():
+    """Get list of common blood work markers"""
+    return {"markers": COMMON_BLOOD_MARKERS}
+
+@api_router.post("/bloodwork")
+async def add_bloodwork(
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Add blood work results"""
+    result = BloodWorkResult(
+        user_id=current_user["id"],
+        test_date=data["test_date"],
+        lab_name=data.get("lab_name"),
+        markers=data["markers"],
+        notes=data.get("notes"),
+        photo_url=data.get("photo_url")
+    )
+    await db.bloodwork.insert_one(result.dict())
+    return {"success": True, "id": result.id}
+
+@api_router.get("/bloodwork")
+async def get_bloodwork(
+    current_user: dict = Depends(get_current_user)
+):
+    """Get all blood work results for the user"""
+    results = await db.bloodwork.find({"user_id": current_user["id"]}).sort("test_date", -1).to_list(100)
+    return [{k: v for k, v in r.items() if k != "_id"} for r in results]
+
+@api_router.get("/bloodwork/{result_id}")
+async def get_bloodwork_detail(
+    result_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get specific blood work result"""
+    result = await db.bloodwork.find_one({"id": result_id, "user_id": current_user["id"]})
+    if not result:
+        raise HTTPException(status_code=404, detail="Blood work not found")
+    return {k: v for k, v in result.items() if k != "_id"}
+
+@api_router.put("/bloodwork/{result_id}")
+async def update_bloodwork(
+    result_id: str,
+    data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Update blood work result"""
+    update_fields = {k: v for k, v in data.items() if v is not None}
+    result = await db.bloodwork.update_one(
+        {"id": result_id, "user_id": current_user["id"]},
+        {"$set": update_fields}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Blood work not found")
+    return {"success": True}
+
+@api_router.delete("/bloodwork/{result_id}")
+async def delete_bloodwork(
+    result_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Delete blood work result"""
+    result = await db.bloodwork.delete_one({"id": result_id, "user_id": current_user["id"]})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Blood work not found")
+    return {"success": True}
+
+@api_router.get("/bloodwork/trends/{marker_name}")
+async def get_marker_trends(
+    marker_name: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get trends for a specific marker over time"""
+    results = await db.bloodwork.find({"user_id": current_user["id"]}).sort("test_date", 1).to_list(100)
+    
+    trends = []
+    for result in results:
+        for marker in result.get("markers", []):
+            if marker.get("name") == marker_name:
+                trends.append({
+                    "date": result["test_date"],
+                    "value": marker.get("value"),
+                    "unit": marker.get("unit"),
+                    "reference_range": marker.get("reference_range")
+                })
+                break
+    
+    return {"marker": marker_name, "trends": trends}
+
+# ============== AI INSIGHTS ==============
+
+@api_router.get("/insights")
+async def get_insights(current_user: dict = Depends(get_current_user)):
+    """Generate AI-powered insights based on user data"""
+    today = datetime.utcnow()
+    week_ago = today - timedelta(days=7)
+    month_ago = today - timedelta(days=30)
+    
+    # Gather data
+    doses_week = await db.doses.find({
+        "user_id": current_user["id"],
+        "scheduled_date": {"$gte": week_ago.strftime("%Y-%m-%d")}
+    }).to_list(500)
+    
+    doses_month = await db.doses.find({
+        "user_id": current_user["id"],
+        "scheduled_date": {"$gte": month_ago.strftime("%Y-%m-%d")}
+    }).to_list(500)
+    
+    side_effects = await db.side_effects.find({
+        "user_id": current_user["id"],
+        "onset_time": {"$gte": month_ago.isoformat()}
+    }).to_list(100)
+    
+    protocols = await db.protocols.find({
+        "user_id": current_user["id"],
+        "is_active": True
+    }).to_list(50)
+    
+    injection_logs = await db.injection_logs.find({
+        "user_id": current_user["id"]
+    }).sort("timestamp", -1).limit(20).to_list(20)
+    
+    insights = []
+    
+    # Adherence insights
+    if len(doses_week) > 0:
+        active_peptides = set()
+        for p in protocols:
+            for pep in p.get("peptides", []):
+                active_peptides.add(pep.get("peptide_name"))
+        
+        expected_doses = len(active_peptides) * 7  # Rough estimate
+        adherence = min(100, (len(doses_week) / max(expected_doses, 1)) * 100)
+        
+        if adherence >= 90:
+            insights.append({
+                "type": "success",
+                "icon": "trophy",
+                "title": "Excellent Adherence!",
+                "message": f"You've maintained {adherence:.0f}% adherence this week. Keep up the great work!",
+                "priority": 1
+            })
+        elif adherence < 50:
+            insights.append({
+                "type": "warning",
+                "icon": "alert-circle",
+                "title": "Adherence Alert",
+                "message": f"Your adherence is at {adherence:.0f}% this week. Try setting reminders to stay on track.",
+                "priority": 2
+            })
+    
+    # Injection site rotation insight
+    if injection_logs:
+        recent_sites = [log.get("site_name") for log in injection_logs[:10]]
+        unique_sites = len(set(recent_sites))
+        
+        if unique_sites < 3 and len(recent_sites) >= 5:
+            insights.append({
+                "type": "tip",
+                "icon": "body",
+                "title": "Rotate Injection Sites",
+                "message": "You've been using the same few injection sites. Rotating helps prevent tissue damage and improves absorption.",
+                "priority": 2
+            })
+    
+    # Side effects correlation insight
+    if side_effects:
+        peptide_effects = {}
+        for effect in side_effects:
+            pep = effect.get("peptide_name", "Unknown")
+            if pep not in peptide_effects:
+                peptide_effects[pep] = []
+            peptide_effects[pep].append(effect)
+        
+        for pep, effects in peptide_effects.items():
+            if len(effects) >= 3:
+                avg_severity = sum(e.get("severity", 1) for e in effects) / len(effects)
+                if avg_severity >= 3:
+                    insights.append({
+                        "type": "caution",
+                        "icon": "medical",
+                        "title": f"Side Effects Pattern Detected",
+                        "message": f"You've logged {len(effects)} side effects with {pep}. Consider discussing with your healthcare provider.",
+                        "priority": 1
+                    })
+    
+    # Timing consistency insight
+    if doses_month:
+        dose_times = []
+        for dose in doses_month:
+            if dose.get("timestamp"):
+                try:
+                    dt = datetime.fromisoformat(dose["timestamp"].replace("Z", "+00:00"))
+                    dose_times.append(dt.hour)
+                except:
+                    pass
+        
+        if len(dose_times) >= 10:
+            avg_hour = sum(dose_times) / len(dose_times)
+            variance = sum((h - avg_hour) ** 2 for h in dose_times) / len(dose_times)
+            
+            if variance > 16:  # High variance in timing
+                insights.append({
+                    "type": "tip",
+                    "icon": "time",
+                    "title": "Timing Consistency",
+                    "message": "Your dosing times vary significantly. Consistent timing can improve results.",
+                    "priority": 3
+                })
+    
+    # Protocol duration insight
+    for protocol in protocols:
+        start_date = protocol.get("start_date")
+        if start_date:
+            try:
+                start = datetime.strptime(start_date, "%Y-%m-%d")
+                days_active = (today - start).days
+                
+                if days_active == 7:
+                    insights.append({
+                        "type": "milestone",
+                        "icon": "flag",
+                        "title": "1 Week Milestone!",
+                        "message": f"You've completed your first week on '{protocol.get('name')}'!",
+                        "priority": 2
+                    })
+                elif days_active == 30:
+                    insights.append({
+                        "type": "milestone",
+                        "icon": "ribbon",
+                        "title": "1 Month Milestone!",
+                        "message": f"Congratulations! One month on '{protocol.get('name')}'!",
+                        "priority": 1
+                    })
+            except:
+                pass
+    
+    # Sort by priority
+    insights.sort(key=lambda x: x.get("priority", 5))
+    
+    return {
+        "insights": insights,
+        "generated_at": datetime.utcnow().isoformat()
+    }
+
+# ============== PROGRESS PHOTOS ==============
+
+@api_router.get("/progress-photos")
+async def get_progress_photos(
+    limit: int = 50,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get all dose photos as a progress timeline"""
+    doses = await db.doses.find({
+        "user_id": current_user["id"],
+        "photo_url": {"$exists": True, "$ne": None, "$ne": ""}
+    }).sort("scheduled_date", -1).limit(limit).to_list(limit)
+    
+    photos = []
+    for dose in doses:
+        photos.append({
+            "id": dose.get("id"),
+            "photo_url": dose.get("photo_url"),
+            "peptide_name": dose.get("peptide_name"),
+            "dose_mcg": dose.get("dose_mcg"),
+            "date": dose.get("scheduled_date"),
+            "timestamp": dose.get("timestamp")
+        })
+    
+    return {"photos": photos}
+
 # ========== HEALTH ==========
 
 @api_router.get("/health")
