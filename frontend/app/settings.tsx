@@ -337,6 +337,32 @@ export default function SettingsScreen() {
             </View>
           )}
 
+          {/* HEALTH & FITNESS SECTION */}
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <View style={[styles.sectionIcon, { backgroundColor: theme.colors.error + '15' }]}>
+                <Ionicons name="heart" size={14} color={theme.colors.error} />
+              </View>
+              <Text style={styles.sectionTitle}>HEALTH & FITNESS</Text>
+            </View>
+            
+            <View style={styles.glassCard}>
+              <ActionRow
+                icon={Platform.OS === 'ios' ? 'heart' : 'fitness'}
+                iconColor={theme.colors.error}
+                label={Platform.OS === 'ios' ? 'Apple Health' : 'Health Connect'}
+                onPress={() => router.push('/health-integration' as any)}
+              />
+              <ActionRow
+                icon="calendar"
+                iconColor={t.colors.accent}
+                label="Weekly Progress Summary"
+                onPress={() => router.push('/health-integration' as any)}
+                isLast
+              />
+            </View>
+          </View>
+
           {/* APPEARANCE SECTION */}
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
