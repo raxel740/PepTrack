@@ -233,12 +233,23 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
 ### UI Polish
 - [x] All boxes and dropdown menus have 4px border radius (sharp edges as requested)
 
-### Phase 3 - Platform Integrations
+### Phase 3 - Platform Integrations (Feb 27, 2026)
 - [x] iOS Home Screen Widget (completed - SwiftUI WidgetKit)
 - [x] iOS Lock Screen Widget (completed - accessory widgets)
 - [x] Quick Log from Widget (completed - deep link support)
-- [ ] Apple Health / Google Fit Integration
-- [ ] Weekly Progress Summary (scheduled push notifications)
+- [x] **Apple Health / Google Health Connect Integration**
+  - `healthService.ts` with cross-platform support
+  - iOS: react-native-health with HealthKit
+  - Android: react-native-health-connect
+  - Tracks steps, distance, active calories
+  - App permissions configured in app.json
+  - Settings screen: Settings → Health & Fitness → Apple Health/Health Connect
+- [x] **Weekly Progress Summary Notifications**
+  - `weeklySummaryService.ts` with scheduled notifications
+  - Configurable day (Monday-Sunday) and time
+  - Summary includes: total doses, adherence rate, streak, top peptide
+  - Test notification feature
+  - Settings screen: Settings → Health & Fitness → Weekly Progress Summary
 
 ### Deployment
 - [ ] Deploy the Application
