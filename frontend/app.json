@@ -21,12 +21,16 @@
       "appleTeamId": "ZP56L735S8",
       "infoPlist": {
         "NSCameraUsageDescription": "Take photos for your profile",
-        "NSPhotoLibraryUsageDescription": "Choose a profile picture"
+        "NSPhotoLibraryUsageDescription": "Choose a profile picture",
+        "NSHealthShareUsageDescription": "PepTrack uses your health data to track your daily activity alongside your peptide protocol.",
+        "NSHealthUpdateUsageDescription": "PepTrack can update your health data with peptide dosing information."
       },
       "entitlements": {
         "com.apple.security.application-groups": [
           "group.com.peptrack.app.widget"
-        ]
+        ],
+        "com.apple.developer.healthkit": true,
+        "com.apple.developer.healthkit.access": []
       }
     },
     "android": {
@@ -41,7 +45,13 @@
         "READ_EXTERNAL_STORAGE",
         "WRITE_EXTERNAL_STORAGE",
         "RECEIVE_BOOT_COMPLETED",
-        "VIBRATE"
+        "VIBRATE",
+        "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_DISTANCE",
+        "android.permission.health.READ_ACTIVE_CALORIES_BURNED",
+        "android.permission.health.READ_HEART_RATE",
+        "android.permission.health.READ_HEIGHT",
+        "android.permission.health.READ_WEIGHT"
       ]
     },
     "web": {
