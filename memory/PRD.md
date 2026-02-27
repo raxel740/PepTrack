@@ -265,6 +265,10 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
 - Apple Sign-In (JWKS verification via appleid.apple.com)
 - @bacons/apple-targets (iOS widget native target)
 - react-native-shared-group-preferences (widget data sharing)
+- react-native-health (Apple HealthKit integration)
+- react-native-health-connect (Google Health Connect integration)
+- expo-sharing (export/share reports)
+- expo-file-system (file operations)
 
 ## Test Credentials
 - testuser@test.com / password123
