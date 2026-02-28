@@ -2387,6 +2387,8 @@ class WidgetData(BaseModel):
     current_streak: int = 0
     doses_completed_today: int = 0
     doses_remaining_today: int = 0
+    adherence_pct: float = 0.0
+    weekly_adherence: List[dict] = []
     last_updated: str
 
 @api_router.get("/reminders/manual", response_model=List[ManualReminder])
