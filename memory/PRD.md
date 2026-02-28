@@ -25,15 +25,17 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
 │   │   ├── bloodwork.tsx
 │   │   ├── health-integration.tsx
 │   │   ├── injection-sites.tsx
-│   │   ├── insights.tsx    # AI Insights screen
+│   │   ├── insights.tsx    # Rule-based Insights screen
 │   │   ├── progress-photos.tsx
 │   │   ├── side-effects.tsx
 │   │   ├── stacking-presets.tsx
-│   │   └── settings.tsx
+│   │   └── settings.tsx    # Includes SECURITY section with passcode lock
 │   ├── src/
-│   │   ├── components/     # Reusable UI components
+│   │   ├── components/
+│   │   │   └── PasscodePad.tsx  # 4-digit PIN entry component
 │   │   ├── services/       # API, health, weekly summary
-│   │   ├── store/          # Zustand stores
+│   │   ├── store/
+│   │   │   └── passcodeStore.ts # Zustand passcode state management
 │   │   └── utils/          # Theme, animations
 │   └── widgets/            # iOS SwiftUI widgets
 └── memory/
@@ -51,14 +53,11 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
 8. **Inventory**: Vial tracking with cost analysis
 9. **Stacking Presets**: Save and manage peptide combinations
 10. **Insights**: Rule-based analysis of dosing patterns, adherence, side effects
-11. **Tracking Features**:
-    - Side Effects Logger
-    - Blood Work Tracker
-    - Injection Site Rotation
-    - Progress Photos Gallery
+11. **Tracking Features**: Side Effects, Blood Work, Injection Sites, Progress Photos
 12. **Health Integration**: Apple Health / Google Fit (native only)
 13. **Weekly Summary**: Configurable notifications (native only)
 14. **iOS Widgets**: Home/Lock screen widgets with countdown timers
+15. **Passcode Lock**: 4-digit PIN to protect app access (Settings > Security)
 
 ## Key API Endpoints
 - Auth: `/api/auth/login`, `/api/auth/register`, `/api/auth/me`
@@ -75,17 +74,27 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
 
 ## What's Been Implemented (Feb 28, 2026)
 
-### Session Changes
-- **P0**: Curved border-radius (12px) on login/register input boxes, buttons, social buttons
-- **P1**: TRACKING section added to Profile page with navigation to all tracking screens
-- **P1**: Insights screen created with rule-based analysis display
-- **P2**: Backend models extracted to `models.py` (reduced server.py by ~200 lines)
-- **Low**: Social page action button contrast improved (cardElevated background, 4px radius)
-- **Low**: Badge border-radius fixed on social page
+### Session 1 Changes
+- Curved border-radius (12px) on login/register inputs and buttons
+- TRACKING section added to Profile page with navigation to all tracking screens
+- Insights screen created with rule-based analysis
+- Backend models extracted to `models.py`
+- Social page action button contrast improved
 
-### Testing
-- Iteration 12: 100% pass (14/14 backend, all frontend) - tracking features
-- Iteration 13: 100% pass (12/12 backend, all frontend) - insights, refactor, social fixes
+### Session 2 Changes (Current)
+- **Passcode Lock Feature**: Full implementation including:
+  - SECURITY section in Settings with Passcode Lock toggle
+  - 4-digit PIN setup flow (set -> confirm) using PasscodePad component
+  - Full-screen lock screen overlay in root layout when app opens (if enabled)
+  - AppState listener to re-lock when app goes to background (native)
+  - Verification required to disable passcode
+  - Secure local storage via expo-secure-store (AsyncStorage fallback on web)
+  - Error handling for wrong PIN with shake animation
+
+### Testing Summary
+- Iteration 12: 100% pass - tracking features
+- Iteration 13: 100% pass - insights, refactor, social fixes
+- Iteration 14: 100% pass - passcode lock feature (all flows verified)
 
 ## Remaining Backlog
 - **P2**: AI-powered insights with LLM integration (currently rule-based)
