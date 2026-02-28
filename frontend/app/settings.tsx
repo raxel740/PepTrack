@@ -116,6 +116,7 @@ export default function SettingsScreen() {
   const t = useTheme();
   const { user, updateProfile, logout } = useAuthStore();
   const { activePresetId, setPreset } = useThemeStore();
+  const { isEnabled: passcodeEnabled, enablePasscode, disablePasscode, verifyPasscode, loadPasscodeState } = usePasscodeStore();
   const [settings, setSettings] = useState<NotificationSettings>({
     doseReminders: true,
     nudgeReminders: true,
@@ -127,9 +128,16 @@ export default function SettingsScreen() {
   const [scheduledCount, setScheduledCount] = useState(0);
   const [fadeAnim] = useState(new Animated.Value(0));
 
+  // Passcode state
+  const [showPasscodeModal, setShowPasscodeModal] = useState(false);
+  const [passcodeMode, setPasscodeMode] = useState<'setup' | 'confirm' | 'verify'>('setup');
+  const [tempPin, setTempPin] = useState('');
+  const [passcodeError, setPasscodeError] = useState('');
+
   useEffect(() => {
     loadSettings();
     loadScheduledNotifications();
+    loadPasscodeState();
     Animated.timing(fadeAnim, {
       toValue: 1,
       duration: 400,
