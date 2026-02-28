@@ -9,6 +9,7 @@ import {
   Alert,
   Platform,
   Animated,
+  Modal,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -17,6 +18,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { theme, useTheme } from '../src/utils/theme';
 import { useAuthStore } from '../src/store/authStore';
 import { useThemeStore, THEME_PRESETS } from '../src/store/themeStore';
+import { usePasscodeStore } from '../src/store/passcodeStore';
+import { PasscodePad } from '../src/components/PasscodePad';
 import { 
   getScheduledNotifications, 
   cancelAllNotifications,
