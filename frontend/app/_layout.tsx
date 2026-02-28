@@ -1,9 +1,11 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { View, ActivityIndicator, StyleSheet, Platform, Linking } from 'react-native';
+import { View, ActivityIndicator, StyleSheet, Platform, Linking, AppState } from 'react-native';
 import { useAuthStore } from '../src/store/authStore';
 import { useThemeStore } from '../src/store/themeStore';
+import { usePasscodeStore } from '../src/store/passcodeStore';
+import { PasscodePad } from '../src/components/PasscodePad';
 import { theme, useTheme } from '../src/utils/theme';
 import { registerForPushNotifications, setupNotificationListeners } from '../src/services/notifications';
 import { startWidgetSync, stopWidgetSync, clearWidgetData, syncWidgetData } from '../src/services/widgetSync';
