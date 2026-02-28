@@ -2580,13 +2580,48 @@ async def get_widget_data(current_user: dict = Depends(get_current_user)):
     # Calculate stats
     doses_completed_today = len([d for d in upcoming_doses if d["is_logged"]])
     doses_remaining_today = len([d for d in upcoming_doses if not d["is_logged"]])
-    
+
+    # Calculate weekly adherence (last 7 days)
+    weekly_adherence = []
+    for i in range(6, -1, -1):
+        day = today - timedelta(days=i)
+        day_str = day.strftime("%Y-%m-%d")
+        day_label = day.strftime("%a")
+        day_doses = await db.doses.count_documents({
+            "user_id": current_user["id"],
+            "scheduled_date": day_str
+        })
+        # Estimate expected from protocols
+        dow = day.weekday()
+        expected = 0
+        for protocol in protocols:
+            for peptide in protocol.get("peptides", []):
+                sched = peptide.get("schedule_type", "daily")
+                if sched == "daily":
+                    expected += 1
+                elif sched == "eod" and day.day % 2 == 1:
+                    expected += 1
+                elif sched == "5on2off" and dow < 5:
+                    expected += 1
+                elif sched == "weekly" and dow == 0:
+                    expected += 1
+                elif sched == "custom" and dow in peptide.get("custom_days", []):
+                    expected += 1
+        pct = min(100, (day_doses / max(expected, 1)) * 100) if expected > 0 else 0
+        weekly_adherence.append({"day": day_label, "date": day_str, "completed": day_doses, "expected": expected, "pct": round(pct)})
+
+    total_expected_week = sum(d["expected"] for d in weekly_adherence)
+    total_completed_week = sum(d["completed"] for d in weekly_adherence)
+    adherence_pct = round(min(100, (total_completed_week / max(total_expected_week, 1)) * 100))
+
     return WidgetData(
         next_dose=next_dose,
         upcoming_doses=upcoming_doses,
         current_streak=current_user.get("current_streak", 0),
         doses_completed_today=doses_completed_today,
         doses_remaining_today=doses_remaining_today,
+        adherence_pct=adherence_pct,
+        weekly_adherence=weekly_adherence,
         last_updated=datetime.utcnow().isoformat()
     )
 
