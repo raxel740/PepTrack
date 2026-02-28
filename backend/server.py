@@ -3059,9 +3059,15 @@ async def get_insights(current_user: dict = Depends(get_current_user)):
                 f"- Injection site diversity: {ctx['injection_site_diversity']} unique sites in last {ctx['injection_site_count']} injections\n"
             )
             if ctx["side_effects_summary"]:
-                prompt += f"- Side effects: {', '.join(f'{k}: {v[\"count\"]}x avg severity {v[\"total_severity\"]/v[\"count\"]:.1f}/5 ({', '.join(v[\"types\"])})' for k, v in ctx['side_effects_summary'].items())}\n"
+                se_parts = []
+                for k, v in ctx["side_effects_summary"].items():
+                    avg = v["total_severity"] / v["count"]
+                    types_str = ", ".join(v["types"])
+                    se_parts.append(f"{k}: {v['count']}x avg severity {avg:.1f}/5 ({types_str})")
+                prompt += f"- Side effects: {', '.join(se_parts)}\n"
             if ctx["blood_work_markers"]:
-                prompt += f"- Recent blood work: {', '.join(f'{m[\"name\"]}: {m[\"value\"]} {m[\"unit\"]}' for m in ctx['blood_work_markers'][:5])}\n"
+                bw_parts = [f"{m['name']}: {m['value']} {m['unit']}" for m in ctx["blood_work_markers"][:5]]
+                prompt += f"- Recent blood work: {', '.join(bw_parts)}\n"
 
             prompt += "\nProvide 3-5 personalized insights as a JSON array."
 
