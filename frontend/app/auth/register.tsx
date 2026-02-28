@@ -277,6 +277,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.glass,
     borderWidth: 1,
     borderColor: theme.colors.glassBorder,
+    borderRadius: 12,
   },
   reqItem: {
     flexDirection: 'row',
@@ -287,7 +288,7 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     backgroundColor: theme.colors.textMuted,
-    borderRadius: 0,
+    borderRadius: 4,
   },
   reqDotActive: {
     backgroundColor: theme.colors.success,
