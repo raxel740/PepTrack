@@ -359,6 +359,48 @@ export default function ProfileScreen() {
           />
         </GlassCard>
 
+        {/* Tracking Section */}
+        <View style={styles.sectionHeader}>
+          <View style={[styles.sectionIcon, { backgroundColor: theme.colors.warning + '15' }]}>
+            <Ionicons name="pulse" size={12} color={theme.colors.warning} />
+          </View>
+          <Text style={styles.sectionTitle}>TRACKING</Text>
+        </View>
+
+        <GlassCard>
+          <TouchableOpacity style={styles.menuRow} onPress={() => router.push('/side-effects' as any)} activeOpacity={0.7} data-testid="nav-side-effects">
+            <View style={[styles.menuIcon, { backgroundColor: theme.colors.error + '15' }]}>
+              <Ionicons name="warning" size={16} color={theme.colors.error} />
+            </View>
+            <Text style={styles.menuLabel}>Side Effects</Text>
+            <Ionicons name="chevron-forward" size={16} color={theme.colors.textMuted} />
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.menuRow} onPress={() => router.push('/bloodwork' as any)} activeOpacity={0.7} data-testid="nav-bloodwork">
+            <View style={[styles.menuIcon, { backgroundColor: '#E91E63' + '15' }]}>
+              <Ionicons name="flask" size={16} color="#E91E63" />
+            </View>
+            <Text style={styles.menuLabel}>Blood Work</Text>
+            <Ionicons name="chevron-forward" size={16} color={theme.colors.textMuted} />
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.menuRow} onPress={() => router.push('/injection-sites' as any)} activeOpacity={0.7} data-testid="nav-injection-sites">
+            <View style={[styles.menuIcon, { backgroundColor: '#2196F3' + '15' }]}>
+              <Ionicons name="locate" size={16} color="#2196F3" />
+            </View>
+            <Text style={styles.menuLabel}>Injection Sites</Text>
+            <Ionicons name="chevron-forward" size={16} color={theme.colors.textMuted} />
+          </TouchableOpacity>
+
+          <TouchableOpacity style={[styles.menuRow, styles.menuRowLast]} onPress={() => router.push('/progress-photos' as any)} activeOpacity={0.7} data-testid="nav-progress-photos">
+            <View style={[styles.menuIcon, { backgroundColor: '#9C27B0' + '15' }]}>
+              <Ionicons name="camera" size={16} color="#9C27B0" />
+            </View>
+            <Text style={styles.menuLabel}>Progress Photos</Text>
+            <Ionicons name="chevron-forward" size={16} color={theme.colors.textMuted} />
+          </TouchableOpacity>
+        </GlassCard>
+
         {/* Account Section */}
         <View style={styles.sectionHeader}>
           <View style={[styles.sectionIcon, { backgroundColor: theme.colors.textSecondary + '15' }]}>
