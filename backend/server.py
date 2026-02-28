@@ -3044,19 +3044,47 @@ async def gather_insights_context(user_id: str) -> dict:
 def build_rule_based_insights(ctx: dict) -> list:
     """Generate rule-based insights as fallback."""
     insights = []
-    if ctx["adherence_pct"] >= 90:
-        insights.append({"type": "success", "icon": "trophy", "title": "Excellent Adherence!", "message": f"You've maintained {ctx['adherence_pct']:.0f}% adherence this week. Keep up the great work!", "priority": 1})
-    elif ctx["adherence_pct"] < 50 and ctx["doses_this_week"] > 0:
-        insights.append({"type": "warning", "icon": "alert-circle", "title": "Adherence Alert", "message": f"Your adherence is at {ctx['adherence_pct']:.0f}% this week. Try setting reminders to stay on track.", "priority": 2})
 
+    # Adherence insights - cover all ranges
+    adh = ctx["adherence_pct"]
+    if adh >= 90:
+        insights.append({"type": "success", "icon": "trophy", "title": "Excellent Adherence!", "message": f"You've maintained {adh:.0f}% adherence this week. Keep up the great work!", "priority": 1})
+    elif adh >= 70:
+        insights.append({"type": "tip", "icon": "trending-up", "title": "Good Progress", "message": f"Your adherence is at {adh:.0f}% this week. A few more consistent days and you'll hit 90%+!", "priority": 2})
+    elif adh >= 50:
+        insights.append({"type": "warning", "icon": "alert-circle", "title": "Room for Improvement", "message": f"Your adherence is at {adh:.0f}% this week. Try setting reminders to stay on track.", "priority": 2})
+    elif ctx["doses_this_week"] > 0:
+        insights.append({"type": "warning", "icon": "alert-circle", "title": "Adherence Alert", "message": f"Your adherence dropped to {adh:.0f}%. Consistency is key for peptide effectiveness.", "priority": 1})
+
+    # Streak insight
+    if ctx.get("doses_this_week", 0) > 0:
+        insights.append({"type": "milestone", "icon": "flame", "title": "Stay Consistent", "message": f"You've logged {ctx['doses_this_week']} doses this week and {ctx['doses_this_month']} this month. Keep the momentum going!", "priority": 3})
+
+    # Active peptides insight
+    if len(ctx.get("active_peptides", [])) >= 3:
+        names = ", ".join(ctx["active_peptides"][:3])
+        insights.append({"type": "tip", "icon": "flask", "title": "Multi-Peptide Protocol", "message": f"You're running {len(ctx['active_peptides'])} peptides ({names}). Monitor for interactions and adjust timing if needed.", "priority": 3})
+
+    # Injection site rotation
     if ctx["injection_site_diversity"] < 3 and ctx["injection_site_count"] >= 5:
-        insights.append({"type": "tip", "icon": "body", "title": "Rotate Injection Sites", "message": "You've been using the same few injection sites. Rotating helps prevent tissue damage.", "priority": 2})
+        insights.append({"type": "tip", "icon": "body", "title": "Rotate Injection Sites", "message": "You've been using the same few sites. Rotating helps prevent tissue damage and improves absorption.", "priority": 2})
 
+    # Side effects patterns
     for pep, data in ctx.get("side_effects_summary", {}).items():
         if data["count"] >= 3:
             avg_sev = data["total_severity"] / data["count"]
             if avg_sev >= 3:
-                insights.append({"type": "caution", "icon": "medical", "title": f"Side Effects Pattern: {pep}", "message": f"You've logged {data['count']} side effects. Consider discussing with your healthcare provider.", "priority": 1})
+                insights.append({"type": "caution", "icon": "medical", "title": f"Side Effects: {pep}", "message": f"You've logged {data['count']} side effects (avg severity {avg_sev:.1f}/5). Consider discussing with your healthcare provider.", "priority": 1})
+            else:
+                insights.append({"type": "tip", "icon": "information-circle", "title": f"Monitoring: {pep}", "message": f"You've logged {data['count']} mild side effects. Keep tracking to identify patterns.", "priority": 4})
+
+    # Blood work insight
+    if ctx.get("blood_work_markers"):
+        insights.append({"type": "success", "icon": "flask", "title": "Blood Work Tracked", "message": f"You have {len(ctx['blood_work_markers'])} recent lab markers on file. Regular monitoring helps optimize your protocol.", "priority": 4})
+
+    # No data yet
+    if not insights:
+        insights.append({"type": "tip", "icon": "sparkles", "title": "Getting Started", "message": "Start logging doses and tracking your protocol to receive personalized insights and recommendations.", "priority": 5})
 
     insights.sort(key=lambda x: x.get("priority", 5))
     return insights
