@@ -363,6 +363,29 @@ export default function SettingsScreen() {
             )}
           </View>
 
+          {/* SECURITY SECTION */}
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <View style={[styles.sectionIcon, { backgroundColor: '#FF9800' + '15' }]}>
+                <Ionicons name="shield-checkmark" size={14} color="#FF9800" />
+              </View>
+              <Text style={styles.sectionTitle}>SECURITY</Text>
+            </View>
+
+            <View style={styles.glassCard}>
+              <SettingRow
+                icon="lock-closed"
+                iconColor="#FF9800"
+                label="Passcode Lock"
+                description="Require a 4-digit PIN to open the app"
+                value={passcodeEnabled}
+                onToggle={handlePasscodeToggle}
+                isLast
+                accent={t.colors.accent}
+              />
+            </View>
+          </View>
+
           {/* WIDGET & REMINDERS SECTION */}
           {Platform.OS === 'ios' && (
             <View style={styles.section}>
