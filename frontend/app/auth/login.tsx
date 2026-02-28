@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.glass,
     borderWidth: 1,
     borderColor: theme.colors.glassBorder,
-    borderRadius: 0,
+    borderRadius: 12,
   },
   inputIconBox: {
     width: 48,
@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     alignItems: 'center',
     marginTop: 8,
-    borderRadius: 0,
+    borderRadius: 12,
   },
   primaryBtnText: {
     color: '#000',
@@ -346,7 +346,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.glassBorder,
     paddingVertical: 14,
-    borderRadius: 0,
+    borderRadius: 12,
   },
   socialBtnText: {
     color: theme.colors.text,
@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#222',
     paddingVertical: 14,
-    borderRadius: 0,
+    borderRadius: 12,
   },
   appleBtnText: {
     color: '#fff',

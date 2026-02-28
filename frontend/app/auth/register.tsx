@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.glass,
     borderWidth: 1,
     borderColor: theme.colors.glassBorder,
-    borderRadius: 0,
+    borderRadius: 12,
   },
   inputIconBox: {
     width: 48,
@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     alignItems: 'center',
     marginTop: 12,
-    borderRadius: 0,
+    borderRadius: 12,
   },
   primaryBtnText: {
     color: '#000',
