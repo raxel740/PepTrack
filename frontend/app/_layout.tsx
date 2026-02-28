@@ -167,6 +167,28 @@ export default function RootLayout() {
     );
   }
 
+  // Show lock screen overlay when passcode is enabled and app is locked
+  if (isLoaded && isLocked && isAuthenticated) {
+    return (
+      <View style={styles.lockOverlay} data-testid="passcode-lock-screen">
+        <StatusBar style="light" />
+        <PasscodePad
+          mode="unlock"
+          onComplete={async (pin) => {
+            const valid = await verifyPasscode(pin);
+            if (valid) {
+              setPasscodeError('');
+              unlock();
+            } else {
+              setPasscodeError('Incorrect passcode');
+            }
+          }}
+          error={passcodeError}
+        />
+      </View>
+    );
+  }
+
   return (
     <>
       <StatusBar style="light" />
