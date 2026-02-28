@@ -2927,158 +2927,170 @@ async def get_marker_trends(
 
 # ============== AI INSIGHTS ==============
 
-@api_router.get("/insights")
-async def get_insights(current_user: dict = Depends(get_current_user)):
-    """Generate AI-powered insights based on user data"""
+async def gather_insights_context(user_id: str) -> dict:
+    """Gather all user data for AI analysis."""
     today = datetime.utcnow()
     week_ago = today - timedelta(days=7)
     month_ago = today - timedelta(days=30)
-    
-    # Gather data
+
     doses_week = await db.doses.find({
-        "user_id": current_user["id"],
+        "user_id": user_id,
         "scheduled_date": {"$gte": week_ago.strftime("%Y-%m-%d")}
     }).to_list(500)
-    
+
     doses_month = await db.doses.find({
-        "user_id": current_user["id"],
+        "user_id": user_id,
         "scheduled_date": {"$gte": month_ago.strftime("%Y-%m-%d")}
     }).to_list(500)
-    
+
     side_effects = await db.side_effects.find({
-        "user_id": current_user["id"],
+        "user_id": user_id,
         "onset_time": {"$gte": month_ago.isoformat()}
     }).to_list(100)
-    
+
     protocols = await db.protocols.find({
-        "user_id": current_user["id"],
-        "is_active": True
+        "user_id": user_id, "is_active": True
     }).to_list(50)
-    
+
     injection_logs = await db.injection_logs.find({
-        "user_id": current_user["id"]
+        "user_id": user_id
     }).sort("timestamp", -1).limit(20).to_list(20)
-    
-    insights = []
-    
-    # Adherence insights
-    if len(doses_week) > 0:
-        active_peptides = set()
-        for p in protocols:
-            for pep in p.get("peptides", []):
-                active_peptides.add(pep.get("peptide_name"))
-        
-        expected_doses = len(active_peptides) * 7  # Rough estimate
-        adherence = min(100, (len(doses_week) / max(expected_doses, 1)) * 100)
-        
-        if adherence >= 90:
-            insights.append({
-                "type": "success",
-                "icon": "trophy",
-                "title": "Excellent Adherence!",
-                "message": f"You've maintained {adherence:.0f}% adherence this week. Keep up the great work!",
-                "priority": 1
-            })
-        elif adherence < 50:
-            insights.append({
-                "type": "warning",
-                "icon": "alert-circle",
-                "title": "Adherence Alert",
-                "message": f"Your adherence is at {adherence:.0f}% this week. Try setting reminders to stay on track.",
-                "priority": 2
-            })
-    
-    # Injection site rotation insight
-    if injection_logs:
-        recent_sites = [log.get("site_name") for log in injection_logs[:10]]
-        unique_sites = len(set(recent_sites))
-        
-        if unique_sites < 3 and len(recent_sites) >= 5:
-            insights.append({
-                "type": "tip",
-                "icon": "body",
-                "title": "Rotate Injection Sites",
-                "message": "You've been using the same few injection sites. Rotating helps prevent tissue damage and improves absorption.",
-                "priority": 2
-            })
-    
-    # Side effects correlation insight
-    if side_effects:
-        peptide_effects = {}
-        for effect in side_effects:
-            pep = effect.get("peptide_name", "Unknown")
-            if pep not in peptide_effects:
-                peptide_effects[pep] = []
-            peptide_effects[pep].append(effect)
-        
-        for pep, effects in peptide_effects.items():
-            if len(effects) >= 3:
-                avg_severity = sum(e.get("severity", 1) for e in effects) / len(effects)
-                if avg_severity >= 3:
-                    insights.append({
-                        "type": "caution",
-                        "icon": "medical",
-                        "title": f"Side Effects Pattern Detected",
-                        "message": f"You've logged {len(effects)} side effects with {pep}. Consider discussing with your healthcare provider.",
-                        "priority": 1
-                    })
-    
-    # Timing consistency insight
-    if doses_month:
-        dose_times = []
-        for dose in doses_month:
-            if dose.get("timestamp"):
-                try:
-                    dt = datetime.fromisoformat(dose["timestamp"].replace("Z", "+00:00"))
-                    dose_times.append(dt.hour)
-                except:
-                    pass
-        
-        if len(dose_times) >= 10:
-            avg_hour = sum(dose_times) / len(dose_times)
-            variance = sum((h - avg_hour) ** 2 for h in dose_times) / len(dose_times)
-            
-            if variance > 16:  # High variance in timing
-                insights.append({
-                    "type": "tip",
-                    "icon": "time",
-                    "title": "Timing Consistency",
-                    "message": "Your dosing times vary significantly. Consistent timing can improve results.",
-                    "priority": 3
-                })
-    
-    # Protocol duration insight
-    for protocol in protocols:
-        start_date = protocol.get("start_date")
-        if start_date:
-            try:
-                start = datetime.strptime(start_date, "%Y-%m-%d")
-                days_active = (today - start).days
-                
-                if days_active == 7:
-                    insights.append({
-                        "type": "milestone",
-                        "icon": "flag",
-                        "title": "1 Week Milestone!",
-                        "message": f"You've completed your first week on '{protocol.get('name')}'!",
-                        "priority": 2
-                    })
-                elif days_active == 30:
-                    insights.append({
-                        "type": "milestone",
-                        "icon": "ribbon",
-                        "title": "1 Month Milestone!",
-                        "message": f"Congratulations! One month on '{protocol.get('name')}'!",
-                        "priority": 1
-                    })
-            except:
-                pass
-    
-    # Sort by priority
-    insights.sort(key=lambda x: x.get("priority", 5))
-    
+
+    blood_work = await db.blood_work.find({
+        "user_id": user_id
+    }).sort("test_date", -1).limit(5).to_list(5)
+
+    # Compute adherence
+    active_peptides = set()
+    for p in protocols:
+        for pep in p.get("peptides", []):
+            active_peptides.add(pep.get("peptide_name"))
+    expected_doses = max(len(active_peptides) * 7, 1)
+    adherence_pct = min(100, (len(doses_week) / expected_doses) * 100)
+
+    # Side effects summary
+    se_summary = {}
+    for se in side_effects:
+        pep = se.get("peptide_name", "Unknown")
+        if pep not in se_summary:
+            se_summary[pep] = {"count": 0, "total_severity": 0, "types": set()}
+        se_summary[pep]["count"] += 1
+        se_summary[pep]["total_severity"] += se.get("severity", 1)
+        se_summary[pep]["types"].add(se.get("effect_type", ""))
+    # Convert sets to lists for serialization
+    for k in se_summary:
+        se_summary[k]["types"] = list(se_summary[k]["types"])
+
+    # Injection site diversity
+    recent_sites = [log.get("site_name") for log in injection_logs[:10]]
+    unique_sites = len(set(recent_sites)) if recent_sites else 0
+
+    # Blood work markers
+    bw_markers = []
+    for bw in blood_work[:3]:
+        for m in bw.get("markers", []):
+            bw_markers.append({"name": m.get("name"), "value": m.get("value"), "unit": m.get("unit"), "date": bw.get("test_date")})
+
     return {
-        "insights": insights,
+        "adherence_pct": round(adherence_pct, 1),
+        "doses_this_week": len(doses_week),
+        "doses_this_month": len(doses_month),
+        "active_peptides": list(active_peptides),
+        "protocol_count": len(protocols),
+        "side_effects_summary": se_summary,
+        "injection_site_diversity": unique_sites,
+        "injection_site_count": len(recent_sites),
+        "blood_work_markers": bw_markers,
+    }
+
+
+def build_rule_based_insights(ctx: dict) -> list:
+    """Generate rule-based insights as fallback."""
+    insights = []
+    if ctx["adherence_pct"] >= 90:
+        insights.append({"type": "success", "icon": "trophy", "title": "Excellent Adherence!", "message": f"You've maintained {ctx['adherence_pct']:.0f}% adherence this week. Keep up the great work!", "priority": 1})
+    elif ctx["adherence_pct"] < 50 and ctx["doses_this_week"] > 0:
+        insights.append({"type": "warning", "icon": "alert-circle", "title": "Adherence Alert", "message": f"Your adherence is at {ctx['adherence_pct']:.0f}% this week. Try setting reminders to stay on track.", "priority": 2})
+
+    if ctx["injection_site_diversity"] < 3 and ctx["injection_site_count"] >= 5:
+        insights.append({"type": "tip", "icon": "body", "title": "Rotate Injection Sites", "message": "You've been using the same few injection sites. Rotating helps prevent tissue damage.", "priority": 2})
+
+    for pep, data in ctx.get("side_effects_summary", {}).items():
+        if data["count"] >= 3:
+            avg_sev = data["total_severity"] / data["count"]
+            if avg_sev >= 3:
+                insights.append({"type": "caution", "icon": "medical", "title": f"Side Effects Pattern: {pep}", "message": f"You've logged {data['count']} side effects. Consider discussing with your healthcare provider.", "priority": 1})
+
+    insights.sort(key=lambda x: x.get("priority", 5))
+    return insights
+
+
+@api_router.get("/insights")
+async def get_insights(current_user: dict = Depends(get_current_user)):
+    """Generate AI-powered insights based on user data, with rule-based fallback."""
+    ctx = await gather_insights_context(current_user["id"])
+
+    # Try AI-powered insights
+    ai_insights = []
+    try:
+        llm_key = os.environ.get("EMERGENT_LLM_KEY")
+        if llm_key:
+            from emergentintegrations.llm.chat import LlmChat, UserMessage
+
+            chat = LlmChat(
+                api_key=llm_key,
+                session_id=f"insights-{current_user['id']}-{datetime.utcnow().strftime('%Y%m%d%H')}",
+                system_message=(
+                    "You are PepTrack's health insights analyst. Analyze the user's peptide protocol data and provide "
+                    "3-5 concise, actionable insights. Each insight should have: type (success/warning/tip/caution/milestone), "
+                    "icon (Ionicons name like trophy, alert-circle, body, medical, time, flame, trending-up, shield-checkmark, flask, nutrition), "
+                    "title (short headline), message (1-2 sentences max), priority (1=highest, 5=lowest). "
+                    "Respond ONLY with a JSON array of insight objects. No markdown, no explanation."
+                )
+            )
+            chat.with_model("openai", "gpt-5.2")
+
+            prompt = (
+                f"User data summary:\n"
+                f"- Weekly adherence: {ctx['adherence_pct']}%\n"
+                f"- Doses logged this week: {ctx['doses_this_week']}, this month: {ctx['doses_this_month']}\n"
+                f"- Active peptides: {', '.join(ctx['active_peptides']) or 'None'}\n"
+                f"- Active protocols: {ctx['protocol_count']}\n"
+                f"- Injection site diversity: {ctx['injection_site_diversity']} unique sites in last {ctx['injection_site_count']} injections\n"
+            )
+            if ctx["side_effects_summary"]:
+                prompt += f"- Side effects: {', '.join(f'{k}: {v[\"count\"]}x avg severity {v[\"total_severity\"]/v[\"count\"]:.1f}/5 ({', '.join(v[\"types\"])})' for k, v in ctx['side_effects_summary'].items())}\n"
+            if ctx["blood_work_markers"]:
+                prompt += f"- Recent blood work: {', '.join(f'{m[\"name\"]}: {m[\"value\"]} {m[\"unit\"]}' for m in ctx['blood_work_markers'][:5])}\n"
+
+            prompt += "\nProvide 3-5 personalized insights as a JSON array."
+
+            response = await chat.send_message(UserMessage(text=prompt))
+
+            import json
+            # Clean response - remove markdown code fences if present
+            cleaned = response.strip()
+            if cleaned.startswith("```"):
+                cleaned = cleaned.split("\n", 1)[1] if "\n" in cleaned else cleaned[3:]
+            if cleaned.endswith("```"):
+                cleaned = cleaned[:-3]
+            cleaned = cleaned.strip()
+            if cleaned.startswith("json"):
+                cleaned = cleaned[4:].strip()
+
+            parsed = json.loads(cleaned)
+            if isinstance(parsed, list):
+                ai_insights = parsed
+    except Exception as e:
+        logger.warning(f"AI insights failed, falling back to rule-based: {e}")
+
+    # Use AI insights if available, otherwise fall back to rule-based
+    final_insights = ai_insights if ai_insights else build_rule_based_insights(ctx)
+
+    return {
+        "insights": final_insights,
+        "source": "ai" if ai_insights else "rule-based",
+        "adherence_pct": ctx["adherence_pct"],
         "generated_at": datetime.utcnow().isoformat()
     }
 
