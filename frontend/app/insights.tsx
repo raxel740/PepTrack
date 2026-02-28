@@ -37,6 +37,8 @@ export default function InsightsScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [insights, setInsights] = useState<Insight[]>([]);
   const [generatedAt, setGeneratedAt] = useState('');
+  const [source, setSource] = useState('');
+  const [adherencePct, setAdherencePct] = useState(0);
 
   useEffect(() => {
     loadInsights();
