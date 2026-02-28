@@ -233,4 +233,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  lockOverlay: {
+    flex: 1,
+    backgroundColor: theme.colors.background,
+  },
 });
