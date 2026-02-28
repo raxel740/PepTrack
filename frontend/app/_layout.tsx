@@ -14,10 +14,13 @@ import * as Notifications from 'expo-notifications';
 export default function RootLayout() {
   const { isLoading, isAuthenticated, checkAuth } = useAuthStore();
   const { loadPreset } = useThemeStore();
+  const { isLocked, isEnabled, isLoaded, loadPasscodeState, verifyPasscode, unlock, lock } = usePasscodeStore();
   const t = useTheme();
   const segments = useSegments();
   const router = useRouter();
   const notificationListener = useRef<(() => void) | null>(null);
+  const appState = useRef(AppState.currentState);
+  const [passcodeError, setPasscodeError] = useState('');
 
   // Handle deep links from widget
   const handleDeepLink = (url: string | null) => {
