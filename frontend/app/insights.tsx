@@ -96,6 +96,21 @@ export default function InsightsScreen() {
         contentContainerStyle={styles.scrollContent}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={t.colors.accent} />}
       >
+        {/* Adherence Summary */}
+        {adherencePct > 0 && (
+          <View style={styles.adherenceBanner} data-testid="adherence-banner">
+            <View style={styles.adherenceCircle}>
+              <Text style={styles.adherencePct}>{Math.round(adherencePct)}%</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.adherenceLabel}>Weekly Adherence</Text>
+              <Text style={styles.adherenceSource}>
+                {source === 'ai' ? 'AI-powered analysis' : 'Rule-based analysis'}
+              </Text>
+            </View>
+          </View>
+        )}
+
         {/* Info Banner */}
         <View style={styles.infoBanner}>
           <Ionicons name="sparkles" size={18} color={t.colors.accent} />
