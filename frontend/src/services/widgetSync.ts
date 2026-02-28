@@ -56,14 +56,18 @@ export async function syncWidgetData(): Promise<boolean> {
   }
 
   try {
-    // Fetch the latest widget data from the API
-    const data = await widgetAPI.getNextDose();
+    // Fetch the full widget data from the API (includes adherence, weekly, schedule)
+    const data = await widgetAPI.getData();
     
     // Save to shared preferences for the widget to read
     const widgetPayload = JSON.stringify(data);
     await SharedGroupPreferences.setItem('widgetData', widgetPayload, APP_GROUP);
     
-    console.log('Widget data synced successfully:', data);
+    console.log('Widget data synced successfully:', {
+      streak: data.current_streak,
+      adherence: data.adherence_pct,
+      remaining: data.doses_remaining_today,
+    });
     return true;
   } catch (error) {
     console.error('Failed to sync widget data:', error);
