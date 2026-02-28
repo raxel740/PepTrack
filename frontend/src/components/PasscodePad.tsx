@@ -106,9 +106,9 @@ export function PasscodePad({ mode, onComplete, onCancel, error }: PasscodePadPr
           >
             {digit === 'delete' ? (
               <Ionicons name="backspace-outline" size={24} color={theme.colors.text} />
-            ) : (
+            ) : digit !== '' ? (
               <Text style={styles.keyText}>{digit}</Text>
-            )}
+            ) : null}
           </TouchableOpacity>
         ))}
       </View>
