@@ -26,8 +26,23 @@ export interface WidgetData {
     source: string;
     is_logged: boolean;
   } | null;
+  upcoming_doses: Array<{
+    peptide_name: string;
+    dose_mcg: number;
+    reminder_time: string;
+    is_logged: boolean;
+  }>;
   current_streak: number;
+  doses_completed_today: number;
   doses_remaining_today: number;
+  adherence_pct: number;
+  weekly_adherence: Array<{
+    day: string;
+    date: string;
+    completed: number;
+    expected: number;
+    pct: number;
+  }>;
   last_updated: string;
 }
 
