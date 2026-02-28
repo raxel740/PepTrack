@@ -56,6 +56,7 @@ export default function RootLayout() {
   useEffect(() => {
     loadPreset();
     checkAuth();
+    loadPasscodeState();
     
     // Initialize push notifications
     const initNotifications = async () => {
@@ -101,11 +102,20 @@ export default function RootLayout() {
       handleDeepLink(event.url);
     });
 
+    // AppState listener — lock when app goes to background (native only)
+    const appStateSubscription = AppState.addEventListener('change', (nextState) => {
+      if (appState.current.match(/active/) && nextState.match(/inactive|background/)) {
+        lock();
+      }
+      appState.current = nextState;
+    });
+
     return () => {
       if (notificationListener.current) {
         notificationListener.current();
       }
       linkingSubscription.remove();
+      appStateSubscription.remove();
     };
   }, []);
 
