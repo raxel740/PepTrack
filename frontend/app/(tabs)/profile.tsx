@@ -401,6 +401,25 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         </GlassCard>
 
+        {/* Insights Card */}
+        <TouchableOpacity
+          style={styles.insightsCard}
+          onPress={() => router.push('/insights' as any)}
+          activeOpacity={0.7}
+          data-testid="nav-insights"
+        >
+          <View style={styles.insightsRow}>
+            <View style={[styles.menuIcon, { backgroundColor: t.colors.accent + '15' }]}>
+              <Ionicons name="sparkles" size={18} color={t.colors.accent} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.insightsTitle}>Insights</Text>
+              <Text style={styles.insightsSubtitle}>Personalized analysis of your protocol</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={16} color={theme.colors.textMuted} />
+          </View>
+        </TouchableOpacity>
+
         {/* Account Section */}
         <View style={styles.sectionHeader}>
           <View style={[styles.sectionIcon, { backgroundColor: theme.colors.textSecondary + '15' }]}>
