@@ -6,13 +6,21 @@ from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, EmailStr
 from typing import List, Optional, Dict, Any
 import uuid
 from datetime import datetime, timedelta
 import bcrypt
 import jwt
 import httpx
+
+# Import models from separate file
+from models import (
+    UserCreate, UserLogin, UserProfile, UserUpdate, OnboardingData,
+    ProfilePictureUpdate, TokenResponse, Peptide, ProtocolPeptide,
+    Protocol, ProtocolCreate, DoseLog, DoseLogCreate, FriendRequest,
+    Motivation, MotivationCreate, FavoritePeptide, Vial, VialCreate,
+    VialUpdate, StackPeptide, Stack, StackCreate, StackUpdate, CostSummary,
+)
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
