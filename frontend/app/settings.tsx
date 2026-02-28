@@ -230,6 +230,48 @@ export default function SettingsScreen() {
     ]);
   };
 
+  const handlePasscodeToggle = () => {
+    setPasscodeError('');
+    if (passcodeEnabled) {
+      // Disabling: verify current passcode first
+      setPasscodeMode('verify');
+      setShowPasscodeModal(true);
+    } else {
+      // Enabling: setup new passcode
+      setPasscodeMode('setup');
+      setShowPasscodeModal(true);
+    }
+  };
+
+  const handlePasscodeComplete = async (pin: string) => {
+    setPasscodeError('');
+
+    if (passcodeMode === 'setup') {
+      setTempPin(pin);
+      setPasscodeMode('confirm');
+    } else if (passcodeMode === 'confirm') {
+      if (pin === tempPin) {
+        await enablePasscode(pin);
+        setShowPasscodeModal(false);
+        setTempPin('');
+        Alert.alert('Passcode Enabled', 'Your app is now protected with a 4-digit passcode.');
+      } else {
+        setPasscodeError('Passcodes do not match. Try again.');
+        setPasscodeMode('setup');
+        setTempPin('');
+      }
+    } else if (passcodeMode === 'verify') {
+      const valid = await verifyPasscode(pin);
+      if (valid) {
+        await disablePasscode();
+        setShowPasscodeModal(false);
+        Alert.alert('Passcode Disabled', 'Passcode lock has been removed.');
+      } else {
+        setPasscodeError('Incorrect passcode');
+      }
+    }
+  };
+
   const currentPreset = THEME_PRESETS.find(p => p.id === activePresetId) || THEME_PRESETS[0];
 
   return (
