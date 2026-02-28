@@ -852,4 +852,29 @@ const styles = StyleSheet.create({
     textAlign: 'right',
     marginTop: 8,
   },
+
+  // Insights Card
+  insightsCard: {
+    backgroundColor: theme.colors.glass,
+    borderWidth: 1,
+    borderColor: theme.colors.glassBorder,
+    borderRadius: 4,
+    padding: 16,
+    marginTop: 12,
+  },
+  insightsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  insightsTitle: {
+    color: theme.colors.text,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  insightsSubtitle: {
+    color: theme.colors.textSecondary,
+    fontSize: 11,
+    marginTop: 2,
+  },
 });
