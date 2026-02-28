@@ -17,7 +17,7 @@ import os
 import uuid
 
 # Base URL from environment
-BASE_URL = os.environ.get('EXPO_PUBLIC_BACKEND_URL', 'https://dose-tracker-staging-1.preview.emergentagent.com')
+BASE_URL = os.environ.get('EXPO_PUBLIC_BACKEND_URL', 'https://stack-sync-2.preview.emergentagent.com')
 
 # Test user credentials
 TEST_EMAIL = f"test_inventory_{uuid.uuid4().hex[:8]}@test.com"

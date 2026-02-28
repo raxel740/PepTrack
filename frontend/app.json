@@ -10,7 +10,7 @@
     "newArchEnabled": true,
     "owner": "axelzammit",
     "updates": {
-      "url": "https://dose-tracker-staging-1.preview.emergentagent.com"
+      "url": "https://stack-sync-2.preview.emergentagent.com"
     },
     "runtimeVersion": {
       "policy": "sdkVersion"
