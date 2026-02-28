@@ -581,6 +581,24 @@ export default function SettingsScreen() {
           </View>
         </ScrollView>
       </Animated.View>
+
+      {/* Passcode Setup/Verify Modal */}
+      <Modal
+        visible={showPasscodeModal}
+        animationType="slide"
+        presentationStyle="fullScreen"
+      >
+        <PasscodePad
+          mode={passcodeMode}
+          onComplete={handlePasscodeComplete}
+          onCancel={() => {
+            setShowPasscodeModal(false);
+            setTempPin('');
+            setPasscodeError('');
+          }}
+          error={passcodeError}
+        />
+      </Modal>
     </SafeAreaView>
   );
 }
