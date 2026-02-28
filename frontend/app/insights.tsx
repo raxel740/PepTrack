@@ -47,6 +47,8 @@ export default function InsightsScreen() {
       const data = await insightsAPI.get();
       setInsights(data.insights || []);
       setGeneratedAt(data.generated_at || '');
+      setSource(data.source || 'rule-based');
+      setAdherencePct(data.adherence_pct || 0);
     } catch (error) {
       console.error('Failed to load insights:', error);
     } finally {
