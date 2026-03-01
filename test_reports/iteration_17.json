@@ -1,0 +1,96 @@
+{
+  "summary": "Iteration 17 - Calculator UI Redesign Testing Complete. All 11 features verified working correctly. The calculator page has been successfully redesigned with card-based layout, numbered step indicators, and improved visual hierarchy. All calculation logic remains identical and correct.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_results": {
+    "calculator_page_loads": {
+      "compound_selector_card": "PASS - SELECT COMPOUND with 'Tap to choose...' visible",
+      "reconstitution_card": "PASS - Step 1 card with vial/BAC inputs",
+      "dosage_card": "PASS - Step 2 card with concentration/dose inputs"
+    },
+    "vial_size_chips": {
+      "chip_display": "PASS - All 9 sizes visible (1, 2, 5, 10, 15, 20, 30, 50, 100, Other)",
+      "chip_selection": "PASS - Clicking 10mg highlights it green, deselects 5mg",
+      "default_selection": "PASS - 5mg selected by default"
+    },
+    "bac_water_chips": {
+      "chip_display": "PASS - All volumes visible (0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 10, Other)",
+      "chip_selection": "PASS - Clicking 3mL highlights it green, deselects 2mL",
+      "default_selection": "PASS - 2mL selected by default"
+    },
+    "concentration_calculation": {
+      "default_calculation": "PASS - 5mg/2mL = 2500.0 mcg/mL displayed correctly",
+      "dynamic_update": "PASS - 10mg/3mL = 3333.3 mcg/mL after chip changes",
+      "formula_correct": "PASS - vialSize * 1000 / bacVolume"
+    },
+    "desired_dose_input": {
+      "accepts_numeric": "PASS - Input accepts '500' value",
+      "placeholder": "PASS - Shows 'Enter dose in mcg' placeholder"
+    },
+    "syringe_size_toggle": {
+      "both_options_visible": "PASS - 0.5mL (Insulin) and 1mL (Standard) visible",
+      "toggle_works": "PASS - Clicking toggles between sizes",
+      "default_selection": "PASS - 0.5mL selected by default"
+    },
+    "result_card": {
+      "appears_when_set": "PASS - Step 3 'Your Draw Amount' card appears when dose entered",
+      "draw_calculation": "PASS - 500mcg / 2500mcg/mL = 0.200mL displayed",
+      "units_displayed": "PASS - Shows Units and Microlitres values",
+      "syringe_visual": "PASS - Syringe visual component with fill percentage"
+    },
+    "compound_modal": {
+      "opens_on_tap": "PASS - Modal opens when tapping compound selector",
+      "search_input": "PASS - Search input visible in modal header",
+      "peptide_list": "PASS - Peptides listed with name, category, dose range"
+    },
+    "filter_tabs": {
+      "all_filter": "PASS - Shows both Peptides and Oil-Based sections",
+      "peptides_filter": "PASS - Filters to show only peptides",
+      "oil_based_filter": "PASS - Filters to show only Oil-Based Injectables"
+    },
+    "step_badges": {
+      "reconstitution_badge": "PASS - Step badge '1' visible on Reconstitution card",
+      "dosage_badge": "PASS - Step badge '2' visible on Dosage card",
+      "result_badge": "PASS - Step badge '3' visible on result card"
+    }
+  },
+  "calculation_verification": {
+    "concentration_formula": "vialSize * 1000 / bacVolume (mcg/mL)",
+    "draw_formula": "desiredDose / concentration (mL)",
+    "test_case_1": "5mg vial, 2mL BAC = 2500 mcg/mL; 500mcg dose = 0.200mL ✓",
+    "test_case_2": "10mg vial, 3mL BAC = 3333.3 mcg/mL ✓"
+  },
+  "test_report_links": [
+    "/app/test_reports/iteration_17.json"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Card-based layout properly implemented with consistent styling",
+    "Step badges (1, 2, 3) correctly numbered for Reconstitution, Dosage, Result",
+    "Concentration output shows helpful helper text (0.01 mL = X mcg)",
+    "Filter tabs in modal work correctly for All/Peptides/Oil-Based",
+    "All data-testid attributes present for key elements (vial-size-X, bac-volume-X, syringe-size-X)"
+  ],
+  "updated_files": [],
+  "success_rate": {
+    "backend": "N/A - frontend only testing",
+    "frontend": "100% (all 11 features tested and passed)"
+  },
+  "test_credentials": {
+    "email": "testuser@test.com",
+    "password": "password123",
+    "auth_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiZjQxZjJkYTUtMTc4Yy00YzVmLWE0NzMtYWE5MDUyMTZlY2U5IiwiZXhwIjoxNzcyOTcwMDcwfQ.rnoSWSxQXGXNkNBK1q1RUzyc99gIOxj9BvNDyXDGNHk"
+  },
+  "seed_data_creation": "None - used existing peptides data",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Iteration 17 tested the calculator UI redesign. All features work correctly: card-based layout, numbered step badges (1=Reconstitution, 2=Dosage, 3=Result), vial/BAC chip selection, concentration calculation, dose input, syringe toggle, result card with draw amount, compound modal with filter tabs. The app is an Expo/React Native Web app - use JS evaluate for clicking TouchableOpacity elements. Set auth_token in localStorage before testing.",
+  "mocked_api_note": "None - all APIs are live"
+}
