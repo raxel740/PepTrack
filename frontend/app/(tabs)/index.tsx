@@ -365,18 +365,18 @@ export default function CalculatorScreen() {
 
             {/* Category Quick Filters */}
             <View style={s.filterTabs}>
-              <View style={[s.filterTab, s.filterTabActive]}>
-                <Ionicons name="apps" size={12} color="#000" />
-                <Text style={[s.filterTabText, s.filterTabTextActive]}>All</Text>
-              </View>
-              <View style={s.filterTab}>
-                <Ionicons name="flask-outline" size={12} color="#666" />
-                <Text style={s.filterTabText}>Peptides</Text>
-              </View>
-              <View style={s.filterTab}>
-                <Ionicons name="fitness-outline" size={12} color={theme.colors.warning} />
-                <Text style={[s.filterTabText, { color: theme.colors.warning }]}>Oil-Based</Text>
-              </View>
+              <TouchableOpacity style={[s.filterTab, compoundFilter === 'all' && s.filterTabActive]} onPress={() => setCompoundFilter('all')} data-testid="filter-all">
+                <Ionicons name="apps" size={12} color={compoundFilter === 'all' ? '#000' : '#666'} />
+                <Text style={[s.filterTabText, compoundFilter === 'all' && s.filterTabTextActive]}>All</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={[s.filterTab, compoundFilter === 'peptides' && s.filterTabActive]} onPress={() => setCompoundFilter('peptides')} data-testid="filter-peptides">
+                <Ionicons name="flask-outline" size={12} color={compoundFilter === 'peptides' ? '#000' : '#666'} />
+                <Text style={[s.filterTabText, compoundFilter === 'peptides' && s.filterTabTextActive]}>Peptides</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={[s.filterTab, compoundFilter === 'oil' && s.filterTabActive]} onPress={() => setCompoundFilter('oil')} data-testid="filter-oil">
+                <Ionicons name="fitness-outline" size={12} color={compoundFilter === 'oil' ? '#000' : theme.colors.warning} />
+                <Text style={[s.filterTabText, compoundFilter === 'oil' && (s.filterTabTextActive), compoundFilter !== 'oil' && { color: theme.colors.warning }]}>Oil-Based</Text>
+              </TouchableOpacity>
             </View>
 
             <SectionList
