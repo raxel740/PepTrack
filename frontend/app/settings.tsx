@@ -389,6 +389,78 @@ export default function SettingsScreen() {
             </View>
           </View>
 
+          {/* SUBSCRIPTION SECTION */}
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <View style={[styles.sectionIcon, { backgroundColor: '#9C27B0' + '15' }]}>
+                <Ionicons name="diamond" size={14} color="#9C27B0" />
+              </View>
+              <Text style={styles.sectionTitle}>SUBSCRIPTION</Text>
+            </View>
+
+            <View style={styles.glassCard}>
+              <TouchableOpacity
+                style={styles.settingRow}
+                onPress={subStatus === 'active' ? undefined : purchaseSubscription}
+                activeOpacity={subStatus === 'active' ? 1 : 0.7}
+                data-testid="manage-subscription"
+              >
+                <View style={[styles.settingIconBox, { backgroundColor: '#9C27B0' + '15' }]}>
+                  <Ionicons name={subStatus === 'active' ? 'checkmark-circle' : 'diamond'} size={18} color="#9C27B0" />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.settingLabel}>PepTrack Pro</Text>
+                  <Text style={styles.settingDescription}>
+                    {subStatus === 'active' ? 'Active subscription' : '3.99/mo — Unlock all features'}
+                  </Text>
+                </View>
+                {subStatus !== 'active' && <Ionicons name="chevron-forward" size={16} color={theme.colors.textMuted} />}
+              </TouchableOpacity>
+              {subStatus !== 'active' && (
+                <TouchableOpacity style={[styles.settingRow, styles.settingRowLast]} onPress={restorePurchase} data-testid="restore-purchase">
+                  <View style={[styles.settingIconBox, { backgroundColor: theme.colors.info + '15' }]}>
+                    <Ionicons name="refresh" size={18} color={theme.colors.info} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.settingLabel}>Restore Purchase</Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={16} color={theme.colors.textMuted} />
+                </TouchableOpacity>
+              )}
+            </View>
+          </View>
+
+          {/* GENERAL SECTION */}
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <View style={[styles.sectionIcon, { backgroundColor: theme.colors.info + '15' }]}>
+                <Ionicons name="information-circle" size={14} color={theme.colors.info} />
+              </View>
+              <Text style={styles.sectionTitle}>GENERAL</Text>
+            </View>
+
+            <View style={styles.glassCard}>
+              <TouchableOpacity
+                style={[styles.settingRow, styles.settingRowLast]}
+                onPress={async () => {
+                  await AsyncStorage.removeItem('peptrack_onboarding_complete');
+                  router.push('/onboarding');
+                }}
+                activeOpacity={0.7}
+                data-testid="replay-guide"
+              >
+                <View style={[styles.settingIconBox, { backgroundColor: theme.colors.info + '15' }]}>
+                  <Ionicons name="play-circle" size={18} color={theme.colors.info} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.settingLabel}>Replay Intro Guide</Text>
+                  <Text style={styles.settingDescription}>View the welcome walkthrough again</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={16} color={theme.colors.textMuted} />
+              </TouchableOpacity>
+            </View>
+          </View>
+
           {/* WIDGET & REMINDERS SECTION */}
           {Platform.OS === 'ios' && (
             <View style={styles.section}>
