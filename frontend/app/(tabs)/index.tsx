@@ -90,9 +90,19 @@ export default function CalculatorScreen() {
     });
   }, [peptides, user]);
 
-  const filteredPeptides = peptideSearch
-    ? sortedPeptides.filter(p => p.name.toLowerCase().includes(peptideSearch.toLowerCase()) || p.category.toLowerCase().includes(peptideSearch.toLowerCase()))
-    : sortedPeptides;
+  const filteredPeptides = useMemo(() => {
+    let result = sortedPeptides;
+    if (peptideSearch) {
+      const q = peptideSearch.toLowerCase();
+      result = result.filter(p => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
+    }
+    if (compoundFilter === 'peptides') {
+      result = result.filter(p => p.category !== 'Oil-Based Injectable');
+    } else if (compoundFilter === 'oil') {
+      result = result.filter(p => p.category === 'Oil-Based Injectable');
+    }
+    return result;
+  }, [sortedPeptides, peptideSearch, compoundFilter]);
 
   const modalSections = useMemo(() => {
     const regular = filteredPeptides.filter(p => p.category !== 'Oil-Based Injectable');
