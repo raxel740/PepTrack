@@ -19,6 +19,7 @@ import { theme, useTheme } from '../src/utils/theme';
 import { useAuthStore } from '../src/store/authStore';
 import { useThemeStore, THEME_PRESETS } from '../src/store/themeStore';
 import { usePasscodeStore } from '../src/store/passcodeStore';
+import { useSubscriptionStore } from '../src/store/subscriptionStore';
 import { PasscodePad } from '../src/components/PasscodePad';
 import { 
   getScheduledNotifications, 
