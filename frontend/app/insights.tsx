@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
   infoBanner: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 10,
     backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder,
-    padding: 14, borderRadius: 4, marginBottom: 8,
+    padding: 14, borderRadius: 12, marginBottom: 8,
   },
   infoText: { flex: 1, color: theme.colors.textSecondary, fontSize: 12, lineHeight: 18 },
   generatedAt: { color: theme.colors.textMuted, fontSize: 11, textAlign: 'right', marginBottom: 16 },
@@ -178,11 +178,11 @@ const styles = StyleSheet.create({
   emptyTitle: { color: theme.colors.text, fontSize: 18, fontWeight: '600', marginTop: 16 },
   emptySubtitle: { color: theme.colors.textSecondary, fontSize: 14, marginTop: 8, textAlign: 'center', paddingHorizontal: 32 },
   insightCard: {
-    borderWidth: 1, borderRadius: 4, padding: 16, marginBottom: 12,
+    borderWidth: 1, borderRadius: 12, padding: 16, marginBottom: 12,
   },
   insightHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
-  insightIconBox: { width: 36, height: 36, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
-  typeBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4 },
+  insightIconBox: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  typeBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 12 },
   typeText: { fontSize: 9, fontWeight: '700', letterSpacing: 1 },
   insightTitle: { color: theme.colors.text, fontSize: 16, fontWeight: '600', marginBottom: 6 },
   insightMessage: { color: theme.colors.textSecondary, fontSize: 13, lineHeight: 20 },

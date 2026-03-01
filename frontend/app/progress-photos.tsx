@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.glass,
     borderWidth: 1,
     borderColor: theme.colors.glassBorder,
-    borderRadius: 4,
+    borderRadius: 12,
     padding: 20,
     marginBottom: 24,
   },
@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
   photoContainer: {
     width: PHOTO_SIZE,
     height: PHOTO_SIZE,
-    borderRadius: 4,
+    borderRadius: 12,
     overflow: 'hidden',
     backgroundColor: theme.colors.glass,
   },
@@ -305,7 +305,7 @@ const styles = StyleSheet.create({
   modalImage: {
     width: width - 32,
     height: width - 32,
-    borderRadius: 4,
+    borderRadius: 12,
   },
   modalInfo: {
     marginTop: 20,

@@ -705,7 +705,7 @@ const styles = StyleSheet.create({
   dowItem: { alignItems: 'center', flex: 1 },
   dowBar: {
     width: 28,
-    borderRadius: 4,
+    borderRadius: 14,
     minHeight: 4,
   },
   dowLabel: {
@@ -743,7 +743,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 8,
     backgroundColor: theme.colors.cardElevated,
-    borderRadius: 4,
+    borderRadius: 14,
     marginHorizontal: 8,
     overflow: 'hidden',
   },

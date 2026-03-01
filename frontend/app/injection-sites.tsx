@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,230,118,0.08)',
     borderWidth: 1,
     borderColor: 'rgba(0,230,118,0.2)',
-    borderRadius: 4,
+    borderRadius: 12,
     padding: 16,
     marginBottom: 16,
   },
@@ -319,7 +319,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.glassBorder,
     padding: 14,
-    borderRadius: 4,
+    borderRadius: 12,
     marginBottom: 20,
   },
   infoText: {
@@ -337,7 +337,7 @@ const styles = StyleSheet.create({
   areaTab: {
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 4,
+    borderRadius: 12,
     backgroundColor: theme.colors.glass,
     borderWidth: 1,
     borderColor: theme.colors.glassBorder,
@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.glass,
     borderWidth: 1,
     borderColor: theme.colors.glassBorder,
-    borderRadius: 4,
+    borderRadius: 12,
     padding: 14,
   },
   siteCardRecommended: {
@@ -381,7 +381,7 @@ const styles = StyleSheet.create({
   statusDot: {
     width: 8,
     height: 8,
-    borderRadius: 4,
+    borderRadius: 12,
   },
   statusText: {
     color: theme.colors.textSecondary,
@@ -414,7 +414,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     paddingHorizontal: 8,
     backgroundColor: 'rgba(255,193,7,0.1)',
-    borderRadius: 4,
+    borderRadius: 12,
     alignSelf: 'flex-start',
   },
   recommendedBadgeText: {
