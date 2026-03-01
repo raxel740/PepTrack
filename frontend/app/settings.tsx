@@ -405,7 +405,7 @@ export default function SettingsScreen() {
                 activeOpacity={subStatus === 'active' ? 1 : 0.7}
                 data-testid="manage-subscription"
               >
-                <View style={[styles.settingIconBox, { backgroundColor: '#9C27B0' + '15' }]}>
+                <View style={styles.settingIconBox}>
                   <Ionicons name={subStatus === 'active' ? 'checkmark-circle' : 'diamond'} size={18} color="#9C27B0" />
                 </View>
                 <View style={{ flex: 1 }}>
@@ -418,7 +418,7 @@ export default function SettingsScreen() {
               </TouchableOpacity>
               {subStatus !== 'active' && (
                 <TouchableOpacity style={[styles.settingRow, styles.settingRowLast]} onPress={restorePurchase} data-testid="restore-purchase">
-                  <View style={[styles.settingIconBox, { backgroundColor: theme.colors.info + '15' }]}>
+                  <View style={styles.settingIconBox}>
                     <Ionicons name="refresh" size={18} color={theme.colors.info} />
                   </View>
                   <View style={{ flex: 1 }}>
@@ -449,7 +449,7 @@ export default function SettingsScreen() {
                 activeOpacity={0.7}
                 data-testid="replay-guide"
               >
-                <View style={[styles.settingIconBox, { backgroundColor: theme.colors.info + '15' }]}>
+                <View style={styles.settingIconBox}>
                   <Ionicons name="play-circle" size={18} color={theme.colors.info} />
                 </View>
                 <View style={{ flex: 1 }}>
