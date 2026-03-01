@@ -469,7 +469,7 @@ const s = StyleSheet.create({
     backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder,
     padding: 16, marginBottom: 8, borderRadius: 14,
   },
-  selectorIcon: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,230,118,0.08)', borderRadius: 0 },
+  selectorIcon: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,230,118,0.08)', borderRadius: 8 },
   selectorLabel: { color: '#555', fontSize: 10, fontWeight: '700', letterSpacing: 1.5 },
   selectorValue: { color: '#fff', fontSize: 15, fontWeight: '500', marginTop: 1 },
 
@@ -481,7 +481,7 @@ const s = StyleSheet.create({
 
   // Section bars — minimal line accent
   sectionBar: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 16, marginTop: 8 },
-  sectionAccent: { width: 3, height: 14, borderRadius: 0 },
+  sectionAccent: { width: 3, height: 14, borderRadius: 2 },
   sectionTitle: { color: '#666', fontSize: 11, fontWeight: '700', letterSpacing: 2 },
 
   // Fields
@@ -547,21 +547,16 @@ const s = StyleSheet.create({
   modalHeadLeft: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   modalIconBox: { 
     width: 36, height: 36, alignItems: 'center', justifyContent: 'center', 
-    backgroundColor: 'rgba(0,230,118,0.1)', borderRadius: 0,
-  },
-  modalTitle: { color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 0.3 },
+    backgroundColor: 'rgba(0,230,118,0.1)', borderRadius: 10, { color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 0.3 },
   modalSubtitle: { color: '#555', fontSize: 11, marginTop: 2 },
   modalCloseBtn: { 
     width: 32, height: 32, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 0,
-  },
-  
-  // Enhanced Search
+    backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 10,
   modalSearchContainer: { padding: 12, paddingTop: 8 },
   modalSearch: { 
     flexDirection: 'row', alignItems: 'center', gap: 10, 
     backgroundColor: 'rgba(255,255,255,0.03)', paddingHorizontal: 14, 
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', borderRadius: 0,
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', borderRadius: 12,
   },
   modalSearchInput: { flex: 1, padding: 12, color: '#fff', fontSize: 14 },
   searchClear: { padding: 4 },
@@ -575,7 +570,7 @@ const s = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 6,
     paddingHorizontal: 12, paddingVertical: 7,
     backgroundColor: 'rgba(255,255,255,0.03)', 
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', borderRadius: 0,
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', borderRadius: 10,
   },
   filterTabActive: {
     backgroundColor: theme.colors.accent, borderColor: theme.colors.accent,
@@ -591,14 +586,12 @@ const s = StyleSheet.create({
   oilSectionHead: { borderTopWidth: 1, borderTopColor: 'rgba(255,184,0,0.12)' },
   sectionIconSmall: {
     width: 22, height: 22, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: 'rgba(0,230,118,0.1)', borderRadius: 0,
+    backgroundColor: 'rgba(0,230,118,0.1)', borderRadius: 8,
   },
   modalSectionHeadText: { color: theme.colors.accent, fontSize: 10, fontWeight: '700', letterSpacing: 1.5 },
   sectionBadge: {
     marginLeft: 'auto', paddingHorizontal: 8, paddingVertical: 2,
-    backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 0,
-  },
-  sectionBadgeText: { color: '#555', fontSize: 10, fontWeight: '600' },
+    backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 8, { color: '#555', fontSize: 10, fontWeight: '600' },
   
   // Modal Items
   modalItem: { 
@@ -609,7 +602,7 @@ const s = StyleSheet.create({
   modalItemActive: { backgroundColor: 'rgba(0,230,118,0.04)' },
   itemIndicator: { 
     width: 3, height: 32, backgroundColor: 'transparent', 
-    marginRight: 12, borderRadius: 0,
+    marginRight: 12, borderRadius: 2,
   },
   itemContent: { flex: 1 },
   itemNameRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -617,7 +610,7 @@ const s = StyleSheet.create({
   statusBadge: {
     paddingHorizontal: 6, paddingVertical: 2,
     backgroundColor: 'rgba(0,230,118,0.1)', 
-    borderWidth: 1, borderColor: 'rgba(0,230,118,0.2)', borderRadius: 0,
+    borderWidth: 1, borderColor: 'rgba(0,230,118,0.2)', borderRadius: 8,
   },
   statusBadgeText: { color: theme.colors.accent, fontSize: 8, fontWeight: '700', letterSpacing: 0.5 },
   itemMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
