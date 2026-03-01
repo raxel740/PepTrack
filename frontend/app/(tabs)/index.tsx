@@ -624,11 +624,11 @@ const s = StyleSheet.create({
     padding: 18, margin: 12, marginTop: 4,
     backgroundColor: 'rgba(0,230,118,0.04)', 
     borderWidth: 1, borderColor: 'rgba(0,230,118,0.1)', 
-    borderStyle: 'dashed', borderRadius: 0,
+    borderStyle: 'dashed', borderRadius: 14,
   },
   footerIconBox: {
     width: 32, height: 32, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: 'rgba(0,230,118,0.1)', borderRadius: 0,
+    backgroundColor: 'rgba(0,230,118,0.1)', borderRadius: 8,
   },
   footerLinkTitle: { color: theme.colors.accent, fontSize: 13, fontWeight: '600' },
   footerLinkSub: { color: '#444', fontSize: 11, marginTop: 2 },
