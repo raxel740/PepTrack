@@ -318,6 +318,6 @@ const styles = StyleSheet.create({
   peptideRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
   peptideName: { color: theme.colors.text, fontSize: 14, fontWeight: '500' },
   peptideCategory: { color: theme.colors.textMuted, fontSize: 11, marginTop: 2 },
-  pepChip: { borderWidth: 1, borderColor: theme.colors.border, borderRadius: 4, paddingHorizontal: 10, paddingVertical: 4 },
+  pepChip: { borderWidth: 1, borderColor: theme.colors.border, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4 },
   pepChipText: { color: theme.colors.textSecondary, fontSize: 11, fontWeight: '600' },
 });
