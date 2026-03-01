@@ -5,59 +5,28 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
 
 ## Tech Stack
 - **Frontend**: React Native, Expo, Expo Router, TypeScript, Zustand
-- **Backend**: Python, FastAPI, emergentintegrations (GPT-5.2 via Emergent LLM key)
+- **Backend**: Python, FastAPI, emergentintegrations (GPT-5.2)
 - **Database**: MongoDB (motor async driver)
-- **UI**: Dark theme with green accent, glassmorphism, 4px border-radius (12px on auth inputs)
-- **Native**: SwiftUI widgets, expo-apple-targets
+- **Payments**: Apple In-App Purchase (StoreKit via react-native-iap)
+- **UI**: Dark theme, green accent, glassmorphism, 4px border-radius (12px on auth)
 
-## Architecture
-```
-/app
-├── backend/
-│   ├── .env                # MONGO_URL, DB_NAME, EMERGENT_LLM_KEY
-│   ├── models.py           # Extracted Pydantic models
-│   ├── requirements.txt
-│   └── server.py           # FastAPI app (routes + helpers + AI insights)
-├── frontend/
-│   ├── app/
-│   │   ├── (tabs)/         # Main tab screens (6 tabs)
-│   │   ├── auth/            # Login, Register, Callbacks
-│   │   ├── insights.tsx     # AI Insights screen with adherence circle
-│   │   ├── bloodwork.tsx, injection-sites.tsx, side-effects.tsx, progress-photos.tsx
-│   │   └── settings.tsx     # Includes SECURITY section with passcode lock
-│   ├── src/
-│   │   ├── components/
-│   │   │   └── PasscodePad.tsx  # 4-digit PIN entry component
-│   │   ├── services/        # API, widgetSync, healthService, weeklySummary
-│   │   ├── store/
-│   │   │   └── passcodeStore.ts # Zustand passcode state management
-│   │   └── utils/           # Theme, animations
-│   └── widgets/
-│       ├── PepTrackWidget.swift   # Versatile SwiftUI widgets (all families)
-│       └── expo-target.config.js
-└── memory/
-    └── PRD.md
-```
-
-## Core Features (Implemented)
+## Core Features (All Implemented)
 1. **Authentication**: JWT + Google OAuth + Apple Sign-In
 2. **Calculators**: Reconstitution + Dosage with visual syringe
-3. **Protocol Management**: Create/edit protocols with peptide schedules
+3. **Protocol Management**: Protocols with peptide schedules
 4. **Dose Logging**: With optional photo capture
-5. **Analytics**: Charts, adherence stats, shareable progress cards
-6. **Social Features**: Friends, activity feed, motivations, leaderboard
-7. **Peptide Database**: 40+ peptides with info cards
+5. **Analytics**: Charts, adherence, shareable progress cards
+6. **Social**: Friends, motivations, leaderboard
+7. **Peptide Database**: 40+ peptides with filterable categories (All/Peptides/Oil-Based)
 8. **Inventory**: Vial tracking with cost analysis
 9. **Stacking Presets**: Peptide combinations
-10. **AI-Powered Insights**: GPT-5.2 via Emergent LLM key with rule-based fallback
+10. **AI-Powered Insights**: GPT-5.2 with rule-based fallback
 11. **Tracking**: Side Effects, Blood Work, Injection Sites, Progress Photos
 12. **Health Integration**: Apple Health / Google Fit (native only)
-13. **Weekly Summary**: Configurable notifications (native only)
-14. **iOS Widgets**: Versatile home + lock screen widgets
-    - Home Screen: Small (next dose), Medium (schedule), Large (weekly chart + schedule)
-    - Lock Screen: Circular (adherence %), Rectangular (next dose / weekly chart), Inline (streak / adherence)
-15. **Passcode Lock**: 4-digit PIN in Settings > Security
-16. **Backend Models Extracted**: `models.py` for cleaner architecture
+13. **iOS Widgets**: Versatile home + lock screen (6 widget families)
+14. **Passcode Lock**: 4-digit PIN, auto-show on mount
+15. **Subscription**: Apple In-App Purchase, $3.99/month
+16. **Onboarding**: 4-step guide (Welcome -> Features -> Subscription -> Peptide Selection)
 
 ## Key API Endpoints
 - Auth: `/api/auth/login`, `/api/auth/register`, `/api/auth/me`
@@ -65,49 +34,50 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
 - Analytics: `/api/analytics/dose-history`, `/api/analytics/share-card`
 - Social: `/api/users/{id}/friends`, `/api/friend-requests`, `/api/motivations`
 - Tracking: `/api/side-effects`, `/api/bloodwork`, `/api/injection-sites`, `/api/progress-photos`
-- **Insights**: `/api/insights` (AI-powered with rule-based fallback, returns adherence_pct + source)
-- **Widget Data**: `/api/widget/data` (enhanced with adherence_pct, weekly_adherence array)
+- Insights: `/api/insights` (AI + rule-based fallback)
+- Widget Data: `/api/widget/data` (adherence, weekly, schedule)
 - Inventory: `/api/vials`, `/api/stacks`
 
 ## Test Credentials
 - testuser@test.com / password123
-- testuser2 (same password)
 
 ## Implementation History
 
 ### Feb 28, 2026 - Session 1
-- Curved border-radius (12px) on login/register inputs and buttons
-- TRACKING section added to Profile with navigation to all tracking screens
-- Insights screen created, backend models extracted
-- Social page button contrast improved
+- Curved border-radius on auth inputs, tracking section in Profile
+- Insights screen, backend model extraction, social button contrast fix
 
 ### Feb 28, 2026 - Session 2
-- **Passcode Lock Feature**: Full 4-digit PIN with setup/verify/lock flows
-- **AI-Powered Insights**: GPT-5.2 integration via emergentintegrations library
-  - Gathers user context: adherence, side effects, injection sites, blood work
-  - Falls back to comprehensive rule-based insights when AI unavailable
-  - Frontend shows adherence circle with % + source label
-- **Versatile iOS Widgets**: Complete SwiftUI implementation
-  - Home Screen: Small, Medium, Large with next dose, schedule, weekly chart
-  - Lock Screen: Circular, Rectangular, Inline with adherence, streak, countdown
-  - Rectangular and Inline alternate content every 30 minutes
-- **Enhanced Widget Data API**: Now includes adherence_pct and weekly_adherence array
-- **Widget Sync Service**: Updated to pass full data payload to native widgets
+- Passcode Lock (4-digit PIN, setup/verify/lock)
+- AI-Powered Insights (GPT-5.2 via emergentintegrations, rule-based fallback)
+- Versatile iOS Widgets (Small/Medium/Large home + Circular/Rectangular/Inline lock screen)
+- Enhanced Widget Data API (adherence_pct, weekly_adherence)
+
+### Mar 1, 2026 - Session 3
+- **Apple In-App Subscription**: $3.99/month via StoreKit (simulated on web)
+  - Subscription store (Zustand + AsyncStorage)
+  - SUBSCRIPTION section in Settings with Pro status and Restore Purchase
+- **Rebuilt Onboarding**: 4-step guide with animated transitions
+  - Step 1: Welcome with feature highlights
+  - Step 2: Feature overview (6 features)
+  - Step 3: Subscription offer ($3.99/mo) with Apple Pay
+  - Step 4: Peptide selection (Using/Interested chips)
+- **Replay Guide**: Button in Settings > GENERAL to replay onboarding
+- **Compound Filter Tabs**: Made All/Peptides/Oil-Based clickable with proper filtering
+  - Peptides tab: filters out Oil-Based Injectable category
+  - Oil-Based tab: shows only Oil-Based Injectable category
+- **Keyboard Fix**: Removed autoFocus from all text inputs (profile, protocol, search)
+- **Passcode Lock**: PIN pad auto-shows on mount (no keyboard needed)
 
 ### Testing Summary
-- Iteration 12: 100% (tracking features)
-- Iteration 13: 100% (insights, refactor, social)
+- Iteration 12-13: 100% (tracking, insights, refactor)
 - Iteration 14: 100% (passcode lock)
-- Iteration 15: Backend 100% (17/17), Frontend verified via screenshots
-
-## AI Integration Notes
-- **LLM Key**: Emergent LLM key (`EMERGENT_LLM_KEY` in backend/.env)
-- **Model**: OpenAI GPT-5.2 via emergentintegrations library
-- **Status**: Key currently inactive (needs balance). Rule-based fallback works perfectly.
-- **To activate**: Go to Profile -> Universal Key -> Add Balance
+- Iteration 15: 100% backend (AI insights, widget data)
+- Iteration 16: 100% frontend (filter tabs, onboarding, subscription, replay, autoFocus)
 
 ## Remaining Backlog
-- **P2**: Further backend refactoring (split routes into separate files)
-- **P3**: App deployment to App Store / Google Play
-- **P3**: Fix ngrok tunnel issue (deprioritized by user)
-- **P3**: Frontend protocol/index.tsx decomposition (600+ lines)
+- **P2**: Further backend route splitting (server.py ~3100 lines)
+- **P2**: Activate Emergent LLM key for live AI insights
+- **P3**: App Store / Google Play deployment
+- **P3**: Frontend protocol/index.tsx decomposition
+- **P3**: Fix ngrok tunnel for mobile testing
