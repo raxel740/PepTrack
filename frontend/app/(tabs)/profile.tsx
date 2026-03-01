@@ -486,7 +486,6 @@ export default function ProfileScreen() {
               value={bioText}
               onChangeText={setBioText}
               maxLength={160}
-              autoFocus
             />
             <Text style={styles.charCount}>{bioText.length}/160</Text>
           </View>
@@ -513,7 +512,6 @@ export default function ProfileScreen() {
               value={nameText}
               onChangeText={setNameText}
               maxLength={30}
-              autoFocus
             />
           </View>
         </View>
