@@ -97,7 +97,7 @@ export default function InsightsScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={t.colors.accent} />}
       >
         {/* Adherence Summary */}
-        {adherencePct > 0 && (
+        {!loading && (
           <View style={styles.adherenceBanner} data-testid="adherence-banner">
             <View style={styles.adherenceCircle}>
               <Text style={styles.adherencePct}>{Math.round(adherencePct)}%</Text>
