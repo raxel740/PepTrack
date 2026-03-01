@@ -300,7 +300,7 @@ export default function SettingsScreen() {
           {/* NOTIFICATIONS SECTION */}
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <View style={[styles.sectionIcon, { backgroundColor: t.colors.accent + '15' }]}>
+              <View style={styles.sectionIcon}>
                 <Ionicons name="notifications" size={14} color={t.colors.accent} />
               </View>
               <Text style={styles.sectionTitle}>NOTIFICATIONS</Text>
@@ -369,7 +369,7 @@ export default function SettingsScreen() {
           {/* SECURITY SECTION */}
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <View style={[styles.sectionIcon, { backgroundColor: '#FF9800' + '15' }]}>
+              <View style={styles.sectionIcon}>
                 <Ionicons name="shield-checkmark" size={14} color="#FF9800" />
               </View>
               <Text style={styles.sectionTitle}>SECURITY</Text>
@@ -392,7 +392,7 @@ export default function SettingsScreen() {
           {/* SUBSCRIPTION SECTION */}
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <View style={[styles.sectionIcon, { backgroundColor: '#9C27B0' + '15' }]}>
+              <View style={styles.sectionIcon}>
                 <Ionicons name="diamond" size={14} color="#9C27B0" />
               </View>
               <Text style={styles.sectionTitle}>SUBSCRIPTION</Text>
@@ -433,7 +433,7 @@ export default function SettingsScreen() {
           {/* GENERAL SECTION */}
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <View style={[styles.sectionIcon, { backgroundColor: theme.colors.info + '15' }]}>
+              <View style={styles.sectionIcon}>
                 <Ionicons name="information-circle" size={14} color={theme.colors.info} />
               </View>
               <Text style={styles.sectionTitle}>GENERAL</Text>
@@ -465,7 +465,7 @@ export default function SettingsScreen() {
           {Platform.OS === 'ios' && (
             <View style={styles.section}>
               <View style={styles.sectionHeader}>
-                <View style={[styles.sectionIcon, { backgroundColor: t.colors.accent + '15' }]}>
+                <View style={styles.sectionIcon}>
                   <Ionicons name="apps" size={14} color={t.colors.accent} />
                 </View>
                 <Text style={styles.sectionTitle}>WIDGET & TIMER</Text>
@@ -491,7 +491,7 @@ export default function SettingsScreen() {
           {/* HEALTH & FITNESS SECTION */}
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <View style={[styles.sectionIcon, { backgroundColor: theme.colors.error + '15' }]}>
+              <View style={styles.sectionIcon}>
                 <Ionicons name="heart" size={14} color={theme.colors.error} />
               </View>
               <Text style={styles.sectionTitle}>HEALTH & FITNESS</Text>
@@ -517,7 +517,7 @@ export default function SettingsScreen() {
           {/* APPEARANCE SECTION */}
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <View style={[styles.sectionIcon, { backgroundColor: currentPreset.accent + '15' }]}>
+              <View style={styles.sectionIcon}>
                 <Ionicons name="color-palette" size={14} color={currentPreset.accent} />
               </View>
               <Text style={styles.sectionTitle}>APPEARANCE</Text>
@@ -559,7 +559,7 @@ export default function SettingsScreen() {
           {/* CALCULATOR PREFERENCES */}
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <View style={[styles.sectionIcon, { backgroundColor: t.colors.accent + '15' }]}>
+              <View style={styles.sectionIcon}>
                 <Ionicons name="calculator" size={14} color={t.colors.accent} />
               </View>
               <Text style={styles.sectionTitle}>CALCULATOR</Text>
@@ -613,7 +613,7 @@ export default function SettingsScreen() {
           {/* ACCOUNT SECTION */}
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <View style={[styles.sectionIcon, { backgroundColor: theme.colors.textSecondary + '20' }]}>
+              <View style={styles.sectionIcon}>
                 <Ionicons name="person" size={14} color={theme.colors.textSecondary} />
               </View>
               <Text style={styles.sectionTitle}>ACCOUNT</Text>
