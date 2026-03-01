@@ -96,27 +96,19 @@ export default function InsightsScreen() {
         contentContainerStyle={styles.scrollContent}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={t.colors.accent} />}
       >
-        {/* Adherence Summary */}
-        {!loading && (
-          <View style={styles.adherenceBanner} data-testid="adherence-banner">
-            <View style={styles.adherenceCircle}>
-              <Text style={styles.adherencePct}>{Math.round(adherencePct)}%</Text>
+        {/* Adherence & Info Banner */}
+        <View style={styles.infoBanner}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, width: '100%' }}>
+            <View style={styles.adherenceCircle} data-testid="adherence-banner">
+              <Text style={styles.adherencePctText}>{Math.round(adherencePct)}%</Text>
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.adherenceLabel}>Weekly Adherence</Text>
+              <Text style={[styles.adherenceLabel, { marginBottom: 2 }]}>Weekly Adherence</Text>
               <Text style={styles.adherenceSource}>
                 {source === 'ai' ? 'AI-powered analysis' : 'Rule-based analysis'}
               </Text>
             </View>
           </View>
-        )}
-
-        {/* Info Banner */}
-        <View style={styles.infoBanner}>
-          <Ionicons name="sparkles" size={18} color={t.colors.accent} />
-          <Text style={styles.infoText}>
-            Personalized insights based on your dosing patterns, side effects, and protocols.
-          </Text>
         </View>
 
         {generatedAt && (
