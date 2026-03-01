@@ -8,7 +8,7 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
 - **Backend**: Python, FastAPI, emergentintegrations (GPT-5.2)
 - **Database**: MongoDB (motor async driver)
 - **Payments**: Apple In-App Purchase (StoreKit via react-native-iap)
-- **UI**: Dark theme, green accent, glassmorphism, 4px border-radius (12px on auth)
+- **UI**: Dark theme, green accent, glassmorphism, 12-14px border-radius on containers (0px on small icon boxes)
 
 ## Core Features (All Implemented)
 1. **Authentication**: JWT + Google OAuth + Apple Sign-In
@@ -69,11 +69,20 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
 - **Keyboard Fix**: Removed autoFocus from all text inputs (profile, protocol, search)
 - **Passcode Lock**: PIN pad auto-shows on mount (no keyboard needed)
 
+### Mar 1, 2026 - Session 4
+- **Container Border Radius**: Applied rounded corners (12-14px) to all container elements app-wide
+  - Updated theme borderRadius values (sm:8, md:12, lg:14, xl:18, xxl:24)
+  - Cards, inputs, buttons, modals, chips, search bars all get consistent rounding
+  - Profile page: Small icon boxes (streak/best badges, section icons, privacy icons, toggle boxes, menu icons) intentionally kept at borderRadius: 0 per user request
+  - Circular elements (avatars, color swatches) set to 50% radius
+  - Files updated: theme.ts, profile.tsx, index.tsx (calculator), social.tsx, protocol.tsx, inventory.tsx, settings.tsx, analytics.tsx, side-effects.tsx, injection-sites.tsx, progress-photos.tsx, stacking-presets.tsx, bloodwork.tsx, insights.tsx, onboarding.tsx
+
 ### Testing Summary
 - Iteration 12-13: 100% (tracking, insights, refactor)
 - Iteration 14: 100% (passcode lock)
 - Iteration 15: 100% backend (AI insights, widget data)
 - Iteration 16: 100% frontend (filter tabs, onboarding, subscription, replay, autoFocus)
+- Session 4: Visual verification via screenshots (login, calculator, profile, social pages)
 
 ## Remaining Backlog
 - **P2**: Further backend route splitting (server.py ~3100 lines)
