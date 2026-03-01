@@ -55,7 +55,7 @@ function SettingRow({
 }) {
   return (
     <View style={[styles.settingRow, isLast && styles.settingRowLast]}>
-      <View style={[styles.settingIconBox, { backgroundColor: iconColor + '15' }]}>
+      <View style={styles.settingIconBox}>
         <Ionicons name={icon as any} size={18} color={iconColor} />
       </View>
       <View style={styles.settingContent}>
@@ -96,7 +96,7 @@ function ActionRow({
       onPress={onPress}
       activeOpacity={0.7}
     >
-      <View style={[styles.settingIconBox, { backgroundColor: iconColor + '15' }]}>
+      <View style={styles.settingIconBox}>
         <Ionicons name={icon as any} size={18} color={iconColor} />
       </View>
       <View style={styles.settingContent}>
