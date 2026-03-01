@@ -9,7 +9,7 @@ import json
 import uuid
 
 # Backend URL from environment
-BACKEND_URL = "https://stack-sync-2.preview.emergentagent.com"
+BACKEND_URL = "https://peptide-social-v1.preview.emergentagent.com"
 API_BASE = f"{BACKEND_URL}/api"
 
 class Colors:
