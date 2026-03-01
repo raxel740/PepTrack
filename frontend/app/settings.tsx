@@ -118,6 +118,7 @@ export default function SettingsScreen() {
   const { user, updateProfile, logout } = useAuthStore();
   const { activePresetId, setPreset } = useThemeStore();
   const { isEnabled: passcodeEnabled, enablePasscode, disablePasscode, verifyPasscode, loadPasscodeState } = usePasscodeStore();
+  const { status: subStatus, purchaseSubscription, restorePurchase, loadSubscriptionState } = useSubscriptionStore();
   const [settings, setSettings] = useState<NotificationSettings>({
     doseReminders: true,
     nudgeReminders: true,
