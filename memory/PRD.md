@@ -80,4 +80,9 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
 - **P2**: Activate Emergent LLM key for live AI insights
 - **P3**: App Store / Google Play deployment
 - **P3**: Frontend protocol/index.tsx decomposition
-- **P3**: Fix ngrok tunnel for mobile testing
+
+## Expo Go Connection
+- **URL**: `https://stack-sync-2.preview.emergentagent.com`
+- **Expo Token**: Configured for account `axelzammit`
+- **Method**: Open Expo Go -> Enter URL manually -> paste the URL above
+- **Fix**: Set `EXPO_PACKAGER_PROXY_URL` to rewrite Metro bundle URLs to public domain (no port), bypassing ngrok entirely
