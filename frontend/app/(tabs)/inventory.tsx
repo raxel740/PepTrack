@@ -687,7 +687,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.glass,
     borderWidth: 1,
     borderColor: theme.colors.glassBorder,
-    borderRadius: 0,
+    borderRadius: 14,
   },
   tabText: {
     color: theme.colors.textSecondary,
@@ -710,7 +710,7 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.glassBorder,
     borderStyle: 'dashed',
     marginBottom: 16,
-    borderRadius: 0,
+    borderRadius: 14,
   },
   addBtnText: {
     fontSize: 14,
@@ -724,7 +724,7 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.glassBorder,
     padding: 16,
     marginBottom: 12,
-    borderRadius: 0,
+    borderRadius: 14,
   },
   vialHeader: {
     flexDirection: 'row',
@@ -755,7 +755,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: theme.colors.glassMedium,
-    borderRadius: 0,
+    borderRadius: 14,
   },
   progressContainer: {
     flexDirection: 'row',
@@ -766,12 +766,12 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 8,
     backgroundColor: theme.colors.glassMedium,
-    borderRadius: 0,
+    borderRadius: 14,
     overflow: 'hidden',
   },
   progressBar: {
     height: '100%',
-    borderRadius: 0,
+    borderRadius: 14,
   },
   progressText: {
     color: theme.colors.textSecondary,
@@ -794,7 +794,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     backgroundColor: theme.colors.error + '15',
     alignSelf: 'flex-start',
-    borderRadius: 0,
+    borderRadius: 14,
   },
   lowStockText: {
     color: theme.colors.error,
@@ -809,7 +809,7 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.glassBorder,
     padding: 16,
     marginBottom: 12,
-    borderRadius: 0,
+    borderRadius: 14,
   },
   stackHeader: {
     flexDirection: 'row',
@@ -822,7 +822,7 @@ const styles = StyleSheet.create({
     height: 36,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 0,
+    borderRadius: 14,
   },
   stackInfo: {
     flex: 1,
@@ -848,7 +848,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 10,
     backgroundColor: theme.colors.glassMedium,
-    borderRadius: 0,
+    borderRadius: 14,
   },
   stackPeptideName: {
     color: theme.colors.text,
@@ -871,7 +871,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     paddingVertical: 12,
-    borderRadius: 0,
+    borderRadius: 14,
   },
   applyBtnText: {
     color: '#000',
@@ -892,7 +892,7 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.glassBorder,
     padding: 14,
     alignItems: 'center',
-    borderRadius: 0,
+    borderRadius: 14,
   },
   statIconBox: {
     width: 36,
@@ -900,7 +900,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 8,
-    borderRadius: 0,
+    borderRadius: 14,
   },
   statValue: {
     color: theme.colors.text,
@@ -917,7 +917,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.glassBorder,
     padding: 16,
-    borderRadius: 0,
+    borderRadius: 14,
   },
   sectionTitle: {
     color: theme.colors.textSecondary,
@@ -956,7 +956,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
-    borderRadius: 0,
+    borderRadius: 14,
   },
   emptyTitle: {
     color: theme.colors.text,
@@ -1004,7 +1004,7 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.glassBorder,
     padding: 14,
     marginBottom: 16,
-    borderRadius: 0,
+    borderRadius: 14,
   },
   selectBtnText: {
     color: theme.colors.textMuted,
@@ -1036,12 +1036,12 @@ const styles = StyleSheet.create({
     padding: 14,
     color: theme.colors.text,
     fontSize: 14,
-    borderRadius: 0,
+    borderRadius: 14,
   },
   saveBtn: {
     paddingVertical: 16,
     alignItems: 'center',
-    borderRadius: 0,
+    borderRadius: 14,
   },
   saveBtnText: {
     color: '#000',
@@ -1069,7 +1069,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.glassMedium,
     padding: 12,
     marginBottom: 10,
-    borderRadius: 0,
+    borderRadius: 14,
   },
   stackPeptideHeader: {
     flexDirection: 'row',
@@ -1091,7 +1091,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.glassBorder,
     borderStyle: 'dashed',
-    borderRadius: 0,
+    borderRadius: 14,
   },
   addPeptideBtnText: {
     fontSize: 13,

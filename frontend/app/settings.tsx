@@ -709,7 +709,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: theme.colors.glass,
-    borderRadius: 0,
+    borderRadius: 14,
   },
   headerCenter: {
     flex: 1,
@@ -742,7 +742,7 @@ const styles = StyleSheet.create({
     height: 26,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 0,
+    borderRadius: 14,
   },
   sectionTitle: {
     color: theme.colors.textSecondary,
@@ -756,7 +756,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.glass,
     borderWidth: 1,
     borderColor: theme.colors.glassBorder,
-    borderRadius: 0,
+    borderRadius: 14,
     overflow: 'hidden',
   },
 
@@ -777,7 +777,7 @@ const styles = StyleSheet.create({
     height: 36,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 0,
+    borderRadius: 14,
   },
   settingContent: {
     flex: 1,
@@ -796,7 +796,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.error,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 0,
+    borderRadius: 14,
     marginRight: 8,
   },
   badgeText: {
@@ -829,7 +829,7 @@ const styles = StyleSheet.create({
   colorSwatch: {
     width: 40,
     height: 40,
-    borderRadius: 0,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 6,
@@ -877,13 +877,13 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.glassMedium,
     borderWidth: 1,
     borderColor: theme.colors.glassBorder,
-    borderRadius: 0,
+    borderRadius: 14,
     padding: 3,
   },
   segment: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 0,
+    borderRadius: 14,
   },
   segmentActive: {
     backgroundColor: theme.colors.accent,
@@ -907,7 +907,7 @@ const styles = StyleSheet.create({
   accountAvatar: {
     width: 48,
     height: 48,
-    borderRadius: 0,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -943,7 +943,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.glass,
     borderWidth: 1,
     borderColor: theme.colors.glassBorder,
-    borderRadius: 0,
+    borderRadius: 14,
     marginBottom: 12,
   },
   footerAppName: {

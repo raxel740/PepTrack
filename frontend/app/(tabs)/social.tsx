@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.glassBorder,
     padding: 16,
     marginBottom: 20,
-    borderRadius: 0,
+    borderRadius: 14,
     gap: 14,
   },
   motivationIconBox: {
@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
     height: 48,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 0,
+    borderRadius: 14,
   },
   motivationsContent: {
     flex: 1,
@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.glass,
     borderWidth: 1,
     borderColor: theme.colors.glassBorder,
-    borderRadius: 0,
+    borderRadius: 14,
   },
 
   // Section Header
@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
     height: 24,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 0,
+    borderRadius: 14,
   },
   sectionTitle: {
     color: theme.colors.textSecondary,
@@ -304,7 +304,7 @@ const styles = StyleSheet.create({
     height: 88,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 0,
+    borderRadius: 14,
     marginBottom: 16,
   },
   emptyTitle: {
@@ -325,7 +325,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingVertical: 12,
     marginTop: 20,
-    borderRadius: 0,
+    borderRadius: 14,
   },
   emptyButtonText: {
     color: '#000',

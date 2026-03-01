@@ -685,7 +685,7 @@ const s = StyleSheet.create({
   subTabTextActive: { color: '#000' },
 
   // Shared
-  actionBtn: { backgroundColor: theme.colors.accent, paddingVertical: 12, alignItems: 'center', marginBottom: 16, borderRadius: 0 },
+  actionBtn: { backgroundColor: theme.colors.accent, paddingVertical: 12, alignItems: 'center', marginBottom: 16, borderRadius: 12 },
   actionBtnText: { color: '#000', fontSize: 13, fontWeight: '700', letterSpacing: 0.5 },
 
   empty: { alignItems: 'center', marginTop: 48, gap: 8 },
@@ -695,7 +695,7 @@ const s = StyleSheet.create({
   miniHead: { color: '#555', fontSize: 10, fontWeight: '700', letterSpacing: 2, marginBottom: 10 },
 
   // Glass cards
-  glassCard: { backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder, padding: 16, marginBottom: 10, borderRadius: 0 },
+  glassCard: { backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder, padding: 16, marginBottom: 10, borderRadius: 12 },
   cardTitle: { color: '#fff', fontSize: 15, fontWeight: '600' },
   cardMeta: { color: '#555', fontSize: 12, marginTop: 2, marginBottom: 8 },
   cardRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.03)' },
@@ -705,14 +705,14 @@ const s = StyleSheet.create({
   activeDot: { color: theme.colors.success, fontSize: 10, fontWeight: '700', letterSpacing: 1 },
 
   compoundChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
-  compChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: 'rgba(0,230,118,0.06)', borderWidth: 1, borderColor: 'rgba(0,230,118,0.1)', borderRadius: 0 },
+  compChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: 'rgba(0,230,118,0.06)', borderWidth: 1, borderColor: 'rgba(0,230,118,0.1)', borderRadius: 12 },
   compChipName: { color: theme.colors.accent, fontSize: 11, fontWeight: '600' },
   compChipDose: { color: '#555', fontSize: 10 },
 
   // Templates
   templateCard: {
     width: 160, backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder,
-    padding: 14, marginRight: 10, borderRadius: 0,
+    padding: 14, marginRight: 10, borderRadius: 12,
   },
   templateName: { color: '#fff', fontSize: 13, fontWeight: '600', marginBottom: 4 },
   templateDesc: { color: '#555', fontSize: 11, marginBottom: 8, lineHeight: 15 },
@@ -727,29 +727,29 @@ const s = StyleSheet.create({
   // Forms
   formRow: { marginBottom: 14 },
   formLabel: { color: '#555', fontSize: 10, fontWeight: '700', letterSpacing: 1.5, marginBottom: 6 },
-  formInput: { backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder, padding: 12, color: '#fff', fontSize: 14, borderRadius: 0 },
+  formInput: { backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder, padding: 12, color: '#fff', fontSize: 14, borderRadius: 12 },
 
   divider: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8, marginBottom: 12 },
   dividerText: { color: '#555', fontSize: 10, fontWeight: '700', letterSpacing: 2 },
 
-  compCard: { backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder, padding: 14, marginBottom: 8, borderRadius: 0 },
+  compCard: { backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder, padding: 14, marginBottom: 8, borderRadius: 12 },
   compCardName: { color: theme.colors.accent, fontSize: 13, fontWeight: '700' },
   miniField: { marginBottom: 4 },
   miniLabel: { color: '#444', fontSize: 9, fontWeight: '600', marginBottom: 3, letterSpacing: 0.5 },
-  miniInput: { backgroundColor: '#0A0A0A', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', padding: 8, color: '#fff', fontSize: 13, borderRadius: 0 },
+  miniInput: { backgroundColor: '#0A0A0A', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', padding: 8, color: '#fff', fontSize: 13, borderRadius: 12 },
 
-  freqPill: { paddingHorizontal: 10, paddingVertical: 5, backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder, borderRadius: 0 },
+  freqPill: { paddingHorizontal: 10, paddingVertical: 5, backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder, borderRadius: 12 },
   freqPillActive: { backgroundColor: theme.colors.accent, borderColor: theme.colors.accent },
   freqPillText: { color: '#666', fontSize: 10, fontWeight: '700' },
   freqPillTextActive: { color: '#000' },
 
-  addCompBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 1, borderColor: 'rgba(0,230,118,0.15)', borderStyle: 'dashed', paddingVertical: 14, marginBottom: 16, borderRadius: 0 },
+  addCompBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 1, borderColor: 'rgba(0,230,118,0.15)', borderStyle: 'dashed', paddingVertical: 14, marginBottom: 16, borderRadius: 12 },
 
-  saveBtn: { backgroundColor: theme.colors.accent, paddingVertical: 14, alignItems: 'center', marginTop: 12, borderRadius: 0 },
+  saveBtn: { backgroundColor: theme.colors.accent, paddingVertical: 14, alignItems: 'center', marginTop: 12, borderRadius: 12 },
   saveBtnText: { color: '#000', fontSize: 14, fontWeight: '700', letterSpacing: 0.5 },
 
   // Picker
-  searchBar: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.glass, margin: 12, paddingHorizontal: 12, borderWidth: 1, borderColor: theme.colors.glassBorder, borderRadius: 0 },
+  searchBar: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.glass, margin: 12, paddingHorizontal: 12, borderWidth: 1, borderColor: theme.colors.glassBorder, borderRadius: 12 },
   searchInput: { flex: 1, padding: 10, color: '#fff', fontSize: 14 },
   pickHead: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, paddingVertical: 6, backgroundColor: '#0A0A0A' },
   pickHeadText: { color: theme.colors.accent, fontSize: 10, fontWeight: '700', letterSpacing: 1.5 },
@@ -761,15 +761,15 @@ const s = StyleSheet.create({
   calGrid: { flexDirection: 'row', gap: 3, marginBottom: 20 },
   calCol: { flex: 1, alignItems: 'center' },
   calDayLabel: { color: '#444', fontSize: 9, fontWeight: '700', marginBottom: 4, letterSpacing: 0.5 },
-  calCell: { width: '100%', minHeight: 60, backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: 'rgba(255,255,255,0.03)', padding: 3, gap: 2, borderRadius: 0 },
-  calEvent: { padding: 3, borderLeftWidth: 2, paddingLeft: 4, borderRadius: 0 },
+  calCell: { width: '100%', minHeight: 60, backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: 'rgba(255,255,255,0.03)', padding: 3, gap: 2, borderRadius: 6 },
+  calEvent: { padding: 3, borderLeftWidth: 2, paddingLeft: 4, borderRadius: 4 },
 
-  weekPill: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder, marginRight: 5, borderRadius: 0 },
+  weekPill: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder, marginRight: 5, borderRadius: 12 },
   weekPillActive: { backgroundColor: theme.colors.accent, borderColor: theme.colors.accent },
   weekPillText: { color: '#666', fontSize: 12, fontWeight: '700' },
   weekPillTextActive: { color: '#000' },
 
-  summaryBox: { backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder, padding: 16, marginBottom: 12, borderRadius: 0 },
+  summaryBox: { backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder, padding: 16, marginBottom: 12, borderRadius: 12 },
   summaryRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.03)' },
   summaryDot: { width: 6, height: 6, borderRadius: 0 },
   summaryName: { color: '#ccc', fontSize: 12, flex: 1 },
