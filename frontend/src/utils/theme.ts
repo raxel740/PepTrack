@@ -54,12 +54,12 @@ const baseTheme = {
   },
   borderRadius: {
     none: 0,
-    xs: 2,
-    sm: 4,
-    md: 4,
-    lg: 4,
-    xl: 4,
-    xxl: 4,
+    xs: 4,
+    sm: 8,
+    md: 12,
+    lg: 14,
+    xl: 18,
+    xxl: 24,
     full: 999,
   },
   fontSize: {
