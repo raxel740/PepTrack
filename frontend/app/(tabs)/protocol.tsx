@@ -771,7 +771,7 @@ const s = StyleSheet.create({
 
   summaryBox: { backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder, padding: 16, marginBottom: 12, borderRadius: 12 },
   summaryRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.03)' },
-  summaryDot: { width: 6, height: 6, borderRadius: 0 },
+  summaryDot: { width: 6, height: 6, borderRadius: 3 },
   summaryName: { color: '#ccc', fontSize: 12, flex: 1 },
   summaryVal: { color: '#666', fontSize: 12 },
 
