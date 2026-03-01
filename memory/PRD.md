@@ -76,6 +76,16 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
   - Profile page: Small icon boxes (streak/best badges, section icons, privacy icons, toggle boxes, menu icons) intentionally kept at borderRadius: 0 per user request
   - Circular elements (avatars, color swatches) set to 50% radius
   - Files updated: theme.ts, profile.tsx, index.tsx (calculator), social.tsx, protocol.tsx, inventory.tsx, settings.tsx, analytics.tsx, side-effects.tsx, injection-sites.tsx, progress-photos.tsx, stacking-presets.tsx, bloodwork.tsx, insights.tsx, onboarding.tsx
+- **Calculator UI Redesign**: Complete visual overhaul of the calculator screen
+  - Card-based layout: each section (Compound, Reconstitution, Dosage, Result) wrapped in distinct cards
+  - Numbered step badges (1: Reconstitution, 2: Dosage, 3: Result) to guide user flow
+  - Descriptive subtitles on each step explaining what to do
+  - Improved concentration output with accent bar and icon
+  - Syringe size selector redesigned as card options with "Insulin" / "Standard" labels
+  - Enhanced result card with separated units and microlitres display
+  - Helper text on custom concentration ("Leave blank to use calculated value")
+  - Quick dose chips with "Common:" label
+  - All calculation logic preserved identically
 
 ### Testing Summary
 - Iteration 12-13: 100% (tracking, insights, refactor)
@@ -83,6 +93,7 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
 - Iteration 15: 100% backend (AI insights, widget data)
 - Iteration 16: 100% frontend (filter tabs, onboarding, subscription, replay, autoFocus)
 - Session 4: Visual verification via screenshots (login, calculator, profile, social pages)
+- Iteration 17: 100% frontend (calculator UI redesign - all 11 features tested and passed)
 
 ## Remaining Backlog
 - **P2**: Further backend route splitting (server.py ~3100 lines)
