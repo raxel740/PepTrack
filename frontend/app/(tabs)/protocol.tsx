@@ -402,7 +402,7 @@ function CycleCreatorModal({ visible, onClose, onCreated, template }: { visible:
             </View>
             <View style={s.searchBar}>
               <Ionicons name="search" size={14} color="#444" />
-              <TextInput style={s.searchInput} placeholder="Search..." placeholderTextColor="#444" value={search} onChangeText={setSearch} autoFocus />
+              <TextInput style={s.searchInput} placeholder="Search..." placeholderTextColor="#444" value={search} onChangeText={setSearch} />
             </View>
             <SectionList
               sections={sections} keyExtractor={item => item.id} style={{ flex: 1 }}
