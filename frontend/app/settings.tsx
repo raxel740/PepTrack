@@ -140,6 +140,7 @@ export default function SettingsScreen() {
     loadSettings();
     loadScheduledNotifications();
     loadPasscodeState();
+    loadSubscriptionState();
     Animated.timing(fadeAnim, {
       toValue: 1,
       duration: 400,
