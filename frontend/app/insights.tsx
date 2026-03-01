@@ -187,18 +187,13 @@ const styles = StyleSheet.create({
   insightTitle: { color: theme.colors.text, fontSize: 16, fontWeight: '600', marginBottom: 6 },
   insightMessage: { color: theme.colors.textSecondary, fontSize: 13, lineHeight: 20 },
 
-  // Adherence Banner
-  adherenceBanner: {
-    flexDirection: 'row', alignItems: 'center', gap: 14,
-    backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder,
-    padding: 14, borderRadius: 4, marginBottom: 12,
-  },
+  // Adherence Banner (inside info banner)
   adherenceCircle: {
     width: 48, height: 48, borderRadius: 24,
     borderWidth: 3, borderColor: theme.colors.accent,
     alignItems: 'center', justifyContent: 'center',
   },
-  adherencePct: { color: theme.colors.accent, fontSize: 14, fontWeight: '700' },
+  adherencePctText: { color: theme.colors.accent, fontSize: 14, fontWeight: '700' },
   adherenceLabel: { color: theme.colors.text, fontSize: 14, fontWeight: '600' },
   adherenceSource: { color: theme.colors.textMuted, fontSize: 11, marginTop: 2 },
 });
