@@ -59,6 +59,7 @@ export default function CalculatorScreen() {
   const [desiredDose, setDesiredDose] = useState('');
   const [customConcentration, setCustomConcentration] = useState('');
   const [syringeSize, setSyringeSize] = useState<0.5 | 1>(0.5);
+  const [compoundFilter, setCompoundFilter] = useState<'all' | 'peptides' | 'oil'>('all');
 
   const inputPositions = useRef<Record<string, number>>({});
 
