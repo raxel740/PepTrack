@@ -1,0 +1,92 @@
+{
+  "summary": "Iteration 15 - AI-Powered Insights and Enhanced Widget Data testing. Backend APIs all working correctly. Frontend Insights screen loads and shows insight cards with type badges (TIP, MILESTONE). ISSUE: Adherence banner (Weekly Adherence percentage circle + source label) not rendering despite API returning correct data (adherence_pct: 71.4, source: rule-based).",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "InsightsScreen - adherence banner",
+        "issue": "Adherence banner with percentage circle and 'Rule-based analysis' label not rendering. API returns adherence_pct: 71.4 but the component {adherencePct > 0 && ...} conditional is not triggering",
+        "selector": "[data-testid='adherence-banner']",
+        "priority": "MEDIUM",
+        "file": "/app/frontend/app/insights.tsx lines 100-112"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_results": {
+    "backend_api_tests": {
+      "GET_api_insights": "PASS - Returns insights array, source, adherence_pct, generated_at",
+      "insights_source_field": "PASS - Returns 'rule-based' (LLM key inactive, fallback working)",
+      "insights_adherence_pct": "PASS - Returns 71.4%",
+      "insights_cards_structure": "PASS - Each insight has type, icon, title, message, priority",
+      "GET_api_widget_data": "PASS - Returns WidgetData model with all fields",
+      "widget_adherence_pct": "PASS - Returns adherence percentage",
+      "widget_weekly_adherence": "PASS - Returns 7-day array with day, date, completed, expected, pct",
+      "widget_upcoming_doses": "PASS - Returns upcoming_doses array",
+      "widget_streak_stats": "PASS - current_streak, doses_completed_today, doses_remaining_today present",
+      "widget_next_dose": "PASS - next_dose field present (can be null)",
+      "GET_api_widget_next-dose": "PASS - Lightweight endpoint returns next_dose, streak, remaining"
+    },
+    "frontend_tests": {
+      "login_flow": "PASS - testuser@test.com / password123",
+      "profile_navigation": "PASS - Profile tab accessible (rightmost/6th tab)",
+      "insights_card_on_profile": "PASS - Insights accessible from Profile page",
+      "insights_screen_loads": "PASS - Insights screen renders with header",
+      "insights_info_banner": "PASS - 'Personalized insights based on your dosing patterns...' shows",
+      "insights_timestamp": "PASS - 'Updated 12:03 AM' timestamp visible",
+      "insight_cards_rendering": "PASS - 3 insight cards rendered",
+      "insight_type_badges": "PASS - TIP and MILESTONE badges visible",
+      "insight_1_good_progress": "PASS - 'Good Progress' with TIP badge, adherence 71% message",
+      "insight_2_stay_consistent": "PASS - 'Stay Consistent' with MILESTONE badge",
+      "insight_3_monitoring": "PASS - 'Monitoring: BPC-157' with TIP badge",
+      "adherence_banner": "FAIL - Weekly Adherence percentage circle NOT visible",
+      "source_label": "FAIL - 'Rule-based analysis' label NOT visible"
+    }
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_insights_widget_iter15.py",
+    "/app/test_reports/pytest/pytest_insights_widget.xml"
+  ],
+  "action_items": [
+    "FIX: Frontend adherence banner not rendering - check /app/frontend/app/insights.tsx state update for adherencePct. API returns 71.4 but component conditional {adherencePct > 0 && ...} not triggering. Possible React Native Web state issue or async timing problem."
+  ],
+  "critical_code_review_comments": [
+    "Backend insights API correctly implemented with AI fallback to rule-based",
+    "Widget data API returns comprehensive data including weekly_adherence array",
+    "Frontend loadInsights() correctly calls API and processes response",
+    "BUG: setAdherencePct(data.adherence_pct || 0) not updating state properly - adherence banner never renders",
+    "The SwiftUI widget code (/app/frontend/widgets/PepTrackWidget.swift) cannot be tested in web preview - native iOS only"
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_insights_widget_iter15.py"
+  ],
+  "success_rate": {
+    "backend": "100% (17/17 tests passed)",
+    "frontend": "85% (adherence banner and source label not rendering)"
+  },
+  "test_credentials": {
+    "email": "testuser@test.com",
+    "password": "password123"
+  },
+  "seed_data_creation": "None - used existing test user with 22 doses, 5 current streak, 1 protocol, 6 side effects logged",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Iteration 15 tested AI Insights (rule-based fallback working since LLM key inactive) and Widget Data APIs. All backend tests pass. Frontend Insights screen works - shows insight cards with TIP/MILESTONE badges. ISSUE TO FIX: Adherence banner (percentage circle + 'Rule-based analysis' label) not rendering despite API returning adherence_pct: 71.4. The code in insights.tsx line 100 has {adherencePct > 0 && ...} conditional but adherencePct state is not being updated. Test user: testuser@test.com/password123",
+  "rca_of_issue": {
+    "issue": "Adherence banner not rendering on Insights screen",
+    "api_data_confirmed": "GET /api/insights returns adherence_pct: 71.4, source: 'rule-based'",
+    "frontend_code_location": "/app/frontend/app/insights.tsx lines 100-112",
+    "suspected_cause": "State update issue - setAdherencePct(data.adherence_pct || 0) in loadInsights() not updating state. Possible React Native Web rendering issue or async state update timing problem.",
+    "reproduction_steps": [
+      "1. Login with testuser@test.com / password123",
+      "2. Navigate to Profile tab (rightmost)",
+      "3. Scroll down and click Insights card",
+      "4. Observe: insight cards show but adherence banner with percentage circle missing"
+    ],
+    "suggested_fix": "Debug the loadInsights() function - add console.log to verify data.adherence_pct value and state update. May need to force re-render or check if View with data-testid='adherence-banner' is being conditionally excluded incorrectly."
+  }
+}
