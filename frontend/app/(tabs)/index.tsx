@@ -467,14 +467,14 @@ const s = StyleSheet.create({
   selector: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder,
-    padding: 16, marginBottom: 8, borderRadius: 0,
+    padding: 16, marginBottom: 8, borderRadius: 14,
   },
   selectorIcon: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,230,118,0.08)', borderRadius: 0 },
   selectorLabel: { color: '#555', fontSize: 10, fontWeight: '700', letterSpacing: 1.5 },
   selectorValue: { color: '#fff', fontSize: 15, fontWeight: '500', marginTop: 1 },
 
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 20, paddingHorizontal: 2 },
-  metaChip: { borderWidth: 1, borderColor: 'rgba(0,230,118,0.2)', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 0 },
+  metaChip: { borderWidth: 1, borderColor: 'rgba(0,230,118,0.2)', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 },
   metaChipText: { color: theme.colors.accent, fontSize: 10, fontWeight: '600', letterSpacing: 0.5 },
   metaText: { color: '#888', fontSize: 12 },
   metaDim: { color: '#555', fontSize: 12 },
@@ -490,26 +490,26 @@ const s = StyleSheet.create({
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: {
     paddingHorizontal: 14, paddingVertical: 8, backgroundColor: theme.colors.glass,
-    borderWidth: 1, borderColor: theme.colors.glassBorder, borderRadius: 0, minWidth: 40, alignItems: 'center',
+    borderWidth: 1, borderColor: theme.colors.glassBorder, borderRadius: 10, minWidth: 40, alignItems: 'center',
   },
   chipActive: { backgroundColor: theme.colors.accent, borderColor: theme.colors.accent },
   chipOutline: { borderColor: 'rgba(0,230,118,0.2)' },
   chipText: { color: '#aaa', fontSize: 13, fontWeight: '500' },
   chipTextActive: { color: '#000', fontWeight: '700' },
 
-  inlineInput: { marginTop: 8, backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.accent + '40', borderRadius: 0 },
+  inlineInput: { marginTop: 8, backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.accent + '40', borderRadius: 12 },
   inlineInputField: { padding: 12, color: '#fff', fontSize: 15 },
 
   input: {
     backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder,
-    padding: 14, color: '#fff', fontSize: 15, borderRadius: 0,
+    padding: 14, color: '#fff', fontSize: 15, borderRadius: 12,
   },
 
   // Concentration bar — glass
   concBar: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end',
     backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder,
-    padding: 16, marginBottom: 24, borderRadius: 0,
+    padding: 16, marginBottom: 24, borderRadius: 14,
   },
   concLabel: { color: '#555', fontSize: 10, fontWeight: '700', letterSpacing: 1.5, marginBottom: 4 },
   concValue: { fontSize: 22, fontWeight: '700' },
@@ -518,23 +518,23 @@ const s = StyleSheet.create({
 
   // Quick dose
   quickRow: { flexDirection: 'row', gap: 6, marginTop: 10 },
-  quickChip: { paddingHorizontal: 14, paddingVertical: 6, backgroundColor: 'transparent', borderWidth: 1, borderColor: 'rgba(0,230,118,0.2)', borderRadius: 0 },
+  quickChip: { paddingHorizontal: 14, paddingVertical: 6, backgroundColor: 'transparent', borderWidth: 1, borderColor: 'rgba(0,230,118,0.2)', borderRadius: 8 },
   quickChipActive: { backgroundColor: 'rgba(0,230,118,0.1)', borderColor: theme.colors.accent },
   quickChipText: { color: theme.colors.accent, fontSize: 12, fontWeight: '500' },
   quickChipTextActive: { fontWeight: '700' },
 
   // Syringe + Result
-  syringeBox: { backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder, padding: 12, marginTop: 8, borderRadius: 0 },
+  syringeBox: { backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder, padding: 12, marginTop: 8, borderRadius: 14 },
   resultCard: {
     backgroundColor: theme.colors.glass, borderWidth: 1,
-    padding: 24, alignItems: 'center', marginTop: 12, borderRadius: 0,
+    padding: 24, alignItems: 'center', marginTop: 12, borderRadius: 14,
   },
   resultLabel: { color: '#555', fontSize: 10, fontWeight: '700', letterSpacing: 2, marginBottom: 6 },
   resultBig: { fontSize: 36, fontWeight: '700', letterSpacing: -1 },
   resultUnit: { fontSize: 16, fontWeight: '500' },
   resultSub: { color: '#555', fontSize: 12, marginTop: 6, letterSpacing: 0.5 },
 
-  infoBox: { backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder, padding: 14, marginTop: 8, borderRadius: 0 },
+  infoBox: { backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder, padding: 14, marginTop: 8, borderRadius: 14 },
   infoText: { color: '#666', fontSize: 12, lineHeight: 18 },
 
   // Modal — enhanced glass sheet
