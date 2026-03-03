@@ -127,11 +127,30 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
 - Iteration 18: 100% (injection sites - 14/14 backend tests, all 12 frontend features verified)
 - Session 5: Visual verification - Light theme working correctly on Settings screen
 
+### Mar 3, 2026 - Session 6 (Code Cleanup)
+- **TypeScript Error Resolution**: Fixed all 48 TypeScript errors across 6 files
+  - `protocol.tsx`: Added `useTheme()` to ProtocolsList, CyclesList, CycleCreatorModal sub-components
+  - `social/leaderboard.tsx`, `requests.tsx`, `search.tsx`: Added `useTheme()` hook
+  - `stacking-presets.tsx`: Added `useTheme()` to CreateStackModal, fixed compounds→peptides data mapping for stacksAPI
+  - `photoService.ts`: Fixed null type on base64 field (`?? undefined`)
+  - `weeklySummaryService.ts`: Removed invalid `repeats` property from WEEKLY trigger
+- **Deployment Config Fixes**:
+  - `app.json`: Fixed `updates.url` to proper EAS format (`https://u.expo.dev/...`)
+  - `app.json`: Updated splash `imageWidth` from 200 to 512
+  - Resized icon.png and adaptive-icon.png to 1024x1024 RGB (no alpha) for iOS
+  - Resized splash-icon.png to 512x512
+- **Zero TypeScript errors** confirmed via `npx tsc --noEmit`
+
+### Testing Summary (Session 6)
+- Iteration 19: 100% backend (20/20 API tests), 100% frontend (13/13 features verified)
+  - All tabs, social pages, injection sites, stacking presets, settings verified
+
 ## Remaining Backlog
+- **P1**: Attempt EAS iOS build (code is now clean)
 - **P2**: Further backend route splitting (server.py ~3100 lines)
 - **P2**: Activate Emergent LLM key for live AI insights
-- **P3**: App Store / Google Play deployment
 - **P3**: Frontend protocol/index.tsx decomposition
+- **P3**: Implement scaffolded services (HealthKit, Photo Gallery)
 
 ## Expo Go Connection
 - **URL**: `https://dose-tracker-v2.preview.emergentagent.com`
