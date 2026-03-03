@@ -7,11 +7,12 @@ import { useThemeStore } from '../src/store/themeStore';
 import { usePasscodeStore } from '../src/store/passcodeStore';
 import { PasscodePad } from '../src/components/PasscodePad';
 import { theme, useTheme } from '../src/utils/theme';
+import { ThemeProvider } from '../src/context/ThemeContext';
 import { registerForPushNotifications, setupNotificationListeners } from '../src/services/notifications';
 import { startWidgetSync, stopWidgetSync, clearWidgetData, syncWidgetData } from '../src/services/widgetSync';
 import * as Notifications from 'expo-notifications';
 
-export default function RootLayout() {
+function RootLayoutContent() {
   const { isLoading, isAuthenticated, checkAuth } = useAuthStore();
   const { loadPreset } = useThemeStore();
   const { isLocked, isEnabled, isLoaded, loadPasscodeState, verifyPasscode, unlock, lock } = usePasscodeStore();
@@ -223,6 +224,14 @@ export default function RootLayout() {
         <Stack.Screen name="index" options={{ headerShown: false }} />
       </Stack>
     </>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <ThemeProvider>
+      <RootLayoutContent />
+    </ThemeProvider>
   );
 }
 

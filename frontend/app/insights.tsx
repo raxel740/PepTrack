@@ -85,7 +85,7 @@ export default function InsightsScreen() {
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton} data-testid="insights-back">
-          <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
+          <Ionicons name="arrow-back" size={24} color={t.colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Insights</Text>
         <View style={styles.headerSpacer} />
@@ -117,7 +117,7 @@ export default function InsightsScreen() {
 
         {insights.length === 0 ? (
           <View style={styles.emptyState}>
-            <Ionicons name="analytics-outline" size={56} color={theme.colors.textMuted} />
+            <Ionicons name="analytics-outline" size={56} color={t.colors.textMuted} />
             <Text style={styles.emptyTitle}>No Insights Yet</Text>
             <Text style={styles.emptySubtitle}>
               Start logging doses and tracking your protocol to receive personalized insights.

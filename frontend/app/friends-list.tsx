@@ -12,7 +12,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { theme } from '../src/utils/theme';
+import { theme, useTheme } from '../src/utils/theme';
 import { userFriendsAPI } from '../src/services/api';
 import { useAuthStore } from '../src/store/authStore';
 
@@ -25,6 +25,7 @@ interface FriendItem {
 
 export default function FriendsListScreen() {
   const router = useRouter();
+  const t = useTheme();
   const params = useLocalSearchParams<{ userId: string; userName: string }>();
   const { user } = useAuthStore();
   const [friends, setFriends] = useState<FriendItem[]>([]);
@@ -65,13 +66,13 @@ export default function FriendsListScreen() {
       <SafeAreaView style={styles.container}>
         <View style={styles.headerBar}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-            <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
+            <Ionicons name="arrow-back" size={24} color={t.colors.text} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Friends</Text>
           <View style={{ width: 40 }} />
         </View>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={theme.colors.accent} />
+          <ActivityIndicator size="large" color={t.colors.accent} />
         </View>
       </SafeAreaView>
     );
@@ -81,7 +82,7 @@ export default function FriendsListScreen() {
     <SafeAreaView style={styles.container}>
       <View style={styles.headerBar}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
+          <Ionicons name="arrow-back" size={24} color={t.colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>
           {isOwnProfile ? 'My Friends' : `${userName}\u0027s Friends`}
@@ -91,7 +92,7 @@ export default function FriendsListScreen() {
 
       {isPrivate ? (
         <View style={styles.privateContainer}>
-          <Ionicons name="lock-closed" size={48} color={theme.colors.textMuted} />
+          <Ionicons name="lock-closed" size={48} color={t.colors.textMuted} />
           <Text style={styles.privateTitle}>Friends List is Private</Text>
           <Text style={styles.privateSubtext}>
             This user has chosen to keep their friends list private.
@@ -102,20 +103,20 @@ export default function FriendsListScreen() {
           style={styles.scroll}
           contentContainerStyle={styles.scrollContent}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.accent} />
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={t.colors.accent} />
           }
         >
           <Text style={styles.countText}>{count} friends</Text>
           {friends.length === 0 ? (
             <View style={styles.emptyContainer}>
-              <Ionicons name="people-outline" size={48} color={theme.colors.textMuted} />
+              <Ionicons name="people-outline" size={48} color={t.colors.textMuted} />
               <Text style={styles.emptyText}>No friends yet</Text>
               {isOwnProfile && (
                 <TouchableOpacity
                   style={styles.addFriendsBtn}
                   onPress={() => router.push('/social/search')}
                 >
-                  <Ionicons name="person-add" size={18} color={theme.colors.background} />
+                  <Ionicons name="person-add" size={18} color={t.colors.background} />
                   <Text style={styles.addFriendsBtnText}>Find Friends</Text>
                 </TouchableOpacity>
               )}
@@ -135,7 +136,7 @@ export default function FriendsListScreen() {
                 <View style={styles.friendInfo}>
                   <Text style={styles.friendName}>{friend.display_name}</Text>
                   <View style={styles.streakRow}>
-                    <Ionicons name="flame" size={14} color={theme.colors.warning} />
+                    <Ionicons name="flame" size={14} color={t.colors.warning} />
                     <Text style={styles.streakText}>{friend.current_streak} day streak</Text>
                   </View>
                 </View>

@@ -16,7 +16,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons'
-import { theme } from '../src/utils/theme';
+import { theme, useTheme } from '../src/utils/theme';
 import { peptideRequestsAPI } from '../src/services/api';
 import { PeptideRequest } from '../src/types';
 import { useAuthStore } from '../src/store/authStore';
@@ -33,6 +33,7 @@ const CATEGORIES = [
 
 export default function PeptideRequestScreen() {
   const router = useRouter();
+  const t = useTheme();
   const { user } = useAuthStore();
   const [view, setView] = useState<'form' | 'requests'>('requests');
   const [loading, setLoading] = useState(true);
@@ -122,16 +123,16 @@ export default function PeptideRequestScreen() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'approved': return theme.colors.success;
-      case 'rejected': return theme.colors.error;
-      default: return theme.colors.warning;
+      case 'approved': return t.colors.success;
+      case 'rejected': return t.colors.error;
+      default: return t.colors.warning;
     }
   };
 
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={theme.colors.accent} />
+        <ActivityIndicator size="large" color={t.colors.accent} />
       </View>
     );
   }
@@ -141,7 +142,7 @@ export default function PeptideRequestScreen() {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
+          <Ionicons name="arrow-back" size={24} color={t.colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Request Peptide</Text>
         <View style={{ width: 40 }} />
@@ -169,7 +170,7 @@ export default function PeptideRequestScreen() {
           <Ionicons 
             name="add-circle" 
             size={18} 
-            color={view === 'form' ? theme.colors.background : theme.colors.textSecondary} 
+            color={view === 'form' ? t.colors.background : t.colors.textSecondary} 
           />
           <Text style={[styles.toggleText, view === 'form' && styles.toggleTextActive]}>
             New Request
@@ -191,7 +192,7 @@ export default function PeptideRequestScreen() {
             showsVerticalScrollIndicator={true}
           >
             <View style={styles.infoCard}>
-              <Ionicons name="information-circle" size={20} color={theme.colors.accent} />
+              <Ionicons name="information-circle" size={20} color={t.colors.accent} />
               <Text style={styles.infoText}>
                 Cannot find a peptide in our database? Request it here and we&apos;ll review your submission. 
                 Provide as much information as you can to help us add it quickly.
@@ -203,7 +204,7 @@ export default function PeptideRequestScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="e.g., Tesamorelin, AOD-9604"
-                placeholderTextColor={theme.colors.textMuted}
+                placeholderTextColor={t.colors.textMuted}
                 value={peptideName}
                 onChangeText={setPeptideName}
               />
@@ -214,7 +215,7 @@ export default function PeptideRequestScreen() {
               <TextInput
                 style={[styles.input, styles.textArea]}
                 placeholder="Brief description of what this peptide does..."
-                placeholderTextColor={theme.colors.textMuted}
+                placeholderTextColor={t.colors.textMuted}
                 value={description}
                 onChangeText={setDescription}
                 multiline
@@ -227,7 +228,7 @@ export default function PeptideRequestScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="e.g., 100-300 mcg"
-                placeholderTextColor={theme.colors.textMuted}
+                placeholderTextColor={t.colors.textMuted}
                 value={doseRange}
                 onChangeText={setDoseRange}
               />
@@ -255,7 +256,7 @@ export default function PeptideRequestScreen() {
               <TextInput
                 style={[styles.input, styles.textArea]}
                 placeholder="Any other relevant information (timing, frequency, storage, etc.)"
-                placeholderTextColor={theme.colors.textMuted}
+                placeholderTextColor={t.colors.textMuted}
                 value={notes}
                 onChangeText={setNotes}
                 multiline
@@ -269,10 +270,10 @@ export default function PeptideRequestScreen() {
               disabled={submitting}
             >
               {submitting ? (
-                <ActivityIndicator color={theme.colors.background} />
+                <ActivityIndicator color={t.colors.background} />
               ) : (
                 <>
-                  <Ionicons name="send" size={20} color={theme.colors.background} />
+                  <Ionicons name="send" size={20} color={t.colors.background} />
                   <Text style={styles.submitButtonText}>Submit Request</Text>
                 </>
               )}
@@ -284,7 +285,7 @@ export default function PeptideRequestScreen() {
           style={styles.scroll}
           contentContainerStyle={styles.scrollContent}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.accent} />
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={t.colors.accent} />
           }
         >
           {/* My Requests Section */}
@@ -306,7 +307,7 @@ export default function PeptideRequestScreen() {
                   )}
                   {request.category && (
                     <View style={styles.requestMeta}>
-                      <Ionicons name="pricetag" size={12} color={theme.colors.textMuted} />
+                      <Ionicons name="pricetag" size={12} color={t.colors.textMuted} />
                       <Text style={styles.requestMetaText}>{request.category}</Text>
                     </View>
                   )}
@@ -335,7 +336,7 @@ export default function PeptideRequestScreen() {
                       <Ionicons
                         name={hasUpvoted ? 'arrow-up' : 'arrow-up-outline'}
                         size={18}
-                        color={hasUpvoted ? theme.colors.accent : theme.colors.textSecondary}
+                        color={hasUpvoted ? t.colors.accent : t.colors.textSecondary}
                       />
                       <Text style={[styles.upvoteCount, hasUpvoted && styles.upvoteCountActive]}>
                         {upvotes.length}
@@ -348,13 +349,13 @@ export default function PeptideRequestScreen() {
                   <View style={styles.requestFooter}>
                     {request.category && (
                       <View style={styles.requestMeta}>
-                        <Ionicons name="pricetag" size={12} color={theme.colors.textMuted} />
+                        <Ionicons name="pricetag" size={12} color={t.colors.textMuted} />
                         <Text style={styles.requestMetaText}>{request.category}</Text>
                       </View>
                     )}
                     {request.common_dose_range && (
                       <View style={styles.requestMeta}>
-                        <Ionicons name="flask" size={12} color={theme.colors.textMuted} />
+                        <Ionicons name="flask" size={12} color={t.colors.textMuted} />
                         <Text style={styles.requestMetaText}>{request.common_dose_range}</Text>
                       </View>
                     )}
@@ -364,7 +365,7 @@ export default function PeptideRequestScreen() {
             })
           ) : (
             <View style={styles.emptyState}>
-              <Ionicons name="flask-outline" size={48} color={theme.colors.textMuted} />
+              <Ionicons name="flask-outline" size={48} color={t.colors.textMuted} />
               <Text style={styles.emptyText}>No pending requests</Text>
               <Text style={styles.emptySubtext}>Be the first to request a new peptide!</Text>
             </View>

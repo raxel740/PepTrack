@@ -88,12 +88,12 @@ export default function RegisterScreen() {
             {/* Display Name */}
             <View style={styles.inputWrapper}>
               <View style={styles.inputIconBox}>
-                <Ionicons name="person-outline" size={18} color={theme.colors.textSecondary} />
+                <Ionicons name="person-outline" size={18} color={t.colors.textSecondary} />
               </View>
               <TextInput
                 style={styles.input}
                 placeholder="Display Name"
-                placeholderTextColor={theme.colors.textMuted}
+                placeholderTextColor={t.colors.textMuted}
                 value={displayName}
                 onChangeText={setDisplayName}
                 autoComplete="name"
@@ -103,12 +103,12 @@ export default function RegisterScreen() {
             {/* Email */}
             <View style={styles.inputWrapper}>
               <View style={styles.inputIconBox}>
-                <Ionicons name="mail-outline" size={18} color={theme.colors.textSecondary} />
+                <Ionicons name="mail-outline" size={18} color={t.colors.textSecondary} />
               </View>
               <TextInput
                 style={styles.input}
                 placeholder="Email"
-                placeholderTextColor={theme.colors.textMuted}
+                placeholderTextColor={t.colors.textMuted}
                 value={email}
                 onChangeText={setEmail}
                 autoCapitalize="none"
@@ -120,12 +120,12 @@ export default function RegisterScreen() {
             {/* Password */}
             <View style={styles.inputWrapper}>
               <View style={styles.inputIconBox}>
-                <Ionicons name="lock-closed-outline" size={18} color={theme.colors.textSecondary} />
+                <Ionicons name="lock-closed-outline" size={18} color={t.colors.textSecondary} />
               </View>
               <TextInput
                 style={styles.input}
                 placeholder="Password"
-                placeholderTextColor={theme.colors.textMuted}
+                placeholderTextColor={t.colors.textMuted}
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry={!showPassword}
@@ -134,7 +134,7 @@ export default function RegisterScreen() {
                 <Ionicons
                   name={showPassword ? 'eye-off-outline' : 'eye-outline'}
                   size={18}
-                  color={theme.colors.textSecondary}
+                  color={t.colors.textSecondary}
                 />
               </TouchableOpacity>
             </View>
@@ -142,12 +142,12 @@ export default function RegisterScreen() {
             {/* Confirm Password */}
             <View style={styles.inputWrapper}>
               <View style={styles.inputIconBox}>
-                <Ionicons name="lock-closed-outline" size={18} color={theme.colors.textSecondary} />
+                <Ionicons name="lock-closed-outline" size={18} color={t.colors.textSecondary} />
               </View>
               <TextInput
                 style={styles.input}
                 placeholder="Confirm Password"
-                placeholderTextColor={theme.colors.textMuted}
+                placeholderTextColor={t.colors.textMuted}
                 value={confirmPassword}
                 onChangeText={setConfirmPassword}
                 secureTextEntry={!showPassword}

@@ -154,7 +154,7 @@ export default function ProtocolScreen() {
 
 // ============ PROTOCOLS LIST ============
 function ProtocolsList({ protocols, loading, onLogDose, router }: any) {
-  if (loading) return <View style={s.center}><ActivityIndicator size="large" color={theme.colors.accent} /></View>;
+  if (loading) return <View style={s.center}><ActivityIndicator size="large" color={t.colors.accent} /></View>;
   return (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={s.listContent} showsVerticalScrollIndicator={false}>
       <TouchableOpacity style={s.actionBtn} onPress={() => router.push('/protocol/create')} data-testid="create-protocol-btn">
@@ -178,7 +178,7 @@ function ProtocolsList({ protocols, loading, onLogDose, router }: any) {
                   <Text style={s.cardRowSub}>{pep.dose_mcg} mcg — {pep.schedule_type}</Text>
                 </View>
                 <TouchableOpacity onPress={() => onLogDose(proto.id, pep)} hitSlop={12} data-testid={`log-dose-${j}`}>
-                  <Ionicons name="checkmark-circle" size={22} color={theme.colors.success} />
+                  <Ionicons name="checkmark-circle" size={22} color={t.colors.success} />
                 </TouchableOpacity>
               </View>
             ))}
@@ -193,17 +193,17 @@ function ProtocolsList({ protocols, loading, onLogDose, router }: any) {
 // ============ CYCLES LIST + TEMPLATES ============
 function CyclesList({ cycles, loading, onDelete, onView, onCreateNew, onCloneTemplate }: any) {
   const router = useRouter();
-  if (loading) return <View style={s.center}><ActivityIndicator size="large" color={theme.colors.accent} /></View>;
+  if (loading) return <View style={s.center}><ActivityIndicator size="large" color={t.colors.accent} /></View>;
   return (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={s.listContent} showsVerticalScrollIndicator={false}>
       {/* Stacking Presets Link */}
       <TouchableOpacity 
-        style={[s.actionBtn, { backgroundColor: 'transparent', borderWidth: 1, borderColor: theme.colors.accent }]} 
+        style={[s.actionBtn, { backgroundColor: 'transparent', borderWidth: 1, borderColor: t.colors.accent }]} 
         onPress={() => router.push('/stacking-presets' as any)}
         data-testid="stacking-presets-btn"
       >
-        <Ionicons name="layers" size={16} color={theme.colors.accent} />
-        <Text style={[s.actionBtnText, { color: theme.colors.accent, marginLeft: 8 }]}>Stacking Presets</Text>
+        <Ionicons name="layers" size={16} color={t.colors.accent} />
+        <Text style={[s.actionBtnText, { color: t.colors.accent, marginLeft: 8 }]}>Stacking Presets</Text>
       </TouchableOpacity>
 
       {/* Templates */}
@@ -337,7 +337,7 @@ function CycleCreatorModal({ visible, onClose, onCreated, template }: { visible:
             </View>
 
             <View style={s.divider}>
-              <View style={{ width: 3, height: 12, backgroundColor: theme.colors.accent }} />
+              <View style={{ width: 3, height: 12, backgroundColor: t.colors.accent }} />
               <Text style={s.dividerText}>COMPOUNDS</Text>
             </View>
 
@@ -377,8 +377,8 @@ function CycleCreatorModal({ visible, onClose, onCreated, template }: { visible:
             ))}
 
             <TouchableOpacity style={s.addCompBtn} onPress={() => setShowPicker(true)} data-testid="add-compound-btn">
-              <Ionicons name="add" size={16} color={theme.colors.accent} />
-              <Text style={{ color: theme.colors.accent, fontSize: 13 }}>Add Compound</Text>
+              <Ionicons name="add" size={16} color={t.colors.accent} />
+              <Text style={{ color: t.colors.accent, fontSize: 13 }}>Add Compound</Text>
             </TouchableOpacity>
 
             <View style={s.formRow}>
@@ -409,7 +409,7 @@ function CycleCreatorModal({ visible, onClose, onCreated, template }: { visible:
               keyboardShouldPersistTaps="handled" stickySectionHeadersEnabled
               renderSectionHeader={({ section: { title } }) => (
                 <View style={[s.pickHead, title === 'Oil-Based Injectables' && { borderTopWidth: 1, borderTopColor: '#2a2000' }]}>
-                  <Text style={[s.pickHeadText, title === 'Oil-Based Injectables' && { color: theme.colors.warning }]}>{title}</Text>
+                  <Text style={[s.pickHeadText, title === 'Oil-Based Injectables' && { color: t.colors.warning }]}>{title}</Text>
                 </View>
               )}
               renderItem={({ item }) => {
@@ -492,7 +492,7 @@ function DoseLogModal({
           <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16 }} showsVerticalScrollIndicator={false}>
             {/* Dose Info Card */}
             <View style={s.doseInfoCard}>
-              <Ionicons name="flask" size={32} color={theme.colors.accent} />
+              <Ionicons name="flask" size={32} color={t.colors.accent} />
               <View style={{ flex: 1 }}>
                 <Text style={s.doseInfoName}>{peptide.peptide_name}</Text>
                 <Text style={s.doseInfoAmount}>{peptide.dose_mcg} mcg</Text>
@@ -502,13 +502,13 @@ function DoseLogModal({
             {/* Photo Section */}
             <View style={s.photoSection}>
               <View style={s.photoHeader}>
-                <Ionicons name="camera" size={16} color={theme.colors.accent} />
+                <Ionicons name="camera" size={16} color={t.colors.accent} />
                 <Text style={s.formLabel}>ADD PHOTO (OPTIONAL)</Text>
               </View>
               
               {/* Photo Tip */}
               <View style={s.photoTip}>
-                <Ionicons name="information-circle" size={16} color={theme.colors.warning} />
+                <Ionicons name="information-circle" size={16} color={t.colors.warning} />
                 <Text style={s.photoTipText}>
                   Include your syringe with the dose drawn and the vial in the photo for accurate tracking
                 </Text>
@@ -518,7 +518,7 @@ function DoseLogModal({
                 <View style={s.photoPreviewContainer}>
                   <Image source={{ uri: photoUri }} style={s.photoPreview} />
                   <TouchableOpacity style={s.removePhotoBtn} onPress={() => setPhotoUri(null)}>
-                    <Ionicons name="close-circle" size={28} color={theme.colors.error} />
+                    <Ionicons name="close-circle" size={28} color={t.colors.error} />
                   </TouchableOpacity>
                   <TouchableOpacity style={s.retakePhotoBtn} onPress={handleAddPhoto}>
                     <Ionicons name="camera" size={16} color="#fff" />
@@ -527,7 +527,7 @@ function DoseLogModal({
                 </View>
               ) : (
                 <TouchableOpacity style={s.addPhotoBtn} onPress={handleAddPhoto}>
-                  <Ionicons name="camera-outline" size={32} color={theme.colors.accent} />
+                  <Ionicons name="camera-outline" size={32} color={t.colors.accent} />
                   <Text style={s.addPhotoText}>Tap to add photo</Text>
                   <Text style={s.addPhotoSubtext}>Camera or Gallery</Text>
                 </TouchableOpacity>

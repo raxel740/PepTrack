@@ -14,7 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { theme } from '../src/utils/theme';
+import { theme, useTheme } from '../src/utils/theme';
 import { protocolsAPI, dashboardAPI } from '../src/services/api';
 import { Protocol, ScheduledDose } from '../src/types';
 import {
@@ -39,6 +39,7 @@ interface ReminderItem {
 
 export default function RemindersScreen() {
   const router = useRouter();
+  const t = useTheme();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [reminders, setReminders] = useState<ReminderItem[]>([]);
@@ -219,7 +220,7 @@ export default function RemindersScreen() {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
+          <Ionicons name="arrow-back" size={24} color={t.colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Dose Reminders</Text>
         <View style={{ width: 40 }} />
@@ -229,13 +230,13 @@ export default function RemindersScreen() {
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.accent} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={t.colors.accent} />
         }
       >
         {/* Master Toggle */}
         <View style={styles.masterToggle}>
           <View style={styles.masterToggleInfo}>
-            <Ionicons name="notifications" size={24} color={theme.colors.accent} />
+            <Ionicons name="notifications" size={24} color={t.colors.accent} />
             <View style={styles.masterToggleText}>
               <Text style={styles.masterToggleTitle}>Push Notifications</Text>
               <Text style={styles.masterToggleSubtitle}>
@@ -246,14 +247,14 @@ export default function RemindersScreen() {
           <Switch
             value={notificationsEnabled}
             onValueChange={toggleAllNotifications}
-            trackColor={{ false: theme.colors.border, true: theme.colors.accent }}
-            thumbColor={theme.colors.text}
+            trackColor={{ false: t.colors.border, true: t.colors.accent }}
+            thumbColor={t.colors.text}
           />
         </View>
 
         {Platform.OS === 'web' && (
           <View style={styles.webNotice}>
-            <Ionicons name="information-circle" size={20} color={theme.colors.warning} />
+            <Ionicons name="information-circle" size={20} color={t.colors.warning} />
             <Text style={styles.webNoticeText}>
               Push notifications require the mobile app. Download PepTrack on iOS or Android for reminders.
             </Text>
@@ -262,7 +263,7 @@ export default function RemindersScreen() {
 
         {Platform.OS !== 'web' && (
           <TouchableOpacity style={styles.permissionButton} onPress={requestPermissions}>
-            <Ionicons name="key" size={20} color={theme.colors.accent} />
+            <Ionicons name="key" size={20} color={t.colors.accent} />
             <Text style={styles.permissionButtonText}>Request Notification Permissions</Text>
           </TouchableOpacity>
         )}
@@ -303,29 +304,29 @@ export default function RemindersScreen() {
                   value={reminder.enabled && notificationsEnabled}
                   onValueChange={() => toggleReminder(reminder)}
                   disabled={!notificationsEnabled}
-                  trackColor={{ false: theme.colors.border, true: theme.colors.accent }}
-                  thumbColor={theme.colors.text}
+                  trackColor={{ false: t.colors.border, true: t.colors.accent }}
+                  thumbColor={t.colors.text}
                 />
               </View>
               
               <View style={styles.reminderDetails}>
                 <View style={styles.reminderDetail}>
-                  <Ionicons name="time" size={16} color={theme.colors.accent} />
+                  <Ionicons name="time" size={16} color={t.colors.accent} />
                   <Text style={styles.reminderDetailText}>{formatTime(reminder.reminderTime)}</Text>
                 </View>
                 <View style={styles.reminderDetail}>
-                  <Ionicons name="calendar" size={16} color={theme.colors.textSecondary} />
+                  <Ionicons name="calendar" size={16} color={t.colors.textSecondary} />
                   <Text style={styles.reminderDetailText}>{getScheduleLabel(reminder.scheduleType)}</Text>
                 </View>
                 <View style={styles.reminderDetail}>
-                  <Ionicons name="flask" size={16} color={theme.colors.textSecondary} />
+                  <Ionicons name="flask" size={16} color={t.colors.textSecondary} />
                   <Text style={styles.reminderDetailText}>{reminder.doseMcg} mcg</Text>
                 </View>
               </View>
               
               {reminder.enabled && notificationsEnabled && (
                 <View style={styles.nudgeInfo}>
-                  <Ionicons name="alarm" size={14} color={theme.colors.warning} />
+                  <Ionicons name="alarm" size={14} color={t.colors.warning} />
                   <Text style={styles.nudgeInfoText}>
                     Nudge reminder 30 min later if not logged
                   </Text>
@@ -335,7 +336,7 @@ export default function RemindersScreen() {
           ))
         ) : (
           <View style={styles.emptyState}>
-            <Ionicons name="notifications-off-outline" size={48} color={theme.colors.textMuted} />
+            <Ionicons name="notifications-off-outline" size={48} color={t.colors.textMuted} />
             <Text style={styles.emptyText}>No reminders set</Text>
             <Text style={styles.emptySubtext}>
               Create a protocol with reminder times to get dose notifications
@@ -353,15 +354,15 @@ export default function RemindersScreen() {
         <View style={styles.infoCard}>
           <Text style={styles.infoTitle}>How Reminders Work</Text>
           <View style={styles.infoItem}>
-            <Ionicons name="notifications" size={16} color={theme.colors.accent} />
+            <Ionicons name="notifications" size={16} color={t.colors.accent} />
             <Text style={styles.infoText}>Primary reminder at your scheduled time</Text>
           </View>
           <View style={styles.infoItem}>
-            <Ionicons name="alarm" size={16} color={theme.colors.warning} />
+            <Ionicons name="alarm" size={16} color={t.colors.warning} />
             <Text style={styles.infoText}>Smart nudge 30 min later if dose is not logged</Text>
           </View>
           <View style={styles.infoItem}>
-            <Ionicons name="checkmark-circle" size={16} color={theme.colors.success} />
+            <Ionicons name="checkmark-circle" size={16} color={t.colors.success} />
             <Text style={styles.infoText}>Log your dose to dismiss the nudge</Text>
           </View>
         </View>

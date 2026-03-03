@@ -13,7 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { theme } from '../../src/utils/theme';
+import { theme, useTheme } from '../../src/utils/theme';
 import { peptidesAPI, protocolsAPI } from '../../src/services/api';
 import { Peptide, ProtocolPeptide } from '../../src/types';
 import { scheduleDoseReminder, scheduleNudgeReminder } from '../../src/services/notifications';
@@ -27,6 +27,7 @@ const SCHEDULE_OPTIONS = [
 
 export default function CreateProtocolScreen() {
   const router = useRouter();
+  const t = useTheme();
   const [name, setName] = useState('');
   const [peptides, setPeptides] = useState<Peptide[]>([]);
   const [selectedPeptides, setSelectedPeptides] = useState<ProtocolPeptide[]>([]);
@@ -153,7 +154,7 @@ export default function CreateProtocolScreen() {
             <TextInput
               style={styles.input}
               placeholder="e.g., Morning Stack"
-              placeholderTextColor={theme.colors.textMuted}
+              placeholderTextColor={t.colors.textMuted}
               value={name}
               onChangeText={setName}
             />
@@ -168,7 +169,7 @@ export default function CreateProtocolScreen() {
                 <View style={styles.peptideHeader}>
                   <Text style={styles.peptideName}>{peptide.peptide_name}</Text>
                   <TouchableOpacity onPress={() => removePeptide(index)}>
-                    <Ionicons name="close-circle" size={24} color={theme.colors.error} />
+                    <Ionicons name="close-circle" size={24} color={t.colors.error} />
                   </TouchableOpacity>
                 </View>
                 
@@ -177,7 +178,7 @@ export default function CreateProtocolScreen() {
                   <TextInput
                     style={styles.fieldInput}
                     placeholder="Enter dose"
-                    placeholderTextColor={theme.colors.textMuted}
+                    placeholderTextColor={t.colors.textMuted}
                     keyboardType="decimal-pad"
                     value={peptide.dose_mcg ? peptide.dose_mcg.toString() : ''}
                     onChangeText={(text) => updatePeptide(index, { dose_mcg: parseFloat(text) || 0 })}
@@ -214,7 +215,7 @@ export default function CreateProtocolScreen() {
                   <TextInput
                     style={styles.fieldInput}
                     placeholder="HH:MM"
-                    placeholderTextColor={theme.colors.textMuted}
+                    placeholderTextColor={t.colors.textMuted}
                     value={peptide.reminder_time}
                     onChangeText={(text) => updatePeptide(index, { reminder_time: text })}
                   />
@@ -227,7 +228,7 @@ export default function CreateProtocolScreen() {
               style={styles.addButton}
               onPress={() => setShowPeptideSelector(!showPeptideSelector)}
             >
-              <Ionicons name="add" size={24} color={theme.colors.accent} />
+              <Ionicons name="add" size={24} color={t.colors.accent} />
               <Text style={styles.addButtonText}>Add Peptide</Text>
             </TouchableOpacity>
             
@@ -237,7 +238,7 @@ export default function CreateProtocolScreen() {
                 <TextInput
                   style={styles.searchInput}
                   placeholder="Search peptides..."
-                  placeholderTextColor={theme.colors.textMuted}
+                  placeholderTextColor={t.colors.textMuted}
                   value={searchQuery}
                   onChangeText={setSearchQuery}
                 />

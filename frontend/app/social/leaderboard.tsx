@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { theme } from '../../src/utils/theme';
+import { theme, useTheme } from '../../src/utils/theme';
 import { leaderboardAPI } from '../../src/services/api';
 import { LeaderboardEntry } from '../../src/types';
 
@@ -52,14 +52,14 @@ export default function LeaderboardScreen() {
       case 1: return '#FFD700'; // Gold
       case 2: return '#C0C0C0'; // Silver
       case 3: return '#CD7F32'; // Bronze
-      default: return theme.colors.textMuted;
+      default: return t.colors.textMuted;
     }
   };
   
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={theme.colors.accent} />
+        <ActivityIndicator size="large" color={t.colors.accent} />
       </View>
     );
   }
@@ -75,7 +75,7 @@ export default function LeaderboardScreen() {
           <Ionicons
             name="flame"
             size={18}
-            color={selectedType === 'streak' ? theme.colors.background : theme.colors.textSecondary}
+            color={selectedType === 'streak' ? t.colors.background : t.colors.textSecondary}
           />
           <Text style={[styles.toggleText, selectedType === 'streak' && styles.toggleTextActive]}>
             Streak
@@ -88,7 +88,7 @@ export default function LeaderboardScreen() {
           <Ionicons
             name="checkmark-circle"
             size={18}
-            color={selectedType === 'adherence' ? theme.colors.background : theme.colors.textSecondary}
+            color={selectedType === 'adherence' ? t.colors.background : t.colors.textSecondary}
           />
           <Text style={[styles.toggleText, selectedType === 'adherence' && styles.toggleTextActive]}>
             Adherence
@@ -100,7 +100,7 @@ export default function LeaderboardScreen() {
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.accent} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={t.colors.accent} />
         }
       >
         {currentLeaderboard.length > 0 ? (
@@ -118,7 +118,7 @@ export default function LeaderboardScreen() {
               >
                 <View style={[styles.rankBadge, isTopThree && { backgroundColor: getMedalColor(rank) }]}>
                   {isTopThree ? (
-                    <Ionicons name="trophy" size={16} color={theme.colors.background} />
+                    <Ionicons name="trophy" size={16} color={t.colors.background} />
                   ) : (
                     <Text style={styles.rankText}>{rank}</Text>
                   )}
@@ -140,7 +140,7 @@ export default function LeaderboardScreen() {
                 <View style={styles.valueContainer}>
                   {selectedType === 'streak' ? (
                     <>
-                      <Ionicons name="flame" size={16} color={theme.colors.warning} />
+                      <Ionicons name="flame" size={16} color={t.colors.warning} />
                       <Text style={styles.valueText}>{entry.current_streak}</Text>
                     </>
                   ) : (
@@ -154,7 +154,7 @@ export default function LeaderboardScreen() {
           })
         ) : (
           <View style={styles.emptyState}>
-            <Ionicons name="trophy-outline" size={48} color={theme.colors.textMuted} />
+            <Ionicons name="trophy-outline" size={48} color={t.colors.textMuted} />
             <Text style={styles.emptyText}>No leaderboard data</Text>
             <Text style={styles.emptySubtext}>Add friends and start tracking to compete!</Text>
           </View>

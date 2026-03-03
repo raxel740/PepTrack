@@ -13,7 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { theme } from '../src/utils/theme';
+import { theme, useTheme } from '../src/utils/theme';
 import {
   isHealthAvailable,
   initializeHealth,
@@ -35,6 +35,7 @@ const HOURS = Array.from({ length: 24 }, (_, i) => i);
 
 export default function HealthIntegrationScreen() {
   const router = useRouter();
+  const t = useTheme();
   const [loading, setLoading] = useState(true);
   
   // Health state
@@ -164,7 +165,7 @@ export default function HealthIntegrationScreen() {
     return (
       <SafeAreaView style={styles.container} edges={['top']}>
         <View style={styles.center}>
-          <ActivityIndicator size="large" color={theme.colors.accent} />
+          <ActivityIndicator size="large" color={t.colors.accent} />
         </View>
       </SafeAreaView>
     );
@@ -175,7 +176,7 @@ export default function HealthIntegrationScreen() {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
+          <Ionicons name="arrow-back" size={24} color={t.colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Health & Notifications</Text>
         <View style={styles.headerSpacer} />
@@ -188,7 +189,7 @@ export default function HealthIntegrationScreen() {
             <Ionicons 
               name={Platform.OS === 'ios' ? 'heart' : 'fitness'} 
               size={20} 
-              color={theme.colors.error} 
+              color={t.colors.error} 
             />
             <Text style={styles.sectionTitle}>
               {Platform.OS === 'ios' ? 'Apple Health' : 'Google Health Connect'}
@@ -202,14 +203,14 @@ export default function HealthIntegrationScreen() {
 
             {Platform.OS === 'web' ? (
               <View style={styles.webNotice}>
-                <Ionicons name="information-circle" size={18} color={theme.colors.warning} />
+                <Ionicons name="information-circle" size={18} color={t.colors.warning} />
                 <Text style={styles.webNoticeText}>
                   Health integration is only available on iOS and Android devices.
                 </Text>
               </View>
             ) : !healthAvailable ? (
               <View style={styles.webNotice}>
-                <Ionicons name="alert-circle" size={18} color={theme.colors.error} />
+                <Ionicons name="alert-circle" size={18} color={t.colors.error} />
                 <Text style={styles.webNoticeText}>
                   Health integration is not available on this device. 
                   {Platform.OS === 'android' && ' Please install Health Connect from the Play Store.'}
@@ -219,7 +220,7 @@ export default function HealthIntegrationScreen() {
               <>
                 {/* Connected Status */}
                 <View style={styles.connectedBadge}>
-                  <Ionicons name="checkmark-circle" size={16} color={theme.colors.success} />
+                  <Ionicons name="checkmark-circle" size={16} color={t.colors.success} />
                   <Text style={styles.connectedText}>Connected</Text>
                 </View>
 
@@ -227,19 +228,19 @@ export default function HealthIntegrationScreen() {
                 {healthData && (
                   <View style={styles.healthStats}>
                     <View style={styles.healthStat}>
-                      <Ionicons name="footsteps" size={20} color={theme.colors.accent} />
+                      <Ionicons name="footsteps" size={20} color={t.colors.accent} />
                       <Text style={styles.healthStatValue}>{healthData.steps.toLocaleString()}</Text>
                       <Text style={styles.healthStatLabel}>Steps</Text>
                     </View>
                     <View style={styles.healthStat}>
-                      <Ionicons name="walk" size={20} color={theme.colors.accent} />
+                      <Ionicons name="walk" size={20} color={t.colors.accent} />
                       <Text style={styles.healthStatValue}>
                         {(healthData.distance / 1000).toFixed(1)} km
                       </Text>
                       <Text style={styles.healthStatLabel}>Distance</Text>
                     </View>
                     <View style={styles.healthStat}>
-                      <Ionicons name="flame" size={20} color={theme.colors.warning} />
+                      <Ionicons name="flame" size={20} color={t.colors.warning} />
                       <Text style={styles.healthStatValue}>
                         {Math.round(healthData.activeEnergy)}
                       </Text>
@@ -259,10 +260,10 @@ export default function HealthIntegrationScreen() {
                 disabled={healthLoading}
               >
                 {healthLoading ? (
-                  <ActivityIndicator size="small" color={theme.colors.background} />
+                  <ActivityIndicator size="small" color={t.colors.background} />
                 ) : (
                   <>
-                    <Ionicons name="link" size={18} color={theme.colors.background} />
+                    <Ionicons name="link" size={18} color={t.colors.background} />
                     <Text style={styles.connectBtnText}>Connect</Text>
                   </>
                 )}
@@ -274,7 +275,7 @@ export default function HealthIntegrationScreen() {
         {/* Weekly Summary Section */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Ionicons name="calendar" size={20} color={theme.colors.accent} />
+            <Ionicons name="calendar" size={20} color={t.colors.accent} />
             <Text style={styles.sectionTitle}>Weekly Progress Summary</Text>
           </View>
 
@@ -288,8 +289,8 @@ export default function HealthIntegrationScreen() {
               <Switch
                 value={summaryEnabled}
                 onValueChange={handleToggleSummary}
-                trackColor={{ false: theme.colors.border, true: theme.colors.accent }}
-                thumbColor={theme.colors.text}
+                trackColor={{ false: t.colors.border, true: t.colors.accent }}
+                thumbColor={t.colors.text}
               />
             </View>
 
@@ -305,7 +306,7 @@ export default function HealthIntegrationScreen() {
                   <Text style={styles.pickerLabel}>Day</Text>
                   <View style={styles.pickerValue}>
                     <Text style={styles.pickerValueText}>{WEEKDAYS[summaryDay]}</Text>
-                    <Ionicons name="chevron-down" size={16} color={theme.colors.textSecondary} />
+                    <Ionicons name="chevron-down" size={16} color={t.colors.textSecondary} />
                   </View>
                 </TouchableOpacity>
 
@@ -333,7 +334,7 @@ export default function HealthIntegrationScreen() {
                   <Text style={styles.pickerLabel}>Time</Text>
                   <View style={styles.pickerValue}>
                     <Text style={styles.pickerValueText}>{formatHour(summaryHour)}</Text>
-                    <Ionicons name="chevron-down" size={16} color={theme.colors.textSecondary} />
+                    <Ionicons name="chevron-down" size={16} color={t.colors.textSecondary} />
                   </View>
                 </TouchableOpacity>
 
@@ -357,7 +358,7 @@ export default function HealthIntegrationScreen() {
 
                 {/* Test Button */}
                 <TouchableOpacity style={styles.testBtn} onPress={handleTestSummary}>
-                  <Ionicons name="notifications" size={16} color={theme.colors.accent} />
+                  <Ionicons name="notifications" size={16} color={t.colors.accent} />
                   <Text style={styles.testBtnText}>Send Test Notification</Text>
                 </TouchableOpacity>
               </>
@@ -367,7 +368,7 @@ export default function HealthIntegrationScreen() {
 
         {/* Info Card */}
         <View style={styles.infoCard}>
-          <Ionicons name="information-circle" size={18} color={theme.colors.textSecondary} />
+          <Ionicons name="information-circle" size={18} color={t.colors.textSecondary} />
           <Text style={styles.infoText}>
             Health data and notifications require a development build. They won't work in Expo Go or web preview.
           </Text>

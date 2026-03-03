@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { theme } from '../../src/utils/theme';
+import { theme, useTheme } from '../../src/utils/theme';
 import { friendsAPI } from '../../src/services/api';
 import { FriendRequest } from '../../src/types';
 
@@ -85,9 +85,9 @@ export default function FriendRequestsScreen() {
           disabled={processingId === item.id}
         >
           {processingId === item.id ? (
-            <ActivityIndicator size="small" color={theme.colors.background} />
+            <ActivityIndicator size="small" color={t.colors.background} />
           ) : (
-            <Ionicons name="checkmark" size={20} color={theme.colors.background} />
+            <Ionicons name="checkmark" size={20} color={t.colors.background} />
           )}
         </TouchableOpacity>
         <TouchableOpacity
@@ -95,7 +95,7 @@ export default function FriendRequestsScreen() {
           onPress={() => handleDecline(item)}
           disabled={processingId === item.id}
         >
-          <Ionicons name="close" size={20} color={theme.colors.text} />
+          <Ionicons name="close" size={20} color={t.colors.text} />
         </TouchableOpacity>
       </View>
     </View>
@@ -104,7 +104,7 @@ export default function FriendRequestsScreen() {
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={theme.colors.accent} />
+        <ActivityIndicator size="large" color={t.colors.accent} />
       </View>
     );
   }
@@ -118,12 +118,12 @@ export default function FriendRequestsScreen() {
           renderItem={renderRequest}
           contentContainerStyle={styles.listContent}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.accent} />
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={t.colors.accent} />
           }
         />
       ) : (
         <View style={styles.emptyState}>
-          <Ionicons name="mail-outline" size={48} color={theme.colors.textMuted} />
+          <Ionicons name="mail-outline" size={48} color={t.colors.textMuted} />
           <Text style={styles.emptyText}>No pending requests</Text>
           <Text style={styles.emptySubtext}>Friend requests will appear here</Text>
         </View>

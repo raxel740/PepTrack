@@ -13,7 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { theme } from '../src/utils/theme';
+import { useTheme } from '../src/utils/theme';
 import { bloodworkAPI } from '../src/services/api';
 
 interface BloodMarker {
@@ -34,6 +34,7 @@ interface BloodWorkResult {
 
 export default function BloodWorkScreen() {
   const router = useRouter();
+  const t = useTheme();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [results, setResults] = useState<BloodWorkResult[]>([]);
@@ -176,31 +177,31 @@ export default function BloodWorkScreen() {
   };
 
   const STATUS_COLORS = {
-    normal: theme.colors.success,
-    low: theme.colors.warning,
-    high: theme.colors.error,
+    normal: t.colors.success,
+    low: t.colors.warning,
+    high: t.colors.error,
   };
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
+          <Ionicons name="arrow-back" size={24} color={t.colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Blood Work</Text>
         <TouchableOpacity onPress={() => setShowAddModal(true)} style={styles.addButton}>
-          <Ionicons name="add" size={24} color={theme.colors.accent} />
+          <Ionicons name="add" size={24} color={t.colors.accent} />
         </TouchableOpacity>
       </View>
 
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.accent} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={t.colors.accent} />}
       >
         {/* Info Card */}
         <View style={styles.infoCard}>
-          <Ionicons name="flask" size={18} color={theme.colors.accent} />
+          <Ionicons name="flask" size={18} color={t.colors.accent} />
           <Text style={styles.infoText}>
             Track your blood work results over time to monitor the effects of your protocol.
           </Text>
@@ -209,11 +210,11 @@ export default function BloodWorkScreen() {
         {/* Results List */}
         {results.length === 0 ? (
           <View style={styles.emptyState}>
-            <Ionicons name="document-text-outline" size={48} color={theme.colors.textMuted} />
+            <Ionicons name="document-text-outline" size={48} color={t.colors.textMuted} />
             <Text style={styles.emptyTitle}>No Blood Work Yet</Text>
             <Text style={styles.emptySubtitle}>Add your lab results to track trends</Text>
             <TouchableOpacity style={styles.addBtn} onPress={() => setShowAddModal(true)}>
-              <Ionicons name="add" size={18} color={theme.colors.background} />
+              <Ionicons name="add" size={18} color={t.colors.background} />
               <Text style={styles.addBtnText}>Add Results</Text>
             </TouchableOpacity>
           </View>
@@ -269,7 +270,7 @@ export default function BloodWorkScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="YYYY-MM-DD"
-                placeholderTextColor={theme.colors.textMuted}
+                placeholderTextColor={t.colors.textMuted}
                 value={formDate}
                 onChangeText={setFormDate}
               />
@@ -278,7 +279,7 @@ export default function BloodWorkScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="e.g., Quest Diagnostics"
-                placeholderTextColor={theme.colors.textMuted}
+                placeholderTextColor={t.colors.textMuted}
                 value={formLab}
                 onChangeText={setFormLab}
               />
@@ -289,14 +290,14 @@ export default function BloodWorkScreen() {
                   <View style={styles.markerCardHeader}>
                     <Text style={styles.markerCardName}>{marker.name}</Text>
                     <TouchableOpacity onPress={() => removeMarker(idx)}>
-                      <Ionicons name="close-circle" size={20} color={theme.colors.error} />
+                      <Ionicons name="close-circle" size={20} color={t.colors.error} />
                     </TouchableOpacity>
                   </View>
                   <View style={styles.markerCardRow}>
                     <TextInput
                       style={[styles.input, styles.markerInput]}
                       placeholder="Value"
-                      placeholderTextColor={theme.colors.textMuted}
+                      placeholderTextColor={t.colors.textMuted}
                       keyboardType="numeric"
                       value={marker.value ? String(marker.value) : ''}
                       onChangeText={(text) => updateMarkerValue(idx, text)}
@@ -310,7 +311,7 @@ export default function BloodWorkScreen() {
               ))}
 
               <TouchableOpacity style={styles.addMarkerBtn} onPress={() => setShowMarkerPicker(true)}>
-                <Ionicons name="add" size={18} color={theme.colors.accent} />
+                <Ionicons name="add" size={18} color={t.colors.accent} />
                 <Text style={styles.addMarkerText}>Add Marker</Text>
               </TouchableOpacity>
 
@@ -318,7 +319,7 @@ export default function BloodWorkScreen() {
               <TextInput
                 style={[styles.input, styles.textArea]}
                 placeholder="Any notes about this test..."
-                placeholderTextColor={theme.colors.textMuted}
+                placeholderTextColor={t.colors.textMuted}
                 value={formNotes}
                 onChangeText={setFormNotes}
                 multiline
@@ -332,7 +333,7 @@ export default function BloodWorkScreen() {
                   <View style={styles.pickerHeader}>
                     <Text style={styles.pickerTitle}>Select Marker</Text>
                     <TouchableOpacity onPress={() => setShowMarkerPicker(false)}>
-                      <Ionicons name="close" size={24} color={theme.colors.textSecondary} />
+                      <Ionicons name="close" size={24} color={t.colors.textSecondary} />
                     </TouchableOpacity>
                   </View>
                   <ScrollView style={styles.pickerList}>
@@ -361,11 +362,11 @@ export default function BloodWorkScreen() {
             <View style={styles.modalContent}>
               <View style={styles.modalHeader}>
                 <TouchableOpacity onPress={() => setSelectedResult(null)}>
-                  <Ionicons name="close" size={24} color={theme.colors.textSecondary} />
+                  <Ionicons name="close" size={24} color={t.colors.textSecondary} />
                 </TouchableOpacity>
                 <Text style={styles.modalTitle}>{formatDate(selectedResult.test_date)}</Text>
                 <TouchableOpacity onPress={() => handleDelete(selectedResult)}>
-                  <Ionicons name="trash-outline" size={22} color={theme.colors.error} />
+                  <Ionicons name="trash-outline" size={22} color={t.colors.error} />
                 </TouchableOpacity>
               </View>
 

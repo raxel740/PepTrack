@@ -13,7 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { theme } from '../src/utils/theme';
+import { theme, useTheme } from '../src/utils/theme';
 import { sideEffectsAPI } from '../src/services/api';
 
 interface SideEffect {
@@ -32,6 +32,7 @@ const SEVERITY_LABELS = ['Minimal', 'Mild', 'Moderate', 'Severe', 'Critical'];
 
 export default function SideEffectsScreen() {
   const router = useRouter();
+  const t = useTheme();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [effects, setEffects] = useState<SideEffect[]>([]);
@@ -150,18 +151,18 @@ export default function SideEffectsScreen() {
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
+          <Ionicons name="arrow-back" size={24} color={t.colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Side Effects</Text>
         <TouchableOpacity onPress={() => setShowAddModal(true)} style={styles.addButton}>
-          <Ionicons name="add" size={24} color={theme.colors.accent} />
+          <Ionicons name="add" size={24} color={t.colors.accent} />
         </TouchableOpacity>
       </View>
 
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.accent} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={t.colors.accent} />}
       >
         {/* Stats */}
         <View style={styles.statsRow}>
@@ -197,7 +198,7 @@ export default function SideEffectsScreen() {
         {/* Effects List */}
         {filteredEffects.length === 0 ? (
           <View style={styles.emptyState}>
-            <Ionicons name="checkmark-circle-outline" size={48} color={theme.colors.success} />
+            <Ionicons name="checkmark-circle-outline" size={48} color={t.colors.success} />
             <Text style={styles.emptyTitle}>No Side Effects</Text>
             <Text style={styles.emptySubtitle}>Track any side effects you experience</Text>
           </View>
@@ -210,7 +211,7 @@ export default function SideEffectsScreen() {
                 </View>
                 {effect.resolved && (
                   <View style={styles.resolvedBadge}>
-                    <Ionicons name="checkmark" size={12} color={theme.colors.success} />
+                    <Ionicons name="checkmark" size={12} color={t.colors.success} />
                     <Text style={styles.resolvedText}>Resolved</Text>
                   </View>
                 )}
@@ -224,11 +225,11 @@ export default function SideEffectsScreen() {
               {!effect.resolved && (
                 <View style={styles.effectActions}>
                   <TouchableOpacity style={styles.resolveBtn} onPress={() => handleResolve(effect)}>
-                    <Ionicons name="checkmark-circle" size={16} color={theme.colors.success} />
+                    <Ionicons name="checkmark-circle" size={16} color={t.colors.success} />
                     <Text style={styles.resolveBtnText}>Resolve</Text>
                   </TouchableOpacity>
                   <TouchableOpacity style={styles.deleteBtn} onPress={() => handleDelete(effect)}>
-                    <Ionicons name="trash-outline" size={16} color={theme.colors.error} />
+                    <Ionicons name="trash-outline" size={16} color={t.colors.error} />
                   </TouchableOpacity>
                 </View>
               )}
@@ -272,7 +273,7 @@ export default function SideEffectsScreen() {
                 {[1, 2, 3, 4, 5].map((s) => (
                   <TouchableOpacity
                     key={s}
-                    style={[styles.severityBtn, { backgroundColor: formSeverity >= s ? SEVERITY_COLORS[s - 1] : theme.colors.glass }]}
+                    style={[styles.severityBtn, { backgroundColor: formSeverity >= s ? SEVERITY_COLORS[s - 1] : t.colors.glass }]}
                     onPress={() => setFormSeverity(s)}
                   >
                     <Text style={styles.severityBtnText}>{s}</Text>
@@ -285,7 +286,7 @@ export default function SideEffectsScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="e.g., BPC-157"
-                placeholderTextColor={theme.colors.textMuted}
+                placeholderTextColor={t.colors.textMuted}
                 value={formPeptide}
                 onChangeText={setFormPeptide}
               />
@@ -294,7 +295,7 @@ export default function SideEffectsScreen() {
               <TextInput
                 style={[styles.input, styles.textArea]}
                 placeholder="Describe the side effect..."
-                placeholderTextColor={theme.colors.textMuted}
+                placeholderTextColor={t.colors.textMuted}
                 value={formDescription}
                 onChangeText={setFormDescription}
                 multiline

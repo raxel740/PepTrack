@@ -14,7 +14,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { theme } from '../src/utils/theme';
+import { theme, useTheme } from '../src/utils/theme';
 import { stacksAPI, peptidesAPI, cyclesAPI } from '../src/services/api';
 
 interface Compound {
@@ -41,6 +41,7 @@ interface Peptide {
 
 export default function StackingPresetsScreen() {
   const router = useRouter();
+  const t = useTheme();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [stacks, setStacks] = useState<Stack[]>([]);
@@ -136,7 +137,7 @@ export default function StackingPresetsScreen() {
     return (
       <SafeAreaView style={styles.container} edges={['top']}>
         <View style={styles.center}>
-          <ActivityIndicator size="large" color={theme.colors.accent} />
+          <ActivityIndicator size="large" color={t.colors.accent} />
         </View>
       </SafeAreaView>
     );
@@ -147,11 +148,11 @@ export default function StackingPresetsScreen() {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
+          <Ionicons name="arrow-back" size={24} color={t.colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Stacking Presets</Text>
         <TouchableOpacity onPress={() => setShowCreateModal(true)} style={styles.addButton}>
-          <Ionicons name="add" size={24} color={theme.colors.accent} />
+          <Ionicons name="add" size={24} color={t.colors.accent} />
         </TouchableOpacity>
       </View>
 
@@ -159,12 +160,12 @@ export default function StackingPresetsScreen() {
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.accent} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={t.colors.accent} />
         }
       >
         {/* Info Card */}
         <View style={styles.infoCard}>
-          <Ionicons name="layers" size={20} color={theme.colors.accent} />
+          <Ionicons name="layers" size={20} color={t.colors.accent} />
           <View style={styles.infoContent}>
             <Text style={styles.infoTitle}>Stacking Presets</Text>
             <Text style={styles.infoText}>
@@ -176,7 +177,7 @@ export default function StackingPresetsScreen() {
         {/* Stacks List */}
         {stacks.length === 0 ? (
           <View style={styles.emptyState}>
-            <Ionicons name="layers-outline" size={48} color={theme.colors.textMuted} />
+            <Ionicons name="layers-outline" size={48} color={t.colors.textMuted} />
             <Text style={styles.emptyTitle}>No Stacks Yet</Text>
             <Text style={styles.emptySubtitle}>
               Create a preset to save your favorite peptide combinations
@@ -185,7 +186,7 @@ export default function StackingPresetsScreen() {
               style={styles.createButton}
               onPress={() => setShowCreateModal(true)}
             >
-              <Ionicons name="add" size={18} color={theme.colors.background} />
+              <Ionicons name="add" size={18} color={t.colors.background} />
               <Text style={styles.createButtonText}>Create Stack</Text>
             </TouchableOpacity>
           </View>
@@ -203,13 +204,13 @@ export default function StackingPresetsScreen() {
                         setShowCreateModal(true);
                       }}
                     >
-                      <Ionicons name="pencil" size={16} color={theme.colors.textSecondary} />
+                      <Ionicons name="pencil" size={16} color={t.colors.textSecondary} />
                     </TouchableOpacity>
                     <TouchableOpacity
                       style={styles.actionButton}
                       onPress={() => handleDeleteStack(stack)}
                     >
-                      <Ionicons name="trash-outline" size={16} color={theme.colors.error} />
+                      <Ionicons name="trash-outline" size={16} color={t.colors.error} />
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -235,7 +236,7 @@ export default function StackingPresetsScreen() {
                 style={styles.applyButton}
                 onPress={() => handleApplyToNewCycle(stack)}
               >
-                <Ionicons name="flash" size={16} color={theme.colors.background} />
+                <Ionicons name="flash" size={16} color={t.colors.background} />
                 <Text style={styles.applyButtonText}>Apply to New Cycle</Text>
               </TouchableOpacity>
             </View>
@@ -373,7 +374,7 @@ function CreateStackModal({
             </Text>
             <TouchableOpacity onPress={handleSave} disabled={saving}>
               {saving ? (
-                <ActivityIndicator size="small" color={theme.colors.accent} />
+                <ActivityIndicator size="small" color={t.colors.accent} />
               ) : (
                 <Text style={styles.modalSave}>Save</Text>
               )}
@@ -387,7 +388,7 @@ function CreateStackModal({
               <TextInput
                 style={styles.formInput}
                 placeholder="e.g., Recovery Stack"
-                placeholderTextColor={theme.colors.textMuted}
+                placeholderTextColor={t.colors.textMuted}
                 value={name}
                 onChangeText={setName}
               />
@@ -399,7 +400,7 @@ function CreateStackModal({
               <TextInput
                 style={[styles.formInput, styles.textArea]}
                 placeholder="Describe this stack..."
-                placeholderTextColor={theme.colors.textMuted}
+                placeholderTextColor={t.colors.textMuted}
                 value={description}
                 onChangeText={setDescription}
                 multiline
@@ -415,7 +416,7 @@ function CreateStackModal({
                   <View style={styles.compoundCardHeader}>
                     <Text style={styles.compoundCardName}>{compound.peptide_name}</Text>
                     <TouchableOpacity onPress={() => removeCompound(index)}>
-                      <Ionicons name="close-circle" size={20} color={theme.colors.error} />
+                      <Ionicons name="close-circle" size={20} color={t.colors.error} />
                     </TouchableOpacity>
                   </View>
                   <View style={styles.compoundCardRow}>
@@ -424,7 +425,7 @@ function CreateStackModal({
                       <TextInput
                         style={styles.miniInput}
                         placeholder="250"
-                        placeholderTextColor={theme.colors.textMuted}
+                        placeholderTextColor={t.colors.textMuted}
                         keyboardType="numeric"
                         value={String(compound.dose)}
                         onChangeText={(text) => updateCompoundDose(index, text)}
@@ -463,7 +464,7 @@ function CreateStackModal({
                 style={styles.addCompoundButton}
                 onPress={() => setShowPeptidePicker(true)}
               >
-                <Ionicons name="add" size={18} color={theme.colors.accent} />
+                <Ionicons name="add" size={18} color={t.colors.accent} />
                 <Text style={styles.addCompoundText}>Add Compound</Text>
               </TouchableOpacity>
             </View>
@@ -476,15 +477,15 @@ function CreateStackModal({
                 <View style={styles.pickerHeader}>
                   <Text style={styles.pickerTitle}>Select Compound</Text>
                   <TouchableOpacity onPress={() => setShowPeptidePicker(false)}>
-                    <Ionicons name="close" size={24} color={theme.colors.textSecondary} />
+                    <Ionicons name="close" size={24} color={t.colors.textSecondary} />
                   </TouchableOpacity>
                 </View>
                 <View style={styles.searchContainer}>
-                  <Ionicons name="search" size={18} color={theme.colors.textMuted} />
+                  <Ionicons name="search" size={18} color={t.colors.textMuted} />
                   <TextInput
                     style={styles.searchInput}
                     placeholder="Search peptides..."
-                    placeholderTextColor={theme.colors.textMuted}
+                    placeholderTextColor={t.colors.textMuted}
                     value={searchQuery}
                     onChangeText={setSearchQuery}
                   />

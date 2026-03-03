@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { theme } from '../../src/utils/theme';
+import { theme, useTheme } from '../../src/utils/theme';
 import { friendsAPI } from '../../src/services/api';
 
 interface UserResult {
@@ -71,9 +71,9 @@ export default function SearchFriendsScreen() {
         disabled={sendingRequest === item.id}
       >
         {sendingRequest === item.id ? (
-          <ActivityIndicator size="small" color={theme.colors.background} />
+          <ActivityIndicator size="small" color={t.colors.background} />
         ) : (
-          <Ionicons name="person-add" size={18} color={theme.colors.background} />
+          <Ionicons name="person-add" size={18} color={t.colors.background} />
         )}
       </TouchableOpacity>
     </View>
@@ -88,11 +88,11 @@ export default function SearchFriendsScreen() {
       >
         <View style={styles.searchContainer}>
           <View style={styles.searchInputContainer}>
-            <Ionicons name="search" size={20} color={theme.colors.textSecondary} />
+            <Ionicons name="search" size={20} color={t.colors.textSecondary} />
             <TextInput
               style={styles.searchInput}
               placeholder="Search by username..."
-              placeholderTextColor={theme.colors.textMuted}
+              placeholderTextColor={t.colors.textMuted}
               value={query}
               onChangeText={setQuery}
               onSubmitEditing={handleSearch}
@@ -106,7 +106,7 @@ export default function SearchFriendsScreen() {
             disabled={searching}
           >
             {searching ? (
-              <ActivityIndicator size="small" color={theme.colors.background} />
+              <ActivityIndicator size="small" color={t.colors.background} />
             ) : (
               <Text style={styles.searchButtonText}>Search</Text>
             )}
@@ -124,7 +124,7 @@ export default function SearchFriendsScreen() {
           />
         ) : (
           <View style={styles.emptyState}>
-            <Ionicons name="search" size={48} color={theme.colors.textMuted} />
+            <Ionicons name="search" size={48} color={t.colors.textMuted} />
             <Text style={styles.emptyText}>Search for friends by username</Text>
             <Text style={styles.emptySubtext}>Find and add friends to see their activity</Text>
           </View>

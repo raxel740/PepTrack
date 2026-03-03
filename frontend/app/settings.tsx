@@ -15,7 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { theme, useTheme } from '../src/utils/theme';
+import { theme, useTheme, useThemeContext } from '../src/utils/theme';
 import { useAuthStore } from '../src/store/authStore';
 import { useThemeStore, THEME_PRESETS } from '../src/store/themeStore';
 import { usePasscodeStore } from '../src/store/passcodeStore';
@@ -42,7 +42,11 @@ function SettingRow({
   value, 
   onToggle,
   isLast = false,
-  accent
+  accent,
+  textColor,
+  textMutedColor,
+  glassColor,
+  dividerColor,
 }: {
   icon: string;
   iconColor: string;
@@ -52,22 +56,32 @@ function SettingRow({
   onToggle: () => void;
   isLast?: boolean;
   accent: string;
+  textColor?: string;
+  textMutedColor?: string;
+  glassColor?: string;
+  dividerColor?: string;
 }) {
+  const t = useThemeContext();
+  const finalTextColor = textColor || t.colors.text;
+  const finalTextMutedColor = textMutedColor || t.colors.textMuted;
+  const finalGlassColor = glassColor || t.colors.glass;
+  const finalDividerColor = dividerColor || t.colors.divider;
+  
   return (
-    <View style={[styles.settingRow, isLast && styles.settingRowLast]}>
+    <View style={[styles.settingRow, isLast && styles.settingRowLast, { borderBottomColor: finalDividerColor }]}>
       <View style={styles.settingIconBox}>
         <Ionicons name={icon as any} size={18} color={iconColor} />
       </View>
       <View style={styles.settingContent}>
-        <Text style={styles.settingLabel}>{label}</Text>
-        {description && <Text style={styles.settingDesc}>{description}</Text>}
+        <Text style={[styles.settingLabel, { color: finalTextColor }]}>{label}</Text>
+        {description && <Text style={[styles.settingDesc, { color: finalTextMutedColor }]}>{description}</Text>}
       </View>
       <Switch
         value={value}
         onValueChange={onToggle}
-        trackColor={{ false: 'rgba(255,255,255,0.08)', true: accent + '60' }}
-        thumbColor={value ? accent : '#555'}
-        ios_backgroundColor="rgba(255,255,255,0.08)"
+        trackColor={{ false: finalGlassColor, true: accent + '60' }}
+        thumbColor={value ? accent : finalTextMutedColor}
+        ios_backgroundColor={finalGlassColor}
       />
     </View>
   );
@@ -81,6 +95,10 @@ function ActionRow({
   onPress,
   isLast = false,
   destructive = false,
+  textColor,
+  textMutedColor,
+  dividerColor,
+  errorColor,
 }: {
   icon: string;
   iconColor: string;
@@ -89,10 +107,20 @@ function ActionRow({
   onPress: () => void;
   isLast?: boolean;
   destructive?: boolean;
+  textColor?: string;
+  textMutedColor?: string;
+  dividerColor?: string;
+  errorColor?: string;
 }) {
+  const t = useThemeContext();
+  const finalTextColor = textColor || t.colors.text;
+  const finalTextMutedColor = textMutedColor || t.colors.textMuted;
+  const finalDividerColor = dividerColor || t.colors.divider;
+  const finalErrorColor = errorColor || t.colors.error;
+  
   return (
     <TouchableOpacity 
-      style={[styles.settingRow, isLast && styles.settingRowLast]} 
+      style={[styles.settingRow, isLast && styles.settingRowLast, { borderBottomColor: finalDividerColor }]} 
       onPress={onPress}
       activeOpacity={0.7}
     >
@@ -100,14 +128,14 @@ function ActionRow({
         <Ionicons name={icon as any} size={18} color={iconColor} />
       </View>
       <View style={styles.settingContent}>
-        <Text style={[styles.settingLabel, destructive && { color: theme.colors.error }]}>{label}</Text>
+        <Text style={[styles.settingLabel, { color: finalTextColor }, destructive && { color: finalErrorColor }]}>{label}</Text>
       </View>
       {badge && (
-        <View style={styles.badgeContainer}>
+        <View style={[styles.badgeContainer, { backgroundColor: finalErrorColor }]}>
           <Text style={styles.badgeText}>{badge}</Text>
         </View>
       )}
-      <Ionicons name="chevron-forward" size={16} color={theme.colors.textMuted} />
+      <Ionicons name="chevron-forward" size={16} color={finalTextMutedColor} />
     </TouchableOpacity>
   );
 }
@@ -303,10 +331,10 @@ export default function SettingsScreen() {
               <View style={styles.sectionIcon}>
                 <Ionicons name="notifications" size={14} color={t.colors.accent} />
               </View>
-              <Text style={styles.sectionTitle}>NOTIFICATIONS</Text>
+              <Text style={[styles.sectionTitle, { color: t.colors.textSecondary }]}>NOTIFICATIONS</Text>
             </View>
             
-            <View style={styles.glassCard}>
+            <View style={[styles.glassCard, { backgroundColor: t.colors.glass, borderColor: t.colors.glassBorder }]}>
               <SettingRow
                 icon="alarm"
                 iconColor={t.colors.accent}
@@ -315,24 +343,36 @@ export default function SettingsScreen() {
                 value={settings.doseReminders}
                 onToggle={() => toggleSetting('doseReminders')}
                 accent={t.colors.accent}
+                textColor={t.colors.text}
+                textMutedColor={t.colors.textMuted}
+                glassColor={t.colors.glass}
+                dividerColor={t.colors.divider}
               />
               <SettingRow
                 icon="time"
-                iconColor={theme.colors.warning}
+                iconColor={t.colors.warning}
                 label="Smart Nudges"
                 description="Reminder 30 min after missed dose"
                 value={settings.nudgeReminders}
                 onToggle={() => toggleSetting('nudgeReminders')}
                 accent={t.colors.accent}
+                textColor={t.colors.text}
+                textMutedColor={t.colors.textMuted}
+                glassColor={t.colors.glass}
+                dividerColor={t.colors.divider}
               />
               <SettingRow
                 icon="heart"
-                iconColor={theme.colors.error}
+                iconColor={t.colors.error}
                 label="Motivation Alerts"
                 description="When friends send encouragement"
                 value={settings.motivationAlerts}
                 onToggle={() => toggleSetting('motivationAlerts')}
                 accent={t.colors.accent}
+                textColor={t.colors.text}
+                textMutedColor={t.colors.textMuted}
+                glassColor={t.colors.glass}
+                dividerColor={t.colors.divider}
               />
               <SettingRow
                 icon="people"
@@ -343,6 +383,10 @@ export default function SettingsScreen() {
                 onToggle={() => toggleSetting('socialNotifications')}
                 isLast
                 accent={t.colors.accent}
+                textColor={t.colors.text}
+                textMutedColor={t.colors.textMuted}
+                glassColor={t.colors.glass}
+                dividerColor={t.colors.divider}
               />
             </View>
 
@@ -356,7 +400,7 @@ export default function SettingsScreen() {
                 />
                 <ActionRow
                   icon="trash"
-                  iconColor={theme.colors.error}
+                  iconColor={t.colors.error}
                   label="Clear All Reminders"
                   badge={scheduledCount > 0 ? String(scheduledCount) : undefined}
                   onPress={handleClearNotifications}
@@ -372,10 +416,10 @@ export default function SettingsScreen() {
               <View style={styles.sectionIcon}>
                 <Ionicons name="shield-checkmark" size={14} color="#FF9800" />
               </View>
-              <Text style={styles.sectionTitle}>SECURITY</Text>
+              <Text style={[styles.sectionTitle, { color: t.colors.textSecondary }]}>SECURITY</Text>
             </View>
 
-            <View style={styles.glassCard}>
+            <View style={[styles.glassCard, { backgroundColor: t.colors.glass, borderColor: t.colors.glassBorder }]}>
               <SettingRow
                 icon="lock-closed"
                 iconColor="#FF9800"
@@ -385,6 +429,10 @@ export default function SettingsScreen() {
                 onToggle={handlePasscodeToggle}
                 isLast
                 accent={t.colors.accent}
+                textColor={t.colors.text}
+                textMutedColor={t.colors.textMuted}
+                glassColor={t.colors.glass}
+                dividerColor={t.colors.divider}
               />
             </View>
           </View>
@@ -395,10 +443,10 @@ export default function SettingsScreen() {
               <View style={styles.sectionIcon}>
                 <Ionicons name="diamond" size={14} color="#9C27B0" />
               </View>
-              <Text style={styles.sectionTitle}>SUBSCRIPTION</Text>
+              <Text style={[styles.sectionTitle, { color: t.colors.textSecondary }]}>SUBSCRIPTION</Text>
             </View>
 
-            <View style={styles.glassCard}>
+            <View style={[styles.glassCard, { backgroundColor: t.colors.glass, borderColor: t.colors.glassBorder }]}>
               <TouchableOpacity
                 style={styles.settingRow}
                 onPress={subStatus === 'active' ? undefined : purchaseSubscription}
@@ -409,22 +457,22 @@ export default function SettingsScreen() {
                   <Ionicons name={subStatus === 'active' ? 'checkmark-circle' : 'diamond'} size={18} color="#9C27B0" />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.settingLabel}>PepTrack Pro</Text>
-                  <Text style={styles.settingDescription}>
+                  <Text style={[styles.settingLabel, { color: t.colors.text }]}>PepTrack Pro</Text>
+                  <Text style={[styles.settingDescription, { color: t.colors.textSecondary }]}>
                     {subStatus === 'active' ? 'Active subscription' : '3.99/mo — Unlock all features'}
                   </Text>
                 </View>
-                {subStatus !== 'active' && <Ionicons name="chevron-forward" size={16} color={theme.colors.textMuted} />}
+                {subStatus !== 'active' && <Ionicons name="chevron-forward" size={16} color={t.colors.textMuted} />}
               </TouchableOpacity>
               {subStatus !== 'active' && (
                 <TouchableOpacity style={[styles.settingRow, styles.settingRowLast]} onPress={restorePurchase} data-testid="restore-purchase">
                   <View style={styles.settingIconBox}>
-                    <Ionicons name="refresh" size={18} color={theme.colors.info} />
+                    <Ionicons name="refresh" size={18} color={t.colors.info} />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.settingLabel}>Restore Purchase</Text>
+                    <Text style={[styles.settingLabel, { color: t.colors.text }]}>Restore Purchase</Text>
                   </View>
-                  <Ionicons name="chevron-forward" size={16} color={theme.colors.textMuted} />
+                  <Ionicons name="chevron-forward" size={16} color={t.colors.textMuted} />
                 </TouchableOpacity>
               )}
             </View>
@@ -434,12 +482,12 @@ export default function SettingsScreen() {
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <View style={styles.sectionIcon}>
-                <Ionicons name="information-circle" size={14} color={theme.colors.info} />
+                <Ionicons name="information-circle" size={14} color={t.colors.info} />
               </View>
-              <Text style={styles.sectionTitle}>GENERAL</Text>
+              <Text style={[styles.sectionTitle, { color: t.colors.textSecondary }]}>GENERAL</Text>
             </View>
 
-            <View style={styles.glassCard}>
+            <View style={[styles.glassCard, { backgroundColor: t.colors.glass, borderColor: t.colors.glassBorder }]}>
               <TouchableOpacity
                 style={[styles.settingRow, styles.settingRowLast]}
                 onPress={async () => {
@@ -450,13 +498,13 @@ export default function SettingsScreen() {
                 data-testid="replay-guide"
               >
                 <View style={styles.settingIconBox}>
-                  <Ionicons name="play-circle" size={18} color={theme.colors.info} />
+                  <Ionicons name="play-circle" size={18} color={t.colors.info} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.settingLabel}>Replay Intro Guide</Text>
-                  <Text style={styles.settingDescription}>View the welcome walkthrough again</Text>
+                  <Text style={[styles.settingLabel, { color: t.colors.text }]}>Replay Intro Guide</Text>
+                  <Text style={[styles.settingDescription, { color: t.colors.textSecondary }]}>View the welcome walkthrough again</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={16} color={theme.colors.textMuted} />
+                <Ionicons name="chevron-forward" size={16} color={t.colors.textMuted} />
               </TouchableOpacity>
             </View>
           </View>
@@ -468,10 +516,10 @@ export default function SettingsScreen() {
                 <View style={styles.sectionIcon}>
                   <Ionicons name="apps" size={14} color={t.colors.accent} />
                 </View>
-                <Text style={styles.sectionTitle}>WIDGET & TIMER</Text>
+                <Text style={[styles.sectionTitle, { color: t.colors.textSecondary }]}>WIDGET & TIMER</Text>
               </View>
               
-              <View style={styles.glassCard}>
+              <View style={[styles.glassCard, { backgroundColor: t.colors.glass, borderColor: t.colors.glassBorder }]}>
                 <ActionRow
                   icon="timer"
                   iconColor={t.colors.accent}
@@ -494,27 +542,39 @@ export default function SettingsScreen() {
               <View style={styles.sectionIcon}>
                 <Ionicons name="locate" size={14} color="#4CAF50" />
               </View>
-              <Text style={styles.sectionTitle}>TRACKING</Text>
+              <Text style={[styles.sectionTitle, { color: t.colors.textSecondary }]}>TRACKING</Text>
             </View>
             
-            <View style={styles.glassCard}>
+            <View style={[styles.glassCard, { backgroundColor: t.colors.glass, borderColor: t.colors.glassBorder }]}>
               <ActionRow
                 icon="body"
                 iconColor="#4CAF50"
                 label="Injection Sites"
                 onPress={() => router.push('/injection-sites' as any)}
+                textColor={t.colors.text}
+                textMutedColor={t.colors.textMuted}
+                dividerColor={t.colors.divider}
+                errorColor={t.colors.error}
               />
               <ActionRow
                 icon="warning"
                 iconColor="#FF9800"
                 label="Side Effects Logger"
                 onPress={() => router.push('/side-effects' as any)}
+                textColor={t.colors.text}
+                textMutedColor={t.colors.textMuted}
+                dividerColor={t.colors.divider}
+                errorColor={t.colors.error}
               />
               <ActionRow
                 icon="flask"
                 iconColor="#9C27B0"
                 label="Blood Work Tracker"
                 onPress={() => router.push('/bloodwork' as any)}
+                textColor={t.colors.text}
+                textMutedColor={t.colors.textMuted}
+                dividerColor={t.colors.divider}
+                errorColor={t.colors.error}
               />
               <ActionRow
                 icon="images"
@@ -522,6 +582,10 @@ export default function SettingsScreen() {
                 label="Progress Photos"
                 onPress={() => router.push('/progress-photos' as any)}
                 isLast
+                textColor={t.colors.text}
+                textMutedColor={t.colors.textMuted}
+                dividerColor={t.colors.divider}
+                errorColor={t.colors.error}
               />
             </View>
           </View>
@@ -530,15 +594,15 @@ export default function SettingsScreen() {
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <View style={styles.sectionIcon}>
-                <Ionicons name="heart" size={14} color={theme.colors.error} />
+                <Ionicons name="heart" size={14} color={t.colors.error} />
               </View>
-              <Text style={styles.sectionTitle}>HEALTH & FITNESS</Text>
+              <Text style={[styles.sectionTitle, { color: t.colors.textSecondary }]}>HEALTH & FITNESS</Text>
             </View>
             
-            <View style={styles.glassCard}>
+            <View style={[styles.glassCard, { backgroundColor: t.colors.glass, borderColor: t.colors.glassBorder }]}>
               <ActionRow
                 icon={Platform.OS === 'ios' ? 'heart' : 'fitness'}
-                iconColor={theme.colors.error}
+                iconColor={t.colors.error}
                 label={Platform.OS === 'ios' ? 'Apple Health' : 'Health Connect'}
                 onPress={() => router.push('/health-integration' as any)}
               />
@@ -558,10 +622,10 @@ export default function SettingsScreen() {
               <View style={styles.sectionIcon}>
                 <Ionicons name="color-palette" size={14} color={currentPreset.accent} />
               </View>
-              <Text style={styles.sectionTitle}>APPEARANCE</Text>
+              <Text style={[styles.sectionTitle, { color: t.colors.textSecondary }]}>APPEARANCE</Text>
             </View>
 
-            <View style={styles.glassCard}>
+            <View style={[styles.glassCard, { backgroundColor: t.colors.glass, borderColor: t.colors.glassBorder }]}>
               <Text style={[styles.inlineLabel, { color: t.colors.textSecondary }]}>Theme</Text>
               <View style={styles.modeRow}>
                 {([
@@ -624,10 +688,10 @@ export default function SettingsScreen() {
               <View style={styles.sectionIcon}>
                 <Ionicons name="calculator" size={14} color={t.colors.accent} />
               </View>
-              <Text style={styles.sectionTitle}>CALCULATOR</Text>
+              <Text style={[styles.sectionTitle, { color: t.colors.textSecondary }]}>CALCULATOR</Text>
             </View>
 
-            <View style={styles.glassCard}>
+            <View style={[styles.glassCard, { backgroundColor: t.colors.glass, borderColor: t.colors.glassBorder }]}>
               <View style={styles.prefRow}>
                 <View style={styles.prefInfo}>
                   <Text style={styles.prefLabel}>Default Syringe</Text>
@@ -676,12 +740,12 @@ export default function SettingsScreen() {
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <View style={styles.sectionIcon}>
-                <Ionicons name="person" size={14} color={theme.colors.textSecondary} />
+                <Ionicons name="person" size={14} color={t.colors.textSecondary} />
               </View>
-              <Text style={styles.sectionTitle}>ACCOUNT</Text>
+              <Text style={[styles.sectionTitle, { color: t.colors.textSecondary }]}>ACCOUNT</Text>
             </View>
 
-            <View style={styles.glassCard}>
+            <View style={[styles.glassCard, { backgroundColor: t.colors.glass, borderColor: t.colors.glassBorder }]}>
               <View style={styles.accountInfo}>
                 <View style={[styles.accountAvatar, { backgroundColor: t.colors.accent + '20' }]}>
                   <Text style={[styles.accountAvatarText, { color: t.colors.accent }]}>
@@ -698,7 +762,7 @@ export default function SettingsScreen() {
             <View style={[styles.glassCard, { marginTop: 10 }]}>
               <ActionRow
                 icon="warning"
-                iconColor={theme.colors.error}
+                iconColor={t.colors.error}
                 label="Delete Account"
                 onPress={handleDeleteAccount}
                 isLast

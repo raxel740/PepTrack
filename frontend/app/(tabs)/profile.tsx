@@ -58,7 +58,7 @@ function PrivacyToggle({
         <Ionicons
           name={enabled ? 'checkmark' : 'close'}
           size={14}
-          color={enabled ? t.colors.accent : theme.colors.textMuted}
+          color={enabled ? t.colors.accent : t.colors.textMuted}
         />
       </View>
     </TouchableOpacity>
@@ -278,7 +278,7 @@ export default function ProfileScreen() {
           </TouchableOpacity>
 
           <View style={styles.memberBadge}>
-            <Ionicons name="calendar-outline" size={11} color={theme.colors.textMuted} />
+            <Ionicons name="calendar-outline" size={11} color={t.colors.textMuted} />
             <Text style={styles.memberText}>Member since {memberSince}</Text>
           </View>
         </View>
@@ -296,12 +296,12 @@ export default function ProfileScreen() {
             </TouchableOpacity>
             <View style={styles.statDivider} />
             <View style={styles.statItem}>
-              <Text style={[styles.statNumber, { color: theme.colors.success }]}>{user.total_doses_logged}</Text>
+              <Text style={[styles.statNumber, { color: t.colors.success }]}>{user.total_doses_logged}</Text>
               <Text style={styles.statTitle}>Doses</Text>
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statItem}>
-              <Text style={[styles.statNumber, { color: theme.colors.warning }]}>{user.total_days_tracked}</Text>
+              <Text style={[styles.statNumber, { color: t.colors.warning }]}>{user.total_days_tracked}</Text>
               <Text style={styles.statTitle}>Days</Text>
             </View>
           </GlassCard>
@@ -310,7 +310,7 @@ export default function ProfileScreen() {
         {/* Streaks Card */}
         <AnimatedCard delay={200}>
           <GlassCard style={styles.streakCard}>
-            <StatBox icon="flame" iconColor={theme.colors.warning} value={user.current_streak} label="Current Streak" />
+            <StatBox icon="flame" iconColor={t.colors.warning} value={user.current_streak} label="Current Streak" />
             <View style={styles.streakDivider} />
             <StatBox icon="trophy" iconColor={t.colors.accent} value={user.longest_streak} label="Best Streak" />
           </GlassCard>
@@ -335,7 +335,7 @@ export default function ProfileScreen() {
           />
           <PrivacyToggle
             icon="flask"
-            iconColor={theme.colors.success}
+            iconColor={t.colors.success}
             label="Show Peptides"
             description="Friends see your protocols"
             enabled={user.show_peptides_to_friends}
@@ -343,7 +343,7 @@ export default function ProfileScreen() {
           />
           <PrivacyToggle
             icon="trophy"
-            iconColor={theme.colors.warning}
+            iconColor={t.colors.warning}
             label="Leaderboards"
             description="Appear in friend rankings"
             enabled={user.appear_on_leaderboards}
@@ -351,7 +351,7 @@ export default function ProfileScreen() {
           />
           <PrivacyToggle
             icon="heart"
-            iconColor={theme.colors.error}
+            iconColor={t.colors.error}
             label="Allow Motivations"
             description="Friends can send nudges"
             enabled={user.allow_motivations}
@@ -361,19 +361,19 @@ export default function ProfileScreen() {
 
         {/* Tracking Section */}
         <View style={styles.sectionHeader}>
-          <View style={[styles.sectionIcon, { backgroundColor: theme.colors.warning + '15' }]}>
-            <Ionicons name="pulse" size={12} color={theme.colors.warning} />
+          <View style={[styles.sectionIcon, { backgroundColor: t.colors.warning + '15' }]}>
+            <Ionicons name="pulse" size={12} color={t.colors.warning} />
           </View>
           <Text style={styles.sectionTitle}>TRACKING</Text>
         </View>
 
         <GlassCard>
           <TouchableOpacity style={styles.menuRow} onPress={() => router.push('/side-effects' as any)} activeOpacity={0.7} data-testid="nav-side-effects">
-            <View style={[styles.menuIcon, { backgroundColor: theme.colors.error + '15' }]}>
-              <Ionicons name="warning" size={16} color={theme.colors.error} />
+            <View style={[styles.menuIcon, { backgroundColor: t.colors.error + '15' }]}>
+              <Ionicons name="warning" size={16} color={t.colors.error} />
             </View>
             <Text style={styles.menuLabel}>Side Effects</Text>
-            <Ionicons name="chevron-forward" size={16} color={theme.colors.textMuted} />
+            <Ionicons name="chevron-forward" size={16} color={t.colors.textMuted} />
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.menuRow} onPress={() => router.push('/bloodwork' as any)} activeOpacity={0.7} data-testid="nav-bloodwork">
@@ -381,7 +381,7 @@ export default function ProfileScreen() {
               <Ionicons name="flask" size={16} color="#E91E63" />
             </View>
             <Text style={styles.menuLabel}>Blood Work</Text>
-            <Ionicons name="chevron-forward" size={16} color={theme.colors.textMuted} />
+            <Ionicons name="chevron-forward" size={16} color={t.colors.textMuted} />
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.menuRow} onPress={() => router.push('/injection-sites' as any)} activeOpacity={0.7} data-testid="nav-injection-sites">
@@ -389,7 +389,7 @@ export default function ProfileScreen() {
               <Ionicons name="locate" size={16} color="#2196F3" />
             </View>
             <Text style={styles.menuLabel}>Injection Sites</Text>
-            <Ionicons name="chevron-forward" size={16} color={theme.colors.textMuted} />
+            <Ionicons name="chevron-forward" size={16} color={t.colors.textMuted} />
           </TouchableOpacity>
 
           <TouchableOpacity style={[styles.menuRow, styles.menuRowLast]} onPress={() => router.push('/progress-photos' as any)} activeOpacity={0.7} data-testid="nav-progress-photos">
@@ -397,7 +397,7 @@ export default function ProfileScreen() {
               <Ionicons name="camera" size={16} color="#9C27B0" />
             </View>
             <Text style={styles.menuLabel}>Progress Photos</Text>
-            <Ionicons name="chevron-forward" size={16} color={theme.colors.textMuted} />
+            <Ionicons name="chevron-forward" size={16} color={t.colors.textMuted} />
           </TouchableOpacity>
         </GlassCard>
 
@@ -416,33 +416,33 @@ export default function ProfileScreen() {
               <Text style={styles.insightsTitle}>Insights</Text>
               <Text style={styles.insightsSubtitle}>Personalized analysis of your protocol</Text>
             </View>
-            <Ionicons name="chevron-forward" size={16} color={theme.colors.textMuted} />
+            <Ionicons name="chevron-forward" size={16} color={t.colors.textMuted} />
           </View>
         </TouchableOpacity>
 
         {/* Account Section */}
         <View style={styles.sectionHeader}>
-          <View style={[styles.sectionIcon, { backgroundColor: theme.colors.textSecondary + '15' }]}>
-            <Ionicons name="person" size={12} color={theme.colors.textSecondary} />
+          <View style={[styles.sectionIcon, { backgroundColor: t.colors.textSecondary + '15' }]}>
+            <Ionicons name="person" size={12} color={t.colors.textSecondary} />
           </View>
           <Text style={styles.sectionTitle}>ACCOUNT</Text>
         </View>
 
         <GlassCard>
           <TouchableOpacity style={styles.menuRow} onPress={() => router.push('/export-reports' as any)} activeOpacity={0.7}>
-            <View style={[styles.menuIcon, { backgroundColor: theme.colors.info + '15' }]}>
-              <Ionicons name="share" size={16} color={theme.colors.info} />
+            <View style={[styles.menuIcon, { backgroundColor: t.colors.info + '15' }]}>
+              <Ionicons name="share" size={16} color={t.colors.info} />
             </View>
             <Text style={styles.menuLabel}>Export Reports</Text>
-            <Ionicons name="chevron-forward" size={16} color={theme.colors.textMuted} />
+            <Ionicons name="chevron-forward" size={16} color={t.colors.textMuted} />
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.menuRow} onPress={() => router.push('/resources')} activeOpacity={0.7}>
-            <View style={[styles.menuIcon, { backgroundColor: theme.colors.success + '15' }]}>
-              <Ionicons name="school" size={16} color={theme.colors.success} />
+            <View style={[styles.menuIcon, { backgroundColor: t.colors.success + '15' }]}>
+              <Ionicons name="school" size={16} color={t.colors.success} />
             </View>
             <Text style={styles.menuLabel}>Peptide Safety Guide</Text>
-            <Ionicons name="chevron-forward" size={16} color={theme.colors.textMuted} />
+            <Ionicons name="chevron-forward" size={16} color={t.colors.textMuted} />
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.menuRow} onPress={() => router.push('/settings')} activeOpacity={0.7}>
@@ -450,15 +450,15 @@ export default function ProfileScreen() {
               <Ionicons name="settings" size={16} color={t.colors.accent} />
             </View>
             <Text style={styles.menuLabel}>Settings</Text>
-            <Ionicons name="chevron-forward" size={16} color={theme.colors.textMuted} />
+            <Ionicons name="chevron-forward" size={16} color={t.colors.textMuted} />
           </TouchableOpacity>
 
           <TouchableOpacity style={[styles.menuRow, styles.menuRowLast]} onPress={handleLogout} activeOpacity={0.7}>
-            <View style={[styles.menuIcon, { backgroundColor: theme.colors.error + '15' }]}>
-              <Ionicons name="log-out" size={16} color={theme.colors.error} />
+            <View style={[styles.menuIcon, { backgroundColor: t.colors.error + '15' }]}>
+              <Ionicons name="log-out" size={16} color={t.colors.error} />
             </View>
-            <Text style={[styles.menuLabel, { color: theme.colors.error }]}>Logout</Text>
-            <Ionicons name="chevron-forward" size={16} color={theme.colors.textMuted} />
+            <Text style={[styles.menuLabel, { color: t.colors.error }]}>Logout</Text>
+            <Ionicons name="chevron-forward" size={16} color={t.colors.textMuted} />
           </TouchableOpacity>
         </GlassCard>
 
@@ -482,7 +482,7 @@ export default function ProfileScreen() {
               style={styles.bioInput}
               multiline
               placeholder="Tell others about yourself..."
-              placeholderTextColor={theme.colors.textMuted}
+              placeholderTextColor={t.colors.textMuted}
               value={bioText}
               onChangeText={setBioText}
               maxLength={160}
@@ -508,7 +508,7 @@ export default function ProfileScreen() {
             <TextInput
               style={styles.nameInput}
               placeholder="Display name"
-              placeholderTextColor={theme.colors.textMuted}
+              placeholderTextColor={t.colors.textMuted}
               value={nameText}
               onChangeText={setNameText}
               maxLength={30}

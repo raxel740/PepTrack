@@ -154,7 +154,7 @@ export default function OnboardingScreen() {
             </ScrollView>
             <View style={styles.btnRow}>
               <TouchableOpacity style={styles.secondaryBtn} onPress={() => animateStep(0)}>
-                <Ionicons name="arrow-back" size={16} color={theme.colors.textSecondary} />
+                <Ionicons name="arrow-back" size={16} color={t.colors.textSecondary} />
                 <Text style={styles.secondaryBtnText}>Back</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: t.colors.accent, flex: 1 }]} onPress={() => animateStep(2)} data-testid="onboarding-next-1">
@@ -209,12 +209,12 @@ export default function OnboardingScreen() {
 
             <View style={styles.btnRow}>
               <TouchableOpacity style={styles.secondaryBtn} onPress={() => animateStep(1)}>
-                <Ionicons name="arrow-back" size={16} color={theme.colors.textSecondary} />
+                <Ionicons name="arrow-back" size={16} color={t.colors.textSecondary} />
                 <Text style={styles.secondaryBtnText}>Back</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.skipBtn} onPress={() => animateStep(3)} data-testid="skip-subscribe">
                 <Text style={styles.skipBtnText}>{subStatus === 'active' ? 'Continue' : 'Maybe Later'}</Text>
-                <Ionicons name="arrow-forward" size={14} color={theme.colors.textMuted} />
+                <Ionicons name="arrow-forward" size={14} color={t.colors.textMuted} />
               </TouchableOpacity>
             </View>
             <Text style={styles.legalText}>
@@ -260,7 +260,7 @@ export default function OnboardingScreen() {
 
             <View style={styles.btnRow}>
               <TouchableOpacity style={styles.secondaryBtn} onPress={() => animateStep(2)}>
-                <Ionicons name="arrow-back" size={16} color={theme.colors.textSecondary} />
+                <Ionicons name="arrow-back" size={16} color={t.colors.textSecondary} />
                 <Text style={styles.secondaryBtnText}>Back</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: t.colors.accent, flex: 1 }]} onPress={handleComplete} data-testid="onboarding-finish">

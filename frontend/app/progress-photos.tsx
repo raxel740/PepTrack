@@ -12,7 +12,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { theme } from '../src/utils/theme';
+import { theme, useTheme } from '../src/utils/theme';
 import { progressPhotosAPI } from '../src/services/api';
 
 const { width } = Dimensions.get('window');
@@ -29,6 +29,7 @@ interface Photo {
 
 export default function ProgressPhotosScreen() {
   const router = useRouter();
+  const t = useTheme();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [photos, setPhotos] = useState<Photo[]>([]);
@@ -73,7 +74,7 @@ export default function ProgressPhotosScreen() {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
+          <Ionicons name="arrow-back" size={24} color={t.colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Progress Photos</Text>
         <View style={styles.headerSpacer} />
@@ -83,7 +84,7 @@ export default function ProgressPhotosScreen() {
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.accent} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={t.colors.accent} />
         }
       >
         {/* Stats Card */}
@@ -101,7 +102,7 @@ export default function ProgressPhotosScreen() {
 
         {photos.length === 0 ? (
           <View style={styles.emptyState}>
-            <Ionicons name="camera-outline" size={64} color={theme.colors.textMuted} />
+            <Ionicons name="camera-outline" size={64} color={t.colors.textMuted} />
             <Text style={styles.emptyTitle}>No Progress Photos Yet</Text>
             <Text style={styles.emptySubtitle}>
               Take photos when logging doses to track your progress over time

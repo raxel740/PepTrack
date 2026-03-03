@@ -10,12 +10,13 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { theme } from '../src/utils/theme';
+import { theme, useTheme } from '../src/utils/theme';
 import { dosesAPI } from '../src/services/api';
 import { syncWidgetData } from '../src/services/widgetSync';
 
 export default function QuickLogScreen() {
   const router = useRouter();
+  const t = useTheme();
   const params = useLocalSearchParams();
   const [loading, setLoading] = useState(false);
   const [logged, setLogged] = useState(false);
@@ -65,9 +66,9 @@ export default function QuickLogScreen() {
         {/* Header Icon */}
         <View style={styles.iconContainer}>
           {logged ? (
-            <Ionicons name="checkmark-circle" size={80} color={theme.colors.success} />
+            <Ionicons name="checkmark-circle" size={80} color={t.colors.success} />
           ) : (
-            <Ionicons name={"syringe" as any} size={80} color={theme.colors.accent} />
+            <Ionicons name={"syringe" as any} size={80} color={t.colors.accent} />
           )}
         </View>
 
@@ -97,10 +98,10 @@ export default function QuickLogScreen() {
               activeOpacity={0.8}
             >
               {loading ? (
-                <ActivityIndicator color={theme.colors.background} />
+                <ActivityIndicator color={t.colors.background} />
               ) : (
                 <>
-                  <Ionicons name="checkmark-circle" size={24} color={theme.colors.background} />
+                  <Ionicons name="checkmark-circle" size={24} color={t.colors.background} />
                   <Text style={styles.logButtonText}>Log This Dose</Text>
                 </>
               )}
@@ -120,7 +121,7 @@ export default function QuickLogScreen() {
         {/* Success Message */}
         {logged && (
           <View style={styles.successMessage}>
-            <Ionicons name="flame" size={20} color={theme.colors.warning} />
+            <Ionicons name="flame" size={20} color={t.colors.warning} />
             <Text style={styles.successText}>Keep up the streak!</Text>
           </View>
         )}

@@ -10,7 +10,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { theme } from '../src/utils/theme';
+import { theme, useTheme } from '../src/utils/theme';
 
 interface ExpandableSection {
   id: string;
@@ -22,6 +22,7 @@ interface ExpandableSection {
 
 export default function ResourcesScreen() {
   const router = useRouter();
+  const t = useTheme();
   const [expandedSections, setExpandedSections] = useState<string[]>(['legitimate']);
 
   const toggleSection = (id: string) => {
@@ -35,7 +36,7 @@ export default function ResourcesScreen() {
       id: 'legitimate',
       title: 'Finding Legitimate Suppliers',
       icon: 'shield-checkmark' as any,
-      iconColor: theme.colors.success,
+      iconColor: t.colors.success,
       content: (
         <View style={styles.contentContainer}>
           <Text style={styles.paragraph}>
@@ -75,7 +76,7 @@ export default function ResourcesScreen() {
       id: 'redflags',
       title: 'Red Flags & Counterfeits',
       icon: 'warning',
-      iconColor: theme.colors.error,
+      iconColor: t.colors.error,
       content: (
         <View style={styles.contentContainer}>
           <Text style={styles.paragraph}>
@@ -111,7 +112,7 @@ export default function ResourcesScreen() {
           </View>
 
           <View style={styles.warningBox}>
-            <Ionicons name="alert-circle" size={20} color={theme.colors.error} />
+            <Ionicons name="alert-circle" size={20} color={t.colors.error} />
             <Text style={styles.warningText}>
               If you suspect you&apos;ve received a counterfeit product, discontinue use immediately and consult a healthcare provider.
             </Text>
@@ -123,7 +124,7 @@ export default function ResourcesScreen() {
       id: 'storage',
       title: 'Proper Storage & Handling',
       icon: 'snow',
-      iconColor: theme.colors.accent,
+      iconColor: t.colors.accent,
       content: (
         <View style={styles.contentContainer}>
           <Text style={styles.paragraph}>
@@ -162,7 +163,7 @@ export default function ResourcesScreen() {
       id: 'legal',
       title: 'Legal Considerations',
       icon: 'document-text',
-      iconColor: theme.colors.warning,
+      iconColor: t.colors.warning,
       content: (
         <View style={styles.contentContainer}>
           <Text style={styles.paragraph}>
@@ -198,7 +199,7 @@ export default function ResourcesScreen() {
           </Text>
 
           <View style={styles.infoBox}>
-            <Ionicons name="information-circle" size={20} color={theme.colors.accent} />
+            <Ionicons name="information-circle" size={20} color={t.colors.accent} />
             <Text style={styles.infoText}>
               Laws change frequently. Always verify current regulations in your jurisdiction before purchasing any peptide.
             </Text>
@@ -210,7 +211,7 @@ export default function ResourcesScreen() {
       id: 'telehealth',
       title: 'Getting Peptides Legally',
       icon: 'medical',
-      iconColor: theme.colors.success,
+      iconColor: t.colors.success,
       content: (
         <View style={styles.contentContainer}>
           <Text style={styles.paragraph}>
@@ -255,7 +256,7 @@ export default function ResourcesScreen() {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
+          <Ionicons name="arrow-back" size={24} color={t.colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Peptide Safety Guide</Text>
         <View style={{ width: 40 }} />
@@ -263,7 +264,7 @@ export default function ResourcesScreen() {
 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
         <View style={styles.introCard}>
-          <Ionicons name="school" size={32} color={theme.colors.accent} />
+          <Ionicons name="school" size={32} color={t.colors.accent} />
           <Text style={styles.introTitle}>Education & Safety</Text>
           <Text style={styles.introText}>
             This guide provides information about peptide safety, sourcing, and best practices. 
@@ -286,7 +287,7 @@ export default function ResourcesScreen() {
               <Ionicons
                 name={expandedSections.includes(section.id) ? 'chevron-up' : 'chevron-down'}
                 size={20}
-                color={theme.colors.textSecondary}
+                color={t.colors.textSecondary}
               />
             </TouchableOpacity>
             
@@ -299,7 +300,7 @@ export default function ResourcesScreen() {
         ))}
 
         <View style={styles.disclaimer}>
-          <Ionicons name="information-circle" size={16} color={theme.colors.textMuted} />
+          <Ionicons name="information-circle" size={16} color={t.colors.textMuted} />
           <Text style={styles.disclaimerText}>
             This information is for educational purposes only and does not constitute medical advice. 
             Always consult with a qualified healthcare provider before starting any peptide regimen.

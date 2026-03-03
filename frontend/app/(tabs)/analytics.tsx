@@ -400,7 +400,7 @@ export default function AnalyticsScreen() {
             <BarChart data={dailyData} accentColor={t.colors.accent} maxBars={45} />
           ) : (
             <View style={styles.emptyChart}>
-              <Ionicons name="bar-chart-outline" size={48} color={theme.colors.textMuted} />
+              <Ionicons name="bar-chart-outline" size={48} color={t.colors.textMuted} />
               <Text style={styles.emptyText}>No dose data yet</Text>
               <Text style={styles.emptySubtext}>Log doses to see your history</Text>
             </View>
@@ -423,7 +423,7 @@ export default function AnalyticsScreen() {
                         styles.dowBar,
                         {
                           height: h,
-                          backgroundColor: dow.day === summary.best_day ? t.colors.accent : theme.colors.cardElevated,
+                          backgroundColor: dow.day === summary.best_day ? t.colors.accent : t.colors.cardElevated,
                         },
                       ]}
                     />
@@ -476,14 +476,14 @@ export default function AnalyticsScreen() {
             <Text style={styles.shareTitle}>Share Your Progress</Text>
             <Text style={styles.shareSubtitle}>Let your mates see how you are tracking</Text>
           </View>
-          <Ionicons name="chevron-forward" size={20} color={theme.colors.textSecondary} />
+          <Ionicons name="chevron-forward" size={20} color={t.colors.textSecondary} />
         </TouchableOpacity>
       </ScrollView>
 
       {/* Custom Date Range Modal */}
       <Modal visible={showCustomModal} transparent animationType="fade">
         <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { backgroundColor: theme.colors.card }]}>
+          <View style={[styles.modalContent, { backgroundColor: t.colors.card }]}>
             <Text style={styles.modalTitle}>Custom Date Range</Text>
             <Text style={styles.modalSubtitle}>Up to 6 months</Text>
 
@@ -493,7 +493,7 @@ export default function AnalyticsScreen() {
               value={customStartInput}
               onChangeText={setCustomStartInput}
               placeholder="2025-01-01"
-              placeholderTextColor={theme.colors.textMuted}
+              placeholderTextColor={t.colors.textMuted}
               data-testid="custom-start-input"
             />
 
@@ -503,7 +503,7 @@ export default function AnalyticsScreen() {
               value={customEndInput}
               onChangeText={setCustomEndInput}
               placeholder="2025-06-30"
-              placeholderTextColor={theme.colors.textMuted}
+              placeholderTextColor={t.colors.textMuted}
               data-testid="custom-end-input"
             />
 
@@ -526,11 +526,11 @@ export default function AnalyticsScreen() {
       {/* Reminders Modal */}
       <Modal visible={showRemindersModal} transparent animationType="slide">
         <View style={styles.modalOverlay}>
-          <View style={[styles.remindersModal, { backgroundColor: theme.colors.card }]}>
+          <View style={[styles.remindersModal, { backgroundColor: t.colors.card }]}>
             <View style={styles.remindersHeader}>
               <Text style={styles.modalTitle}>Daily Reminders</Text>
               <TouchableOpacity onPress={() => setShowRemindersModal(false)}>
-                <Ionicons name="close" size={24} color={theme.colors.text} />
+                <Ionicons name="close" size={24} color={t.colors.text} />
               </TouchableOpacity>
             </View>
             <Text style={styles.remindersSubtitle}>Set a reminder for each peptide</Text>
@@ -542,7 +542,7 @@ export default function AnalyticsScreen() {
                     <Ionicons
                       name={r.enabled ? 'notifications' : 'notifications-off-outline'}
                       size={20}
-                      color={r.enabled ? t.colors.accent : theme.colors.textMuted}
+                      color={r.enabled ? t.colors.accent : t.colors.textMuted}
                     />
                   </TouchableOpacity>
                   <View style={{ flex: 1 }}>
@@ -553,12 +553,12 @@ export default function AnalyticsScreen() {
                     value={r.time}
                     onChangeText={(t) => updateReminderTime(idx, t)}
                     placeholder="HH:MM"
-                    placeholderTextColor={theme.colors.textMuted}
+                    placeholderTextColor={t.colors.textMuted}
                     editable={r.enabled}
                     data-testid={`reminder-time-${idx}`}
                   />
                   <TouchableOpacity onPress={() => removeReminder(idx)} style={{ padding: 8 }}>
-                    <Ionicons name="trash-outline" size={18} color={theme.colors.error} />
+                    <Ionicons name="trash-outline" size={18} color={t.colors.error} />
                   </TouchableOpacity>
                 </View>
               ))}

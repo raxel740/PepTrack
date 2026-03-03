@@ -13,7 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { theme } from '../src/utils/theme';
+import { theme, useTheme } from '../src/utils/theme';
 import { exportAPI, dosesAPI } from '../src/services/api';
 
 // Conditionally import native modules
@@ -30,6 +30,7 @@ type DateRange = '7d' | '30d' | '90d' | 'all';
 
 export default function ExportReportsScreen() {
   const router = useRouter();
+  const t = useTheme();
   const [loading, setLoading] = useState(false);
   const [selectedFormat, setSelectedFormat] = useState<ExportFormat>('summary');
   const [selectedRange, setSelectedRange] = useState<DateRange>('30d');
@@ -200,7 +201,7 @@ ${new Date().toLocaleString()}
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
+          <Ionicons name="arrow-back" size={24} color={t.colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Export Reports</Text>
         <View style={styles.headerSpacer} />
@@ -228,7 +229,7 @@ ${new Date().toLocaleString()}
                   <Ionicons
                     name={option.icon as any}
                     size={24}
-                    color={selectedFormat === option.key ? theme.colors.background : theme.colors.accent}
+                    color={selectedFormat === option.key ? t.colors.background : t.colors.accent}
                   />
                 </View>
                 <Text style={[
@@ -269,7 +270,7 @@ ${new Date().toLocaleString()}
 
         {/* Preview Info */}
         <View style={styles.previewCard}>
-          <Ionicons name="information-circle" size={20} color={theme.colors.accent} />
+          <Ionicons name="information-circle" size={20} color={t.colors.accent} />
           <View style={styles.previewContent}>
             <Text style={styles.previewTitle}>
               {formatOptions.find(f => f.key === selectedFormat)?.label}
@@ -289,10 +290,10 @@ ${new Date().toLocaleString()}
           activeOpacity={0.8}
         >
           {loading ? (
-            <ActivityIndicator color={theme.colors.background} />
+            <ActivityIndicator color={t.colors.background} />
           ) : (
             <>
-              <Ionicons name="share-outline" size={22} color={theme.colors.background} />
+              <Ionicons name="share-outline" size={22} color={t.colors.background} />
               <Text style={styles.exportButtonText}>Export & Share</Text>
             </>
           )}
@@ -304,24 +305,24 @@ ${new Date().toLocaleString()}
           
           <TouchableOpacity style={styles.additionalRow}>
             <View style={styles.additionalIcon}>
-              <Ionicons name="calendar" size={18} color={theme.colors.accent} />
+              <Ionicons name="calendar" size={18} color={t.colors.accent} />
             </View>
             <View style={styles.additionalContent}>
               <Text style={styles.additionalLabel}>Schedule Weekly Reports</Text>
               <Text style={styles.additionalDesc}>Get automatic summaries every week</Text>
             </View>
-            <Ionicons name="chevron-forward" size={20} color={theme.colors.textMuted} />
+            <Ionicons name="chevron-forward" size={20} color={t.colors.textMuted} />
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.additionalRow}>
             <View style={styles.additionalIcon}>
-              <Ionicons name="cloud-upload" size={18} color={theme.colors.accent} />
+              <Ionicons name="cloud-upload" size={18} color={t.colors.accent} />
             </View>
             <View style={styles.additionalContent}>
               <Text style={styles.additionalLabel}>Backup to Cloud</Text>
               <Text style={styles.additionalDesc}>Save your data securely online</Text>
             </View>
-            <Ionicons name="chevron-forward" size={20} color={theme.colors.textMuted} />
+            <Ionicons name="chevron-forward" size={20} color={t.colors.textMuted} />
           </TouchableOpacity>
         </View>
       </ScrollView>

@@ -102,28 +102,28 @@ export default function SocialScreen() {
             label="Requests" 
             badge={pendingRequests}
             onPress={() => router.push('/social/requests')} 
-            accent={theme.colors.warning}
+            accent={t.colors.warning}
           />
           <ActionButton 
             icon="trophy" 
             label="Ranks" 
             onPress={() => router.push('/social/leaderboard')} 
-            accent={theme.colors.success}
+            accent={t.colors.success}
           />
         </View>
 
         {/* Motivations Card */}
         <AnimatedCard delay={50}>
           <View style={styles.motivationsCard}>
-            <View style={[styles.motivationIconBox, { backgroundColor: theme.colors.error + '15' }]}>
-              <Ionicons name="heart" size={22} color={theme.colors.error} />
+            <View style={[styles.motivationIconBox, { backgroundColor: t.colors.error + '15' }]}>
+              <Ionicons name="heart" size={22} color={t.colors.error} />
             </View>
             <View style={styles.motivationsContent}>
-              <Text style={[styles.motivationsValue, { color: theme.colors.error }]}>{motivationsThisWeek}</Text>
+              <Text style={[styles.motivationsValue, { color: t.colors.error }]}>{motivationsThisWeek}</Text>
               <Text style={styles.motivationsLabel}>motivations this week</Text>
             </View>
             <View style={styles.motivationsTrend}>
-              <Ionicons name="trending-up" size={16} color={theme.colors.success} />
+              <Ionicons name="trending-up" size={16} color={t.colors.success} />
             </View>
           </View>
         </AnimatedCard>

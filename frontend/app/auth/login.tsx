@@ -125,12 +125,12 @@ export default function LoginScreen() {
             {/* Email Input */}
             <View style={styles.inputWrapper}>
               <View style={styles.inputIconBox}>
-                <Ionicons name="mail-outline" size={18} color={theme.colors.textSecondary} />
+                <Ionicons name="mail-outline" size={18} color={t.colors.textSecondary} />
               </View>
               <TextInput
                 style={styles.input}
                 placeholder="Email"
-                placeholderTextColor={theme.colors.textMuted}
+                placeholderTextColor={t.colors.textMuted}
                 value={email}
                 onChangeText={setEmail}
                 autoCapitalize="none"
@@ -142,12 +142,12 @@ export default function LoginScreen() {
             {/* Password Input */}
             <View style={styles.inputWrapper}>
               <View style={styles.inputIconBox}>
-                <Ionicons name="lock-closed-outline" size={18} color={theme.colors.textSecondary} />
+                <Ionicons name="lock-closed-outline" size={18} color={t.colors.textSecondary} />
               </View>
               <TextInput
                 style={styles.input}
                 placeholder="Password"
-                placeholderTextColor={theme.colors.textMuted}
+                placeholderTextColor={t.colors.textMuted}
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry={!showPassword}
@@ -157,7 +157,7 @@ export default function LoginScreen() {
                 <Ionicons
                   name={showPassword ? 'eye-off-outline' : 'eye-outline'}
                   size={18}
-                  color={theme.colors.textSecondary}
+                  color={t.colors.textSecondary}
                 />
               </TouchableOpacity>
             </View>
@@ -193,10 +193,10 @@ export default function LoginScreen() {
               activeOpacity={0.7}
             >
               {googleLoading ? (
-                <ActivityIndicator color={theme.colors.text} />
+                <ActivityIndicator color={t.colors.text} />
               ) : (
                 <>
-                  <Ionicons name="logo-google" size={18} color={theme.colors.text} />
+                  <Ionicons name="logo-google" size={18} color={t.colors.text} />
                   <Text style={styles.socialBtnText}>Continue with Google</Text>
                 </>
               )}

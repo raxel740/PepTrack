@@ -43,6 +43,7 @@ const lightColors = {
   background: '#F4F4F7',
   backgroundSecondary: '#EAEAEF',
   card: '#FFFFFF',
+  cardBg: '#FFFFFF',
   cardElevated: '#FFFFFF',
   cardHover: '#F0F0F5',
   glass: 'rgba(0,0,0,0.03)',
@@ -117,10 +118,16 @@ export function getTheme() {
   return buildTheme(state.themeMode, preset);
 }
 
-// Reactive hook
+// Reactive hook using Zustand store
 export function useTheme() {
-  const presetId = useThemeStore((s) => s.activePresetId);
-  const mode = useThemeStore((s) => s.themeMode);
-  const preset = THEME_PRESETS.find(p => p.id === presetId) || THEME_PRESETS[0];
-  return buildTheme(mode, preset);
+  // Subscribe to both values to ensure re-render on change
+  const { activePresetId, themeMode } = useThemeStore((s) => ({ 
+    activePresetId: s.activePresetId, 
+    themeMode: s.themeMode 
+  }));
+  const preset = THEME_PRESETS.find(p => p.id === activePresetId) || THEME_PRESETS[0];
+  return buildTheme(themeMode, preset);
 }
+
+// Re-export the context hook for components that need guaranteed re-render
+export { useThemeContext } from '../context/ThemeContext';

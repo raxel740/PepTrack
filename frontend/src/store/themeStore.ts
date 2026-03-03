@@ -26,6 +26,7 @@ export const THEME_PRESETS: ThemePreset[] = [
 interface ThemeState {
   activePresetId: string;
   themeMode: ThemeMode;
+  isLoaded: boolean;
   getPreset: () => ThemePreset;
   setPreset: (id: string) => void;
   setThemeMode: (mode: ThemeMode) => void;
@@ -35,6 +36,7 @@ interface ThemeState {
 export const useThemeStore = create<ThemeState>((set, get) => ({
   activePresetId: 'peptrack',
   themeMode: 'dark',
+  isLoaded: false,
 
   getPreset: () => {
     return THEME_PRESETS.find(p => p.id === get().activePresetId) || THEME_PRESETS[0];
@@ -51,13 +53,21 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
   },
 
   loadPreset: async () => {
-    const stored = await AsyncStorage.getItem('theme_preset');
-    if (stored && THEME_PRESETS.some(p => p.id === stored)) {
-      set({ activePresetId: stored });
-    }
-    const mode = await AsyncStorage.getItem('theme_mode');
-    if (mode === 'dark' || mode === 'light') {
-      set({ themeMode: mode });
+    try {
+      const stored = await AsyncStorage.getItem('theme_preset');
+      if (stored && THEME_PRESETS.some(p => p.id === stored)) {
+        set({ activePresetId: stored });
+      }
+      const mode = await AsyncStorage.getItem('theme_mode');
+      console.log('[ThemeStore] Loaded theme_mode from storage:', mode);
+      if (mode === 'dark' || mode === 'light') {
+        set({ themeMode: mode, isLoaded: true });
+      } else {
+        set({ isLoaded: true });
+      }
+    } catch (error) {
+      console.error('[ThemeStore] Error loading theme:', error);
+      set({ isLoaded: true });
     }
   },
 }));

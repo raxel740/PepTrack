@@ -161,8 +161,8 @@ export default function CalculatorScreen() {
           <View style={s.card} data-testid="peptide-selector-card">
             <TouchableOpacity style={s.selectorRow} onPress={() => setShowPeptideModal(true)} data-testid="peptide-selector">
               <View style={s.selectorLeft}>
-                <View style={[s.selectorIcon, isOilBased && { backgroundColor: theme.colors.warning + '15' }]}>
-                  <Ionicons name={isOilBased ? 'fitness' : 'flask'} size={18} color={isOilBased ? theme.colors.warning : t.colors.accent} />
+                <View style={[s.selectorIcon, isOilBased && { backgroundColor: t.colors.warning + '15' }]}>
+                  <Ionicons name={isOilBased ? 'fitness' : 'flask'} size={18} color={isOilBased ? t.colors.warning : t.colors.accent} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={s.selectorLabel}>SELECT COMPOUND</Text>
@@ -176,8 +176,8 @@ export default function CalculatorScreen() {
 
             {selectedPeptide && (
               <View style={s.metaStrip}>
-                <View style={[s.metaChip, isOilBased && { borderColor: theme.colors.warning + '30', backgroundColor: theme.colors.warning + '08' }]}>
-                  <Text style={[s.metaChipText, isOilBased && { color: theme.colors.warning }]}>{selectedPeptide.category}</Text>
+                <View style={[s.metaChip, isOilBased && { borderColor: t.colors.warning + '30', backgroundColor: t.colors.warning + '08' }]}>
+                  <Text style={[s.metaChipText, isOilBased && { color: t.colors.warning }]}>{selectedPeptide.category}</Text>
                 </View>
                 <View style={s.metaDivider} />
                 <Text style={s.metaText}>{selectedPeptide.common_dose_range}</Text>
@@ -441,8 +441,8 @@ export default function CalculatorScreen() {
                 <Text style={[s.filterTabText, compoundFilter === 'peptides' && s.filterTabTextActive]}>Peptides</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[s.filterTab, compoundFilter === 'oil' && s.filterTabActive]} onPress={() => setCompoundFilter('oil')} data-testid="filter-oil">
-                <Ionicons name="fitness-outline" size={12} color={compoundFilter === 'oil' ? '#000' : theme.colors.warning} />
-                <Text style={[s.filterTabText, compoundFilter === 'oil' && s.filterTabTextActive, compoundFilter !== 'oil' && { color: theme.colors.warning }]}>Oil-Based</Text>
+                <Ionicons name="fitness-outline" size={12} color={compoundFilter === 'oil' ? '#000' : t.colors.warning} />
+                <Text style={[s.filterTabText, compoundFilter === 'oil' && s.filterTabTextActive, compoundFilter !== 'oil' && { color: t.colors.warning }]}>Oil-Based</Text>
               </TouchableOpacity>
             </View>
 
@@ -455,14 +455,14 @@ export default function CalculatorScreen() {
               showsVerticalScrollIndicator={false}
               renderSectionHeader={({ section: { title } }) => (
                 <View style={[s.modalSectionHead, title === 'Oil-Based Injectables' && s.oilSectionHead]}>
-                  <View style={[s.sectionIconSmall, title === 'Oil-Based Injectables' && { backgroundColor: theme.colors.warning + '15' }]}>
+                  <View style={[s.sectionIconSmall, title === 'Oil-Based Injectables' && { backgroundColor: t.colors.warning + '15' }]}>
                     <Ionicons
                       name={title === 'Oil-Based Injectables' ? 'fitness-outline' : 'flask-outline'}
                       size={11}
-                      color={title === 'Oil-Based Injectables' ? theme.colors.warning : theme.colors.accent}
+                      color={title === 'Oil-Based Injectables' ? t.colors.warning : t.colors.accent}
                     />
                   </View>
-                  <Text style={[s.modalSectionHeadText, title === 'Oil-Based Injectables' && { color: theme.colors.warning }]}>{title.toUpperCase()}</Text>
+                  <Text style={[s.modalSectionHeadText, title === 'Oil-Based Injectables' && { color: t.colors.warning }]}>{title.toUpperCase()}</Text>
                   <View style={s.sectionBadge}>
                     <Text style={s.sectionBadgeText}>{title === 'Oil-Based Injectables' ? filteredPeptides.filter(p => p.category === 'Oil-Based Injectable').length : filteredPeptides.filter(p => p.category !== 'Oil-Based Injectable').length}</Text>
                   </View>
@@ -484,8 +484,8 @@ export default function CalculatorScreen() {
                       <View style={s.itemNameRow}>
                         <Text style={[s.modalItemName, isActive && { color: t.colors.accent }]}>{item.name}</Text>
                         {(isUsing || isInterested) && (
-                          <View style={[s.statusBadge, isUsing && { backgroundColor: theme.colors.success + '20', borderColor: theme.colors.success + '30' }]}>
-                            <Text style={[s.statusBadgeText, isUsing && { color: theme.colors.success }]}>
+                          <View style={[s.statusBadge, isUsing && { backgroundColor: t.colors.success + '20', borderColor: t.colors.success + '30' }]}>
+                            <Text style={[s.statusBadgeText, isUsing && { color: t.colors.success }]}>
                               {isUsing ? 'USING' : 'INTERESTED'}
                             </Text>
                           </View>
@@ -510,7 +510,7 @@ export default function CalculatorScreen() {
               ListFooterComponent={
                 <TouchableOpacity style={s.modalFooterLink} onPress={() => { setShowPeptideModal(false); router.push('/peptide-request'); }}>
                   <View style={s.footerIconBox}>
-                    <Ionicons name="add" size={14} color={theme.colors.accent} />
+                    <Ionicons name="add" size={14} color={t.colors.accent} />
                   </View>
                   <View>
                     <Text style={s.footerLinkTitle}>Request a Compound</Text>

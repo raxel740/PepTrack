@@ -15,7 +15,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { theme } from '../src/utils/theme';
+import { theme, useTheme } from '../src/utils/theme';
 import { manualRemindersAPI, peptidesAPI, widgetAPI } from '../src/services/api';
 import { syncWidgetData } from '../src/services/widgetSync';
 import {
@@ -44,6 +44,7 @@ const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export default function WidgetRemindersScreen() {
   const router = useRouter();
+  const t = useTheme();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [reminders, setReminders] = useState<ManualReminder[]>([]);
@@ -240,11 +241,11 @@ export default function WidgetRemindersScreen() {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
+          <Ionicons name="arrow-back" size={24} color={t.colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Widget & Reminders</Text>
         <TouchableOpacity onPress={() => setShowAddModal(true)} style={styles.addButton}>
-          <Ionicons name="add" size={24} color={theme.colors.accent} />
+          <Ionicons name="add" size={24} color={t.colors.accent} />
         </TouchableOpacity>
       </View>
 
@@ -252,7 +253,7 @@ export default function WidgetRemindersScreen() {
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.accent} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={t.colors.accent} />
         }
       >
         {/* Widget Preview */}
@@ -260,7 +261,7 @@ export default function WidgetRemindersScreen() {
           <Text style={styles.sectionTitle}>Widget Preview</Text>
           <View style={styles.widgetPreview}>
             <View style={styles.widgetHeader}>
-              <Ionicons name="timer" size={20} color={theme.colors.accent} />
+              <Ionicons name="timer" size={20} color={t.colors.accent} />
               <Text style={styles.widgetLabel}>Next Dose</Text>
             </View>
             {widgetData?.next_dose ? (
@@ -278,11 +279,11 @@ export default function WidgetRemindersScreen() {
             )}
             <View style={styles.widgetStats}>
               <View style={styles.widgetStat}>
-                <Ionicons name="flame" size={16} color={theme.colors.warning} />
+                <Ionicons name="flame" size={16} color={t.colors.warning} />
                 <Text style={styles.widgetStatText}>{widgetData?.current_streak || 0} streak</Text>
               </View>
               <View style={styles.widgetStat}>
-                <Ionicons name="checkmark-circle" size={16} color={theme.colors.success} />
+                <Ionicons name="checkmark-circle" size={16} color={t.colors.success} />
                 <Text style={styles.widgetStatText}>{widgetData?.doses_remaining_today || 0} remaining</Text>
               </View>
             </View>
@@ -290,7 +291,7 @@ export default function WidgetRemindersScreen() {
           
           {Platform.OS === 'ios' && (
             <View style={styles.widgetInfo}>
-              <Ionicons name="information-circle" size={18} color={theme.colors.accent} />
+              <Ionicons name="information-circle" size={18} color={t.colors.accent} />
               <Text style={styles.widgetInfoText}>
                 Long-press your home screen, tap +, and search "PepTrack" to add the widget.
               </Text>
@@ -325,17 +326,17 @@ export default function WidgetRemindersScreen() {
                   <Switch
                     value={reminder.is_active}
                     onValueChange={() => toggleReminderActive(reminder)}
-                    trackColor={{ false: theme.colors.border, true: theme.colors.accent }}
-                    thumbColor={theme.colors.text}
+                    trackColor={{ false: t.colors.border, true: t.colors.accent }}
+                    thumbColor={t.colors.text}
                   />
                 </View>
                 <View style={styles.reminderDetails}>
                   <View style={styles.reminderDetail}>
-                    <Ionicons name="time" size={14} color={theme.colors.accent} />
+                    <Ionicons name="time" size={14} color={t.colors.accent} />
                     <Text style={styles.reminderDetailText}>{formatTime(reminder.reminder_time)}</Text>
                   </View>
                   <View style={styles.reminderDetail}>
-                    <Ionicons name="calendar" size={14} color={theme.colors.textSecondary} />
+                    <Ionicons name="calendar" size={14} color={t.colors.textSecondary} />
                     <Text style={styles.reminderDetailText}>{formatDays(reminder.days_of_week)}</Text>
                   </View>
                 </View>
@@ -343,13 +344,13 @@ export default function WidgetRemindersScreen() {
                   style={styles.deleteButton}
                   onPress={() => handleDelete(reminder)}
                 >
-                  <Ionicons name="trash-outline" size={18} color={theme.colors.error} />
+                  <Ionicons name="trash-outline" size={18} color={t.colors.error} />
                 </TouchableOpacity>
               </TouchableOpacity>
             ))
           ) : (
             <View style={styles.emptyState}>
-              <Ionicons name="alarm-outline" size={48} color={theme.colors.textMuted} />
+              <Ionicons name="alarm-outline" size={48} color={t.colors.textMuted} />
               <Text style={styles.emptyText}>No manual reminders</Text>
               <Text style={styles.emptySubtext}>
                 Create custom reminders for peptides not in your protocol
@@ -368,15 +369,15 @@ export default function WidgetRemindersScreen() {
         <View style={styles.infoCard}>
           <Text style={styles.infoTitle}>How Widget Syncing Works</Text>
           <View style={styles.infoItem}>
-            <Ionicons name="sync" size={16} color={theme.colors.accent} />
+            <Ionicons name="sync" size={16} color={t.colors.accent} />
             <Text style={styles.infoText}>Widget updates automatically when you log doses</Text>
           </View>
           <View style={styles.infoItem}>
-            <Ionicons name="timer" size={16} color={theme.colors.accent} />
+            <Ionicons name="timer" size={16} color={t.colors.accent} />
             <Text style={styles.infoText}>Live countdown shows time until your next dose</Text>
           </View>
           <View style={styles.infoItem}>
-            <Ionicons name="notifications" size={16} color={theme.colors.accent} />
+            <Ionicons name="notifications" size={16} color={t.colors.accent} />
             <Text style={styles.infoText}>Get notified when countdown reaches zero</Text>
           </View>
         </View>
@@ -424,7 +425,7 @@ export default function WidgetRemindersScreen() {
                 <Ionicons
                   name={showPeptideDropdown ? 'chevron-up' : 'chevron-down'}
                   size={20}
-                  color={theme.colors.textSecondary}
+                  color={t.colors.textSecondary}
                 />
               </TouchableOpacity>
 
@@ -433,7 +434,7 @@ export default function WidgetRemindersScreen() {
                   <TextInput
                     style={styles.searchInput}
                     placeholder="Search or enter custom name..."
-                    placeholderTextColor={theme.colors.textMuted}
+                    placeholderTextColor={t.colors.textMuted}
                     value={searchQuery}
                     onChangeText={(text) => {
                       setSearchQuery(text);
@@ -466,7 +467,7 @@ export default function WidgetRemindersScreen() {
                 <TextInput
                   style={styles.input}
                   placeholder="250"
-                  placeholderTextColor={theme.colors.textMuted}
+                  placeholderTextColor={t.colors.textMuted}
                   keyboardType="numeric"
                   value={formDose}
                   onChangeText={setFormDose}
@@ -502,7 +503,7 @@ export default function WidgetRemindersScreen() {
                 <TextInput
                   style={styles.timeInput}
                   placeholder="09:00"
-                  placeholderTextColor={theme.colors.textMuted}
+                  placeholderTextColor={t.colors.textMuted}
                   value={formTime}
                   onChangeText={setFormTime}
                   maxLength={5}

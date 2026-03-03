@@ -77,7 +77,7 @@ function VialCard({ vial, onEdit, onDelete }: { vial: Vial; onEdit: () => void; 
   const t = useTheme();
   const remainingPct = (vial.remaining_amount_mg / vial.total_amount_mg) * 100;
   const isLow = remainingPct < 20;
-  const barColor = isLow ? theme.colors.error : remainingPct < 50 ? theme.colors.warning : t.colors.accent;
+  const barColor = isLow ? t.colors.error : remainingPct < 50 ? t.colors.warning : t.colors.accent;
   
   return (
     <View style={styles.vialCard}>
@@ -91,10 +91,10 @@ function VialCard({ vial, onEdit, onDelete }: { vial: Vial; onEdit: () => void; 
         </View>
         <View style={styles.vialActions}>
           <TouchableOpacity onPress={onEdit} style={styles.vialBtn}>
-            <Ionicons name="pencil" size={14} color={theme.colors.textSecondary} />
+            <Ionicons name="pencil" size={14} color={t.colors.textSecondary} />
           </TouchableOpacity>
           <TouchableOpacity onPress={onDelete} style={styles.vialBtn}>
-            <Ionicons name="trash-outline" size={14} color={theme.colors.error} />
+            <Ionicons name="trash-outline" size={14} color={t.colors.error} />
           </TouchableOpacity>
         </View>
       </View>
@@ -104,7 +104,7 @@ function VialCard({ vial, onEdit, onDelete }: { vial: Vial; onEdit: () => void; 
         <View style={styles.progressBg}>
           <View style={[styles.progressBar, { width: `${remainingPct}%`, backgroundColor: barColor }]} />
         </View>
-        <Text style={[styles.progressText, isLow && { color: theme.colors.error }]}>
+        <Text style={[styles.progressText, isLow && { color: t.colors.error }]}>
           {remainingPct.toFixed(0)}%
         </Text>
       </View>
@@ -117,7 +117,7 @@ function VialCard({ vial, onEdit, onDelete }: { vial: Vial; onEdit: () => void; 
       
       {isLow && (
         <View style={styles.lowStockBadge}>
-          <Ionicons name="warning" size={12} color={theme.colors.error} />
+          <Ionicons name="warning" size={12} color={t.colors.error} />
           <Text style={styles.lowStockText}>Low Stock</Text>
         </View>
       )}
@@ -138,7 +138,7 @@ function StackCard({ stack, onApply, onDelete }: { stack: Stack; onApply: () => 
           <Text style={styles.stackMeta}>{stack.peptides.length} peptides · {stack.category || 'General'}</Text>
         </View>
         <TouchableOpacity onPress={onDelete} style={styles.vialBtn}>
-          <Ionicons name="trash-outline" size={14} color={theme.colors.error} />
+          <Ionicons name="trash-outline" size={14} color={t.colors.error} />
         </TouchableOpacity>
       </View>
       
@@ -357,7 +357,7 @@ export default function InventoryScreen() {
             <Ionicons
               name={tab === 'vials' ? 'flask' : tab === 'stacks' ? 'layers' : 'cash'}
               size={16}
-              color={activeTab === tab ? '#000' : theme.colors.textSecondary}
+              color={activeTab === tab ? '#000' : t.colors.textSecondary}
             />
             <Text style={[styles.tabText, activeTab === tab && styles.tabTextActive]}>
               {tab.charAt(0).toUpperCase() + tab.slice(1)}
@@ -438,9 +438,9 @@ export default function InventoryScreen() {
         {activeTab === 'costs' && costs && (
           <>
             <View style={styles.costStats}>
-              <StatCard icon="cash" iconColor={theme.colors.success} value={costs.total_spent.toFixed(0)} label="Total Spent" prefix="$" />
+              <StatCard icon="cash" iconColor={t.colors.success} value={costs.total_spent.toFixed(0)} label="Total Spent" prefix="$" />
               <StatCard icon="calendar" iconColor={t.colors.accent} value={costs.monthly_average.toFixed(0)} label="Monthly Avg" prefix="$" />
-              <StatCard icon="flask" iconColor={theme.colors.warning} value={costs.cost_per_dose_average.toFixed(2)} label="Per Dose" prefix="$" />
+              <StatCard icon="flask" iconColor={t.colors.warning} value={costs.cost_per_dose_average.toFixed(2)} label="Per Dose" prefix="$" />
             </View>
 
             {Object.keys(costs.by_peptide).length > 0 ? (
@@ -458,8 +458,8 @@ export default function InventoryScreen() {
               </View>
             ) : (
               <View style={styles.emptyState}>
-                <View style={[styles.emptyIcon, { backgroundColor: theme.colors.success + '10' }]}>
-                  <Ionicons name="analytics-outline" size={40} color={theme.colors.success} />
+                <View style={[styles.emptyIcon, { backgroundColor: t.colors.success + '10' }]}>
+                  <Ionicons name="analytics-outline" size={40} color={t.colors.success} />
                 </View>
                 <Text style={styles.emptyTitle}>No Cost Data</Text>
                 <Text style={styles.emptySubtitle}>Add vials with costs to see spending analytics</Text>
@@ -478,7 +478,7 @@ export default function InventoryScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Add Vial</Text>
               <TouchableOpacity onPress={() => setShowAddVial(false)}>
-                <Ionicons name="close" size={24} color={theme.colors.textSecondary} />
+                <Ionicons name="close" size={24} color={t.colors.textSecondary} />
               </TouchableOpacity>
             </View>
 
@@ -486,7 +486,7 @@ export default function InventoryScreen() {
               <Text style={selectedPeptide ? styles.selectBtnTextSelected : styles.selectBtnText}>
                 {selectedPeptide?.name || 'Select Peptide'}
               </Text>
-              <Ionicons name="chevron-down" size={18} color={theme.colors.textSecondary} />
+              <Ionicons name="chevron-down" size={18} color={t.colors.textSecondary} />
             </TouchableOpacity>
 
             <View style={styles.inputRow}>
@@ -495,7 +495,7 @@ export default function InventoryScreen() {
                 <TextInput
                   style={styles.input}
                   placeholder="e.g. 5"
-                  placeholderTextColor={theme.colors.textMuted}
+                  placeholderTextColor={t.colors.textMuted}
                   keyboardType="decimal-pad"
                   value={vialForm.total_amount_mg}
                   onChangeText={(v) => setVialForm({ ...vialForm, total_amount_mg: v })}
@@ -506,7 +506,7 @@ export default function InventoryScreen() {
                 <TextInput
                   style={styles.input}
                   placeholder="Optional"
-                  placeholderTextColor={theme.colors.textMuted}
+                  placeholderTextColor={t.colors.textMuted}
                   keyboardType="decimal-pad"
                   value={vialForm.cost}
                   onChangeText={(v) => setVialForm({ ...vialForm, cost: v })}
@@ -519,7 +519,7 @@ export default function InventoryScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="e.g. 2"
-                placeholderTextColor={theme.colors.textMuted}
+                placeholderTextColor={t.colors.textMuted}
                 keyboardType="decimal-pad"
                 value={vialForm.reconstitution_ml}
                 onChangeText={(v) => setVialForm({ ...vialForm, reconstitution_ml: v })}
@@ -540,7 +540,7 @@ export default function InventoryScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Select Peptide</Text>
               <TouchableOpacity onPress={() => setShowPeptideSelect(false)}>
-                <Ionicons name="close" size={24} color={theme.colors.textSecondary} />
+                <Ionicons name="close" size={24} color={t.colors.textSecondary} />
               </TouchableOpacity>
             </View>
             <ScrollView>
@@ -569,7 +569,7 @@ export default function InventoryScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Create Stack</Text>
               <TouchableOpacity onPress={() => { setShowAddStack(false); setStackPeptides([]); }}>
-                <Ionicons name="close" size={24} color={theme.colors.textSecondary} />
+                <Ionicons name="close" size={24} color={t.colors.textSecondary} />
               </TouchableOpacity>
             </View>
 
@@ -579,7 +579,7 @@ export default function InventoryScreen() {
                 <TextInput
                   style={styles.input}
                   placeholder="e.g. Healing Stack"
-                  placeholderTextColor={theme.colors.textMuted}
+                  placeholderTextColor={t.colors.textMuted}
                   value={stackForm.name}
                   onChangeText={(v) => setStackForm({ ...stackForm, name: v })}
                 />
@@ -590,7 +590,7 @@ export default function InventoryScreen() {
                 <TextInput
                   style={styles.input}
                   placeholder="e.g. Healing, Growth, Metabolic"
-                  placeholderTextColor={theme.colors.textMuted}
+                  placeholderTextColor={t.colors.textMuted}
                   value={stackForm.category}
                   onChangeText={(v) => setStackForm({ ...stackForm, category: v })}
                 />
@@ -603,14 +603,14 @@ export default function InventoryScreen() {
                   <View style={styles.stackPeptideHeader}>
                     <Text style={styles.stackPeptideInputName}>{sp.peptide_name}</Text>
                     <TouchableOpacity onPress={() => setStackPeptides(stackPeptides.filter((_, i) => i !== index))}>
-                      <Ionicons name="close-circle" size={20} color={theme.colors.error} />
+                      <Ionicons name="close-circle" size={20} color={t.colors.error} />
                     </TouchableOpacity>
                   </View>
                   <View style={styles.inputRow}>
                     <TextInput
                       style={[styles.input, { flex: 1 }]}
                       placeholder="Dose (mcg)"
-                      placeholderTextColor={theme.colors.textMuted}
+                      placeholderTextColor={t.colors.textMuted}
                       keyboardType="decimal-pad"
                       value={sp.dose_mcg}
                       onChangeText={(v) => {
@@ -622,7 +622,7 @@ export default function InventoryScreen() {
                     <TextInput
                       style={[styles.input, { flex: 1 }]}
                       placeholder="Frequency"
-                      placeholderTextColor={theme.colors.textMuted}
+                      placeholderTextColor={t.colors.textMuted}
                       value={sp.frequency}
                       onChangeText={(v) => {
                         const updated = [...stackPeptides];
