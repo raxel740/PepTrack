@@ -148,6 +148,18 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
 ### Testing Summary (Session 6)
 - Iteration 19: 100% backend (20/20 API tests), 100% frontend (13/13 features verified)
   - All tabs, social pages, injection sites, stacking presets, settings verified
+- Iteration 20: 100% backend (20/20), light mode contrast issues identified in color tokens
+- Iteration 20 Fix: Updated lightColors tokens in theme.ts to pass WCAG AA (4.5:1)
+  - textSecondary: #6A6A7E → #4A4A60 (7.8:1)
+  - textMuted: #9A9AAE → #5A5A72 (6.1:1) 
+  - textDim: #C0C0CE → #656580 (5.1:1)
+
+### Mar 3, 2026 - Session 6b (Light Theme Text Contrast Fix)
+- **Dynamic Style System**: Converted 28+ files from static `StyleSheet.create` with `theme.colors.*` to dynamic `makeXStyles(c)` functions with `useMemo` pattern
+- **Hardcoded Color Replacement**: Replaced 350+ hardcoded hex colors (#fff, #555, #aaa etc.) with semantic tokens (c.text, c.textMuted, c.textSecondary)
+- **Light Theme Tokens**: Updated WCAG-failing color tokens for proper contrast ratios (all 5 text tokens now pass AA 4.5:1)
+- **X Button Fix**: Enlarged compound selector close button hit area and made icon color theme-aware
+- **Zero TypeScript errors** confirmed
 
 ## Remaining Backlog
 - **P1**: Attempt EAS iOS build (code is now clean)
