@@ -94,6 +94,23 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
   - Dynamic background applied to: root layout, tab bar, all tab screens, auth screens, settings
   - StatusBar style toggles between light/dark based on theme mode
 
+### Mar 3, 2026 - Session 5
+- **Injection Sites Screen Enhancement**: Complete rewrite with full functionality
+  - Body area filter tabs (All, Arms, Glutes, Abdomen, Thighs) with dynamic counts
+  - Site cards with status indicators (Ready 7+ days, Resting 3-6 days, Recent <3 days)
+  - Recommended site algorithm (least recently used) with "Best choice" badge
+  - Quick-log button on recommended site card
+  - Log Injection modal with peptide name and notes inputs
+  - Add Custom Site modal (scaffolded for future backend endpoint)
+  - Recent injection history section
+  - Theme-aware styling throughout
+- **Settings TRACKING Section**: Added new section with links to:
+  - Injection Sites
+  - Side Effects Logger
+  - Blood Work Tracker
+  - Progress Photos
+- Profile page already had TRACKING section with same links
+
 ### Testing Summary
 - Iteration 12-13: 100% (tracking, insights, refactor)
 - Iteration 14: 100% (passcode lock)
@@ -101,6 +118,7 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
 - Iteration 16: 100% frontend (filter tabs, onboarding, subscription, replay, autoFocus)
 - Session 4: Visual verification via screenshots (login, calculator, profile, social pages)
 - Iteration 17: 100% frontend (calculator UI redesign - all 11 features tested and passed)
+- Iteration 18: 100% (injection sites - 14/14 backend tests, all 12 frontend features verified)
 
 ## Remaining Backlog
 - **P2**: Further backend route splitting (server.py ~3100 lines)
