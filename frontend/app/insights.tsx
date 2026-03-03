@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useMemo } from 'react';
 import {
   View,
   Text,
@@ -33,6 +34,7 @@ const TYPE_CONFIG: Record<string, { bg: string; border: string; color: string }>
 export default function InsightsScreen() {
   const router = useRouter();
   const t = useTheme();
+  const styles = useMemo(() => makeInsightsStyles(t.colors), [t]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [insights, setInsights] = useState<Insight[]>([]);
@@ -153,30 +155,30 @@ export default function InsightsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: theme.colors.background },
+const makeInsightsStyles = (c: any) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: c.background },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12 },
-  loadingText: { color: theme.colors.textSecondary, fontSize: 14 },
+  loadingText: { color: c.textSecondary, fontSize: 14 },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 16, paddingVertical: 12,
-    borderBottomWidth: 1, borderBottomColor: theme.colors.border,
+    borderBottomWidth: 1, borderBottomColor: c.border,
   },
   backButton: { padding: 4 },
-  headerTitle: { color: theme.colors.text, fontSize: 18, fontWeight: 'bold' },
+  headerTitle: { color: c.text, fontSize: 18, fontWeight: 'bold' },
   headerSpacer: { width: 32 },
   scroll: { flex: 1 },
   scrollContent: { padding: 16 },
   infoBanner: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 10,
-    backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder,
+    backgroundColor: c.glass, borderWidth: 1, borderColor: c.glassBorder,
     padding: 14, borderRadius: 12, marginBottom: 8,
   },
-  infoText: { flex: 1, color: theme.colors.textSecondary, fontSize: 12, lineHeight: 18 },
-  generatedAt: { color: theme.colors.textMuted, fontSize: 11, textAlign: 'right', marginBottom: 16 },
+  infoText: { flex: 1, color: c.textSecondary, fontSize: 12, lineHeight: 18 },
+  generatedAt: { color: c.textMuted, fontSize: 11, textAlign: 'right', marginBottom: 16 },
   emptyState: { alignItems: 'center', paddingVertical: 60 },
-  emptyTitle: { color: theme.colors.text, fontSize: 18, fontWeight: '600', marginTop: 16 },
-  emptySubtitle: { color: theme.colors.textSecondary, fontSize: 14, marginTop: 8, textAlign: 'center', paddingHorizontal: 32 },
+  emptyTitle: { color: c.text, fontSize: 18, fontWeight: '600', marginTop: 16 },
+  emptySubtitle: { color: c.textSecondary, fontSize: 14, marginTop: 8, textAlign: 'center', paddingHorizontal: 32 },
   insightCard: {
     borderWidth: 1, borderRadius: 12, padding: 16, marginBottom: 12,
   },
@@ -184,16 +186,16 @@ const styles = StyleSheet.create({
   insightIconBox: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   typeBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 12 },
   typeText: { fontSize: 9, fontWeight: '700', letterSpacing: 1 },
-  insightTitle: { color: theme.colors.text, fontSize: 16, fontWeight: '600', marginBottom: 6 },
-  insightMessage: { color: theme.colors.textSecondary, fontSize: 13, lineHeight: 20 },
+  insightTitle: { color: c.text, fontSize: 16, fontWeight: '600', marginBottom: 6 },
+  insightMessage: { color: c.textSecondary, fontSize: 13, lineHeight: 20 },
 
   // Adherence Banner (inside info banner)
   adherenceCircle: {
     width: 48, height: 48, borderRadius: 24,
-    borderWidth: 3, borderColor: theme.colors.accent,
+    borderWidth: 3, borderColor: c.accent,
     alignItems: 'center', justifyContent: 'center',
   },
-  adherencePctText: { color: theme.colors.accent, fontSize: 14, fontWeight: '700' },
-  adherenceLabel: { color: theme.colors.text, fontSize: 14, fontWeight: '600' },
-  adherenceSource: { color: theme.colors.textMuted, fontSize: 11, marginTop: 2 },
+  adherencePctText: { color: c.accent, fontSize: 14, fontWeight: '700' },
+  adherenceLabel: { color: c.text, fontSize: 14, fontWeight: '600' },
+  adherenceSource: { color: c.textMuted, fontSize: 11, marginTop: 2 },
 });

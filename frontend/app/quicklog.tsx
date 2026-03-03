@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useMemo } from 'react';
 import {
   View,
   Text,
@@ -17,6 +18,7 @@ import { syncWidgetData } from '../src/services/widgetSync';
 export default function QuickLogScreen() {
   const router = useRouter();
   const t = useTheme();
+  const styles = useMemo(() => makeQuicklogStyles(t.colors), [t]);
   const params = useLocalSearchParams();
   const [loading, setLoading] = useState(false);
   const [logged, setLogged] = useState(false);
@@ -130,10 +132,10 @@ export default function QuickLogScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeQuicklogStyles = (c: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
   },
   content: {
     flex: 1,
@@ -145,29 +147,29 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.lg,
   },
   title: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 28,
     fontWeight: 'bold',
     marginBottom: theme.spacing.xl,
   },
   doseCard: {
-    backgroundColor: theme.colors.card,
+    backgroundColor: c.card,
     borderRadius: theme.borderRadius.xl,
     padding: theme.spacing.xl,
     width: '100%',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     marginBottom: theme.spacing.xl,
   },
   peptideName: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 24,
     fontWeight: 'bold',
     marginBottom: theme.spacing.sm,
   },
   doseAmount: {
-    color: theme.colors.accent,
+    color: c.accent,
     fontSize: 36,
     fontWeight: 'bold',
     marginBottom: theme.spacing.sm,
@@ -177,7 +179,7 @@ const styles = StyleSheet.create({
     fontWeight: 'normal',
   },
   timestamp: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 16,
   },
   buttons: {
@@ -185,7 +187,7 @@ const styles = StyleSheet.create({
     gap: theme.spacing.md,
   },
   logButton: {
-    backgroundColor: theme.colors.accent,
+    backgroundColor: c.accent,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -194,20 +196,20 @@ const styles = StyleSheet.create({
     borderRadius: theme.borderRadius.lg,
   },
   logButtonText: {
-    color: theme.colors.background,
+    color: c.background,
     fontSize: 18,
     fontWeight: '600',
   },
   cancelButton: {
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     paddingVertical: theme.spacing.md,
     borderRadius: theme.borderRadius.lg,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderColor: c.border,
   },
   cancelButtonText: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 16,
     fontWeight: '500',
   },
@@ -218,7 +220,7 @@ const styles = StyleSheet.create({
     marginTop: theme.spacing.md,
   },
   successText: {
-    color: theme.colors.warning,
+    color: c.warning,
     fontSize: 16,
     fontWeight: '500',
   },

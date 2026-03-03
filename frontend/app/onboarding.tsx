@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useMemo } from 'react';
 import {
   View,
   Text,
@@ -40,6 +41,7 @@ const FEATURES = [
 export default function OnboardingScreen() {
   const router = useRouter();
   const t = useTheme();
+  const styles = useMemo(() => makeOnboardingStyles(t.colors), [t]);
   const { user, updateProfile } = useAuthStore();
   const { purchaseSubscription, status: subStatus } = useSubscriptionStore();
 
@@ -278,46 +280,46 @@ export default function OnboardingScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: theme.colors.background },
+const makeOnboardingStyles = (c: any) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: c.background },
   progressRow: { flexDirection: 'row', justifyContent: 'center', gap: 8, paddingVertical: 16 },
-  progressDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: theme.colors.border },
-  progressDotActive: { backgroundColor: theme.colors.accent, width: 24 },
-  progressDotDone: { backgroundColor: theme.colors.accent },
+  progressDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: c.border },
+  progressDotActive: { backgroundColor: c.accent, width: 24 },
+  progressDotDone: { backgroundColor: c.accent },
   content: { flex: 1, paddingHorizontal: 24 },
   stepContainer: { flex: 1, justifyContent: 'center' },
   heroIcon: { width: 80, height: 80, borderRadius: 40, backgroundColor: 'rgba(0,230,118,0.1)', alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginBottom: 24 },
-  heroTitle: { color: theme.colors.text, fontSize: 28, fontWeight: 'bold', textAlign: 'center' },
-  heroSubtitle: { color: theme.colors.textSecondary, fontSize: 15, textAlign: 'center', marginTop: 10, lineHeight: 22, paddingHorizontal: 16 },
+  heroTitle: { color: c.text, fontSize: 28, fontWeight: 'bold', textAlign: 'center' },
+  heroSubtitle: { color: c.textSecondary, fontSize: 15, textAlign: 'center', marginTop: 10, lineHeight: 22, paddingHorizontal: 16 },
   heroFeatures: { marginTop: 32, gap: 12 },
   heroFeature: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  heroFeatureText: { color: theme.colors.text, fontSize: 15 },
+  heroFeatureText: { color: c.text, fontSize: 15 },
   primaryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 16, borderRadius: 12, marginTop: 32 },
   primaryBtnText: { color: '#000', fontSize: 16, fontWeight: '700' },
   secondaryBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 12, paddingHorizontal: 16 },
-  secondaryBtnText: { color: theme.colors.textSecondary, fontSize: 14 },
+  secondaryBtnText: { color: c.textSecondary, fontSize: 14 },
   skipBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 12 },
-  skipBtnText: { color: theme.colors.textMuted, fontSize: 13 },
+  skipBtnText: { color: c.textMuted, fontSize: 13 },
   btnRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 16, gap: 12 },
-  stepTitle: { color: theme.colors.text, fontSize: 24, fontWeight: 'bold', textAlign: 'center' },
-  stepSubtitle: { color: theme.colors.textSecondary, fontSize: 14, textAlign: 'center', marginTop: 6, marginBottom: 20 },
+  stepTitle: { color: c.text, fontSize: 24, fontWeight: 'bold', textAlign: 'center' },
+  stepSubtitle: { color: c.textSecondary, fontSize: 14, textAlign: 'center', marginTop: 6, marginBottom: 20 },
   featureList: { flex: 1, marginVertical: 8 },
-  featureRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
+  featureRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: c.border },
   featureIcon: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  featureName: { color: theme.colors.text, fontSize: 15, fontWeight: '600' },
-  featureDesc: { color: theme.colors.textSecondary, fontSize: 12, marginTop: 2 },
-  subCard: { backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder, borderRadius: 12, padding: 20, marginVertical: 16 },
+  featureName: { color: c.text, fontSize: 15, fontWeight: '600' },
+  featureDesc: { color: c.textSecondary, fontSize: 12, marginTop: 2 },
+  subCard: { backgroundColor: c.glass, borderWidth: 1, borderColor: c.glassBorder, borderRadius: 12, padding: 20, marginVertical: 16 },
   subPriceRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', marginBottom: 16 },
-  subPrice: { color: theme.colors.text, fontSize: 42, fontWeight: 'bold' },
-  subPeriod: { color: theme.colors.textSecondary, fontSize: 16, marginLeft: 4 },
+  subPrice: { color: c.text, fontSize: 42, fontWeight: 'bold' },
+  subPeriod: { color: c.textSecondary, fontSize: 16, marginLeft: 4 },
   subFeatures: { gap: 10 },
   subFeatureRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  subFeatureText: { color: theme.colors.text, fontSize: 14 },
-  legalText: { color: theme.colors.textMuted, fontSize: 10, textAlign: 'center', marginTop: 12 },
+  subFeatureText: { color: c.text, fontSize: 14 },
+  legalText: { color: c.textMuted, fontSize: 10, textAlign: 'center', marginTop: 12 },
   peptideList: { flex: 1, marginVertical: 8 },
-  peptideRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
-  peptideName: { color: theme.colors.text, fontSize: 14, fontWeight: '500' },
-  peptideCategory: { color: theme.colors.textMuted, fontSize: 11, marginTop: 2 },
-  pepChip: { borderWidth: 1, borderColor: theme.colors.border, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4 },
-  pepChipText: { color: theme.colors.textSecondary, fontSize: 11, fontWeight: '600' },
+  peptideRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: c.border },
+  peptideName: { color: c.text, fontSize: 14, fontWeight: '500' },
+  peptideCategory: { color: c.textMuted, fontSize: 11, marginTop: 2 },
+  pepChip: { borderWidth: 1, borderColor: c.border, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4 },
+  pepChipText: { color: c.textSecondary, fontSize: 11, fontWeight: '600' },
 });

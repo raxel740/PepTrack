@@ -92,6 +92,7 @@ function getWeekLabel(wk: number, startDate: string): string {
 export default function ProtocolScreen() {
   const router = useRouter();
   const t = useTheme();
+  const s = useMemo(() => makeProtocolStyles(t.colors), [t]);
   const [subTab, setSubTab] = useState<SubTab>('protocols');
   const [protocols, setProtocols] = useState<any[]>([]);
   const [loadingProtocols, setLoadingProtocols] = useState(true);
@@ -155,6 +156,7 @@ export default function ProtocolScreen() {
 // ============ PROTOCOLS LIST ============
 function ProtocolsList({ protocols, loading, onLogDose, router }: any) {
   const t = useTheme();
+  const s = useMemo(() => makeProtocolStyles(t.colors), [t]);
   if (loading) return <View style={s.center}><ActivityIndicator size="large" color={t.colors.accent} /></View>;
   return (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={s.listContent} showsVerticalScrollIndicator={false}>
@@ -195,6 +197,7 @@ function ProtocolsList({ protocols, loading, onLogDose, router }: any) {
 function CyclesList({ cycles, loading, onDelete, onView, onCreateNew, onCloneTemplate }: any) {
   const router = useRouter();
   const t = useTheme();
+  const s = useMemo(() => makeProtocolStyles(t.colors), [t]);
   if (loading) return <View style={s.center}><ActivityIndicator size="large" color={t.colors.accent} /></View>;
   return (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={s.listContent} showsVerticalScrollIndicator={false}>
@@ -265,6 +268,7 @@ function CyclesList({ cycles, loading, onDelete, onView, onCreateNew, onCloneTem
 // ============ CYCLE CREATOR MODAL ============
 function CycleCreatorModal({ visible, onClose, onCreated, template }: { visible: boolean; onClose: () => void; onCreated: () => void; template?: any }) {
   const t = useTheme();
+  const s = useMemo(() => makeProtocolStyles(t.colors), [t]);
   const [name, setName] = useState(template?.name || '');
   const [durationWeeks, setDurationWeeks] = useState(String(template?.duration_weeks || 12));
   const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
@@ -440,6 +444,7 @@ function DoseLogModal({
   visible: boolean; protocolId: string; peptide: any; onClose: () => void; onLogged: () => void; 
 }) {
   const t = useTheme();
+  const s = useMemo(() => makeProtocolStyles(t.colors), [t]);
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [notes, setNotes] = useState('');
@@ -577,6 +582,7 @@ function DoseLogModal({
 // ============ CYCLE DETAIL / CALENDAR ============
 function CycleDetailModal({ cycle, onClose }: { cycle: any; onClose: () => void }) {
   const t = useTheme();
+  const s = useMemo(() => makeProtocolStyles(t.colors), [t]);
   const [selectedWeek, setSelectedWeek] = useState(1);
   const dayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const colors = ['#00E676', '#FF6B6B', '#FFD93D', '#6BCB77', '#C084FC', '#F472B6', '#38BDF8'];
@@ -675,125 +681,125 @@ function CycleDetailModal({ cycle, onClose }: { cycle: any; onClose: () => void 
 }
 
 // ============ STYLES — glass + sharp ============
-const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: theme.colors.background },
+const makeProtocolStyles = (c: any) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: c.background },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   listContent: { padding: 16 },
 
   // Sub-tabs — sharp glass
   subTabBar: { flexDirection: 'row', marginHorizontal: 16, marginTop: 8, marginBottom: 16 },
-  subTab: { flex: 1, paddingVertical: 10, alignItems: 'center', backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder },
-  subTabActive: { backgroundColor: theme.colors.accent, borderColor: theme.colors.accent },
-  subTabText: { color: '#666', fontSize: 11, fontWeight: '700', letterSpacing: 1.5 },
+  subTab: { flex: 1, paddingVertical: 10, alignItems: 'center', backgroundColor: c.glass, borderWidth: 1, borderColor: c.glassBorder },
+  subTabActive: { backgroundColor: c.accent, borderColor: c.accent },
+  subTabText: { color: c.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 1.5 },
   subTabTextActive: { color: '#000' },
 
   // Shared
-  actionBtn: { backgroundColor: theme.colors.accent, paddingVertical: 12, alignItems: 'center', marginBottom: 16, borderRadius: 12 },
+  actionBtn: { backgroundColor: c.accent, paddingVertical: 12, alignItems: 'center', marginBottom: 16, borderRadius: 12 },
   actionBtnText: { color: '#000', fontSize: 13, fontWeight: '700', letterSpacing: 0.5 },
 
   empty: { alignItems: 'center', marginTop: 48, gap: 8 },
-  emptyTitle: { color: '#555', fontSize: 16, fontWeight: '600' },
-  emptySub: { color: '#333', fontSize: 13 },
+  emptyTitle: { color: c.textMuted, fontSize: 16, fontWeight: '600' },
+  emptySub: { color: c.textDim, fontSize: 13 },
 
-  miniHead: { color: '#555', fontSize: 10, fontWeight: '700', letterSpacing: 2, marginBottom: 10 },
+  miniHead: { color: c.textMuted, fontSize: 10, fontWeight: '700', letterSpacing: 2, marginBottom: 10 },
 
   // Glass cards
-  glassCard: { backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder, padding: 16, marginBottom: 10, borderRadius: 12 },
-  cardTitle: { color: '#fff', fontSize: 15, fontWeight: '600' },
-  cardMeta: { color: '#555', fontSize: 12, marginTop: 2, marginBottom: 8 },
+  glassCard: { backgroundColor: c.glass, borderWidth: 1, borderColor: c.glassBorder, padding: 16, marginBottom: 10, borderRadius: 12 },
+  cardTitle: { color: c.text, fontSize: 15, fontWeight: '600' },
+  cardMeta: { color: c.textMuted, fontSize: 12, marginTop: 2, marginBottom: 8 },
   cardRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.03)' },
   cardRowName: { color: '#ccc', fontSize: 14 },
-  cardRowSub: { color: '#555', fontSize: 12 },
-  cardDate: { color: '#333', fontSize: 11, marginTop: 10 },
-  activeDot: { color: theme.colors.success, fontSize: 10, fontWeight: '700', letterSpacing: 1 },
+  cardRowSub: { color: c.textMuted, fontSize: 12 },
+  cardDate: { color: c.textDim, fontSize: 11, marginTop: 10 },
+  activeDot: { color: c.success, fontSize: 10, fontWeight: '700', letterSpacing: 1 },
 
   compoundChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
   compChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: 'rgba(0,230,118,0.06)', borderWidth: 1, borderColor: 'rgba(0,230,118,0.1)', borderRadius: 12 },
-  compChipName: { color: theme.colors.accent, fontSize: 11, fontWeight: '600' },
-  compChipDose: { color: '#555', fontSize: 10 },
+  compChipName: { color: c.accent, fontSize: 11, fontWeight: '600' },
+  compChipDose: { color: c.textMuted, fontSize: 10 },
 
   // Templates
   templateCard: {
-    width: 160, backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder,
+    width: 160, backgroundColor: c.glass, borderWidth: 1, borderColor: c.glassBorder,
     padding: 14, marginRight: 10, borderRadius: 12,
   },
-  templateName: { color: '#fff', fontSize: 13, fontWeight: '600', marginBottom: 4 },
-  templateDesc: { color: '#555', fontSize: 11, marginBottom: 8, lineHeight: 15 },
-  templateMeta: { color: theme.colors.accent, fontSize: 10, fontWeight: '600', letterSpacing: 0.5 },
+  templateName: { color: c.text, fontSize: 13, fontWeight: '600', marginBottom: 4 },
+  templateDesc: { color: c.textMuted, fontSize: 11, marginBottom: 8, lineHeight: 15 },
+  templateMeta: { color: c.accent, fontSize: 10, fontWeight: '600', letterSpacing: 0.5 },
 
   // Modal
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.8)', justifyContent: 'flex-end' },
   modalFull: { backgroundColor: '#0E0E0E', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)', flex: 1, maxHeight: '92%' },
-  modalHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.04)' },
-  modalTitle: { color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 0.3 },
+  modalHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20, borderBottomWidth: 1, borderBottomColor: c.divider },
+  modalTitle: { color: c.text, fontSize: 16, fontWeight: '700', letterSpacing: 0.3 },
 
   // Forms
   formRow: { marginBottom: 14 },
-  formLabel: { color: '#555', fontSize: 10, fontWeight: '700', letterSpacing: 1.5, marginBottom: 6 },
-  formInput: { backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder, padding: 12, color: '#fff', fontSize: 14, borderRadius: 12 },
+  formLabel: { color: c.textMuted, fontSize: 10, fontWeight: '700', letterSpacing: 1.5, marginBottom: 6 },
+  formInput: { backgroundColor: c.glass, borderWidth: 1, borderColor: c.glassBorder, padding: 12, color: c.text, fontSize: 14, borderRadius: 12 },
 
   divider: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8, marginBottom: 12 },
-  dividerText: { color: '#555', fontSize: 10, fontWeight: '700', letterSpacing: 2 },
+  dividerText: { color: c.textMuted, fontSize: 10, fontWeight: '700', letterSpacing: 2 },
 
-  compCard: { backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder, padding: 14, marginBottom: 8, borderRadius: 12 },
-  compCardName: { color: theme.colors.accent, fontSize: 13, fontWeight: '700' },
+  compCard: { backgroundColor: c.glass, borderWidth: 1, borderColor: c.glassBorder, padding: 14, marginBottom: 8, borderRadius: 12 },
+  compCardName: { color: c.accent, fontSize: 13, fontWeight: '700' },
   miniField: { marginBottom: 4 },
-  miniLabel: { color: '#444', fontSize: 9, fontWeight: '600', marginBottom: 3, letterSpacing: 0.5 },
-  miniInput: { backgroundColor: '#0A0A0A', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', padding: 8, color: '#fff', fontSize: 13, borderRadius: 12 },
+  miniLabel: { color: c.textDim, fontSize: 9, fontWeight: '600', marginBottom: 3, letterSpacing: 0.5 },
+  miniInput: { backgroundColor: '#0A0A0A', borderWidth: 1, borderColor: c.glassBorder, padding: 8, color: c.text, fontSize: 13, borderRadius: 12 },
 
-  freqPill: { paddingHorizontal: 10, paddingVertical: 5, backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder, borderRadius: 12 },
-  freqPillActive: { backgroundColor: theme.colors.accent, borderColor: theme.colors.accent },
-  freqPillText: { color: '#666', fontSize: 10, fontWeight: '700' },
+  freqPill: { paddingHorizontal: 10, paddingVertical: 5, backgroundColor: c.glass, borderWidth: 1, borderColor: c.glassBorder, borderRadius: 12 },
+  freqPillActive: { backgroundColor: c.accent, borderColor: c.accent },
+  freqPillText: { color: c.textMuted, fontSize: 10, fontWeight: '700' },
   freqPillTextActive: { color: '#000' },
 
   addCompBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 1, borderColor: 'rgba(0,230,118,0.15)', borderStyle: 'dashed', paddingVertical: 14, marginBottom: 16, borderRadius: 12 },
 
-  saveBtn: { backgroundColor: theme.colors.accent, paddingVertical: 14, alignItems: 'center', marginTop: 12, borderRadius: 12 },
+  saveBtn: { backgroundColor: c.accent, paddingVertical: 14, alignItems: 'center', marginTop: 12, borderRadius: 12 },
   saveBtnText: { color: '#000', fontSize: 14, fontWeight: '700', letterSpacing: 0.5 },
 
   // Picker
-  searchBar: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.colors.glass, margin: 12, paddingHorizontal: 12, borderWidth: 1, borderColor: theme.colors.glassBorder, borderRadius: 12 },
-  searchInput: { flex: 1, padding: 10, color: '#fff', fontSize: 14 },
+  searchBar: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.glass, margin: 12, paddingHorizontal: 12, borderWidth: 1, borderColor: c.glassBorder, borderRadius: 12 },
+  searchInput: { flex: 1, padding: 10, color: c.text, fontSize: 14 },
   pickHead: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, paddingVertical: 6, backgroundColor: '#0A0A0A' },
-  pickHeadText: { color: theme.colors.accent, fontSize: 10, fontWeight: '700', letterSpacing: 1.5 },
+  pickHeadText: { color: c.accent, fontSize: 10, fontWeight: '700', letterSpacing: 1.5 },
   pickItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 14, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.03)' },
   pickItemName: { color: '#ccc', fontSize: 13 },
-  pickItemDose: { color: '#555', fontSize: 12 },
+  pickItemDose: { color: c.textMuted, fontSize: 12 },
 
   // Calendar
   calGrid: { flexDirection: 'row', gap: 3, marginBottom: 20 },
   calCol: { flex: 1, alignItems: 'center' },
-  calDayLabel: { color: '#444', fontSize: 9, fontWeight: '700', marginBottom: 4, letterSpacing: 0.5 },
-  calCell: { width: '100%', minHeight: 60, backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: 'rgba(255,255,255,0.03)', padding: 3, gap: 2, borderRadius: 6 },
+  calDayLabel: { color: c.textDim, fontSize: 9, fontWeight: '700', marginBottom: 4, letterSpacing: 0.5 },
+  calCell: { width: '100%', minHeight: 60, backgroundColor: c.glass, borderWidth: 1, borderColor: c.divider, padding: 3, gap: 2, borderRadius: 6 },
   calEvent: { padding: 3, borderLeftWidth: 2, paddingLeft: 4, borderRadius: 4 },
 
-  weekPill: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder, marginRight: 5, borderRadius: 12 },
-  weekPillActive: { backgroundColor: theme.colors.accent, borderColor: theme.colors.accent },
-  weekPillText: { color: '#666', fontSize: 12, fontWeight: '700' },
+  weekPill: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', backgroundColor: c.glass, borderWidth: 1, borderColor: c.glassBorder, marginRight: 5, borderRadius: 12 },
+  weekPillActive: { backgroundColor: c.accent, borderColor: c.accent },
+  weekPillText: { color: c.textMuted, fontSize: 12, fontWeight: '700' },
   weekPillTextActive: { color: '#000' },
 
-  summaryBox: { backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder, padding: 16, marginBottom: 12, borderRadius: 12 },
+  summaryBox: { backgroundColor: c.glass, borderWidth: 1, borderColor: c.glassBorder, padding: 16, marginBottom: 12, borderRadius: 12 },
   summaryRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.03)' },
   summaryDot: { width: 6, height: 6, borderRadius: 3 },
   summaryName: { color: '#ccc', fontSize: 12, flex: 1 },
-  summaryVal: { color: '#666', fontSize: 12 },
+  summaryVal: { color: c.textMuted, fontSize: 12 },
 
-  notesBox: { backgroundColor: theme.colors.glass, borderWidth: 1, borderColor: theme.colors.glassBorder, padding: 14, borderRadius: 4 },
+  notesBox: { backgroundColor: c.glass, borderWidth: 1, borderColor: c.glassBorder, padding: 14, borderRadius: 4 },
 
   // Dose Log Modal Styles
   doseInfoCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 16,
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     padding: 16,
     marginBottom: 20,
     borderRadius: 4,
   },
-  doseInfoName: { color: '#fff', fontSize: 18, fontWeight: '700' },
-  doseInfoAmount: { color: theme.colors.accent, fontSize: 14, marginTop: 2 },
+  doseInfoName: { color: c.text, fontSize: 18, fontWeight: '700' },
+  doseInfoAmount: { color: c.accent, fontSize: 14, marginTop: 2 },
 
   photoSection: { marginBottom: 20 },
   photoHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
@@ -808,21 +814,21 @@ const s = StyleSheet.create({
     marginBottom: 12,
     borderRadius: 4,
   },
-  photoTipText: { flex: 1, color: theme.colors.warning, fontSize: 12, lineHeight: 18 },
+  photoTipText: { flex: 1, color: c.warning, fontSize: 12, lineHeight: 18 },
 
   addPhotoBtn: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     borderStyle: 'dashed',
     padding: 32,
     borderRadius: 4,
     gap: 8,
   },
-  addPhotoText: { color: theme.colors.accent, fontSize: 14, fontWeight: '600' },
-  addPhotoSubtext: { color: '#555', fontSize: 11 },
+  addPhotoText: { color: c.accent, fontSize: 14, fontWeight: '600' },
+  addPhotoSubtext: { color: c.textMuted, fontSize: 11 },
 
   photoPreviewContainer: { position: 'relative' },
   photoPreview: {
@@ -831,7 +837,7 @@ const s = StyleSheet.create({
     backgroundColor: '#111',
     borderRadius: 4,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
   },
   removePhotoBtn: { position: 'absolute', top: 8, right: 8 },
   retakePhotoBtn: {
@@ -846,8 +852,8 @@ const s = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 4,
   },
-  retakePhotoText: { color: '#fff', fontSize: 12 },
+  retakePhotoText: { color: c.text, fontSize: 12 },
 
   skipPhotoBtn: { alignItems: 'center', paddingVertical: 16 },
-  skipPhotoText: { color: '#555', fontSize: 13 },
+  skipPhotoText: { color: c.textMuted, fontSize: 13 },
 });

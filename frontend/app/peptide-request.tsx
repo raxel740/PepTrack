@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useMemo } from 'react';
 import {
   View,
   Text,
@@ -34,6 +35,7 @@ const CATEGORIES = [
 export default function PeptideRequestScreen() {
   const router = useRouter();
   const t = useTheme();
+  const styles = useMemo(() => makePeptideRequestStyles(t.colors), [t]);
   const { user } = useAuthStore();
   const [view, setView] = useState<'form' | 'requests'>('requests');
   const [loading, setLoading] = useState(true);
@@ -376,14 +378,14 @@ export default function PeptideRequestScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makePeptideRequestStyles = (c: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
   },
   loadingContainer: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -397,20 +399,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
+    borderBottomColor: c.border,
   },
   backButton: {
     padding: theme.spacing.xs,
   },
   headerTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.lg,
     fontWeight: 'bold',
   },
   toggleContainer: {
     flexDirection: 'row',
     margin: theme.spacing.md,
-    backgroundColor: theme.colors.card,
+    backgroundColor: c.card,
     borderRadius: theme.borderRadius.md,
     padding: 4,
   },
@@ -424,18 +426,18 @@ const styles = StyleSheet.create({
     gap: theme.spacing.xs,
   },
   toggleButtonActive: {
-    backgroundColor: theme.colors.accent,
+    backgroundColor: c.accent,
   },
   toggleText: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.sm,
     fontWeight: '600',
   },
   toggleTextActive: {
-    color: theme.colors.background,
+    color: c.background,
   },
   badge: {
-    backgroundColor: theme.colors.error,
+    backgroundColor: c.error,
     borderRadius: 10,
     paddingHorizontal: 6,
     paddingVertical: 2,
@@ -443,7 +445,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   badgeText: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 10,
     fontWeight: 'bold',
   },
@@ -456,7 +458,7 @@ const styles = StyleSheet.create({
   },
   infoCard: {
     flexDirection: 'row',
-    backgroundColor: theme.colors.accent + '15',
+    backgroundColor: c.accent + '15',
     borderRadius: theme.borderRadius.md,
     padding: theme.spacing.md,
     marginBottom: theme.spacing.lg,
@@ -464,7 +466,7 @@ const styles = StyleSheet.create({
   },
   infoText: {
     flex: 1,
-    color: theme.colors.accent,
+    color: c.accent,
     fontSize: theme.fontSize.sm,
     lineHeight: 20,
   },
@@ -472,19 +474,19 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.lg,
   },
   label: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.md,
     fontWeight: '600',
     marginBottom: theme.spacing.sm,
   },
   input: {
-    backgroundColor: theme.colors.card,
+    backgroundColor: c.card,
     borderRadius: theme.borderRadius.md,
     padding: theme.spacing.md,
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.md,
     borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderColor: c.border,
   },
   textArea: {
     minHeight: 80,
@@ -498,28 +500,28 @@ const styles = StyleSheet.create({
   categoryButton: {
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.sm,
-    backgroundColor: theme.colors.card,
+    backgroundColor: c.card,
     borderRadius: theme.borderRadius.md,
     borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderColor: c.border,
   },
   categoryButtonActive: {
-    backgroundColor: theme.colors.accent,
-    borderColor: theme.colors.accent,
+    backgroundColor: c.accent,
+    borderColor: c.accent,
   },
   categoryText: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.sm,
   },
   categoryTextActive: {
-    color: theme.colors.background,
+    color: c.background,
     fontWeight: '600',
   },
   submitButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.accent,
+    backgroundColor: c.accent,
     borderRadius: theme.borderRadius.md,
     padding: theme.spacing.md,
     gap: theme.spacing.sm,
@@ -529,19 +531,19 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   submitButtonText: {
-    color: theme.colors.background,
+    color: c.background,
     fontSize: theme.fontSize.lg,
     fontWeight: '600',
   },
   sectionTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.md,
     fontWeight: '600',
     marginBottom: theme.spacing.md,
     marginTop: theme.spacing.md,
   },
   requestCard: {
-    backgroundColor: theme.colors.card,
+    backgroundColor: c.card,
     borderRadius: theme.borderRadius.md,
     padding: theme.spacing.md,
     marginBottom: theme.spacing.sm,
@@ -555,7 +557,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   requestName: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.lg,
     fontWeight: '600',
   },
@@ -569,7 +571,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   requestDescription: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.sm,
     marginTop: theme.spacing.sm,
     lineHeight: 20,
@@ -586,26 +588,26 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   requestMetaText: {
-    color: theme.colors.textMuted,
+    color: c.textMuted,
     fontSize: theme.fontSize.xs,
   },
   upvoteButton: {
     alignItems: 'center',
     padding: theme.spacing.sm,
     borderRadius: theme.borderRadius.sm,
-    backgroundColor: theme.colors.cardElevated,
+    backgroundColor: c.cardElevated,
   },
   upvoteButtonActive: {
-    backgroundColor: theme.colors.accent + '20',
+    backgroundColor: c.accent + '20',
   },
   upvoteCount: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.xs,
     fontWeight: '600',
     marginTop: 2,
   },
   upvoteCountActive: {
-    color: theme.colors.accent,
+    color: c.accent,
   },
   emptyState: {
     alignItems: 'center',
@@ -613,12 +615,12 @@ const styles = StyleSheet.create({
     paddingVertical: theme.spacing.xxl,
   },
   emptyText: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.lg,
     marginTop: theme.spacing.md,
   },
   emptySubtext: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.md,
     marginTop: theme.spacing.xs,
   },

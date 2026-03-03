@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useMemo } from 'react';
 import {
   View,
   Text,
@@ -22,6 +23,7 @@ const LOGO_URL = 'https://customer-assets.emergentagent.com/job_5383b000-ec7f-41
 
 export default function RegisterScreen() {
   const t = useTheme();
+  const styles = useMemo(() => makeRegisterStyles(t.colors), [t]);
   const router = useRouter();
   const { register } = useAuthStore();
   const [displayName, setDisplayName] = useState('');
@@ -200,10 +202,10 @@ export default function RegisterScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeRegisterStyles = (c: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
   },
   flex: {
     flex: 1,
@@ -225,13 +227,13 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   title: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 26,
     fontWeight: '700',
     letterSpacing: 0.3,
   },
   subtitle: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 13,
     marginTop: 6,
   },
@@ -243,9 +245,9 @@ const styles = StyleSheet.create({
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     borderRadius: 12,
   },
   inputIconBox: {
@@ -258,7 +260,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 14,
     paddingRight: 14,
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 15,
   },
   eyeBtn: {
@@ -275,9 +277,9 @@ const styles = StyleSheet.create({
     gap: 16,
     paddingVertical: 12,
     paddingHorizontal: 8,
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     borderRadius: 12,
   },
   reqItem: {
@@ -288,23 +290,23 @@ const styles = StyleSheet.create({
   reqDot: {
     width: 8,
     height: 8,
-    backgroundColor: theme.colors.textMuted,
+    backgroundColor: c.textMuted,
     borderRadius: 4,
   },
   reqDotActive: {
-    backgroundColor: theme.colors.success,
+    backgroundColor: c.success,
   },
   reqText: {
-    color: theme.colors.textMuted,
+    color: c.textMuted,
     fontSize: 12,
   },
   reqTextActive: {
-    color: theme.colors.success,
+    color: c.success,
   },
   
   // Primary Button
   primaryBtn: {
-    backgroundColor: theme.colors.accent,
+    backgroundColor: c.accent,
     paddingVertical: 16,
     alignItems: 'center',
     marginTop: 12,
@@ -327,11 +329,11 @@ const styles = StyleSheet.create({
     marginTop: 24,
   },
   linkText: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 14,
   },
   linkAccent: {
-    color: theme.colors.accent,
+    color: c.accent,
     fontSize: 14,
     fontWeight: '600',
   },

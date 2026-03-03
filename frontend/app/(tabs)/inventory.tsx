@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
@@ -62,6 +62,8 @@ interface Peptide {
 function StatCard({ icon, iconColor, value, label, prefix = '' }: { 
   icon: string; iconColor: string; value: number | string; label: string; prefix?: string; 
 }) {
+  const t = useTheme();
+  const styles = useMemo(() => makeInventoryStyles(t.colors), [t]);
   return (
     <View style={styles.statCard}>
       <View style={[styles.statIconBox, { backgroundColor: iconColor + '15' }]}>
@@ -75,6 +77,7 @@ function StatCard({ icon, iconColor, value, label, prefix = '' }: {
 
 function VialCard({ vial, onEdit, onDelete }: { vial: Vial; onEdit: () => void; onDelete: () => void }) {
   const t = useTheme();
+  const styles = useMemo(() => makeInventoryStyles(t.colors), [t]);
   const remainingPct = (vial.remaining_amount_mg / vial.total_amount_mg) * 100;
   const isLow = remainingPct < 20;
   const barColor = isLow ? t.colors.error : remainingPct < 50 ? t.colors.warning : t.colors.accent;
@@ -127,6 +130,7 @@ function VialCard({ vial, onEdit, onDelete }: { vial: Vial; onEdit: () => void; 
 
 function StackCard({ stack, onApply, onDelete }: { stack: Stack; onApply: () => void; onDelete: () => void }) {
   const t = useTheme();
+  const styles = useMemo(() => makeInventoryStyles(t.colors), [t]);
   return (
     <View style={styles.stackCard}>
       <View style={styles.stackHeader}>
@@ -164,6 +168,7 @@ function StackCard({ stack, onApply, onDelete }: { stack: Stack; onApply: () => 
 
 export default function InventoryScreen() {
   const t = useTheme();
+  const styles = useMemo(() => makeInventoryStyles(t.colors), [t]);
   const [refreshing, setRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState<'vials' | 'stacks' | 'costs'>('vials');
   const [vials, setVials] = useState<Vial[]>([]);
@@ -653,10 +658,10 @@ export default function InventoryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeInventoryStyles = (c: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
   },
   loadingContainer: {
     flex: 1,
@@ -684,13 +689,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 10,
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     borderRadius: 14,
   },
   tabText: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 12,
     fontWeight: '600',
   },
@@ -705,9 +710,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     padding: 14,
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     borderStyle: 'dashed',
     marginBottom: 16,
     borderRadius: 14,
@@ -719,9 +724,9 @@ const styles = StyleSheet.create({
 
   // Vial Card
   vialCard: {
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     padding: 16,
     marginBottom: 12,
     borderRadius: 14,
@@ -736,12 +741,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   vialName: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 16,
     fontWeight: '600',
   },
   vialMeta: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 12,
     marginTop: 4,
   },
@@ -754,7 +759,7 @@ const styles = StyleSheet.create({
     height: 32,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.glassMedium,
+    backgroundColor: c.glassMedium,
     borderRadius: 14,
   },
   progressContainer: {
@@ -765,7 +770,7 @@ const styles = StyleSheet.create({
   progressBg: {
     flex: 1,
     height: 8,
-    backgroundColor: theme.colors.glassMedium,
+    backgroundColor: c.glassMedium,
     borderRadius: 14,
     overflow: 'hidden',
   },
@@ -774,14 +779,14 @@ const styles = StyleSheet.create({
     borderRadius: 14,
   },
   progressText: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 12,
     fontWeight: '600',
     width: 36,
     textAlign: 'right',
   },
   vialConcentration: {
-    color: theme.colors.textMuted,
+    color: c.textMuted,
     fontSize: 11,
     marginTop: 8,
   },
@@ -792,21 +797,21 @@ const styles = StyleSheet.create({
     marginTop: 10,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    backgroundColor: theme.colors.error + '15',
+    backgroundColor: c.error + '15',
     alignSelf: 'flex-start',
     borderRadius: 14,
   },
   lowStockText: {
-    color: theme.colors.error,
+    color: c.error,
     fontSize: 11,
     fontWeight: '600',
   },
 
   // Stack Card
   stackCard: {
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     padding: 16,
     marginBottom: 12,
     borderRadius: 14,
@@ -828,12 +833,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   stackName: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 15,
     fontWeight: '600',
   },
   stackMeta: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 11,
     marginTop: 2,
   },
@@ -847,20 +852,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 8,
     paddingHorizontal: 10,
-    backgroundColor: theme.colors.glassMedium,
+    backgroundColor: c.glassMedium,
     borderRadius: 14,
   },
   stackPeptideName: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 13,
     fontWeight: '500',
   },
   stackPeptideDose: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 11,
   },
   stackMore: {
-    color: theme.colors.textMuted,
+    color: c.textMuted,
     fontSize: 11,
     textAlign: 'center',
     marginTop: 4,
@@ -887,9 +892,9 @@ const styles = StyleSheet.create({
   },
   statCard: {
     flex: 1,
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     padding: 14,
     alignItems: 'center',
     borderRadius: 14,
@@ -903,24 +908,24 @@ const styles = StyleSheet.create({
     borderRadius: 14,
   },
   statValue: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 20,
     fontWeight: '700',
   },
   statLabel: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 10,
     marginTop: 4,
   },
   costBreakdown: {
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     padding: 16,
     borderRadius: 14,
   },
   sectionTitle: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 10,
     fontWeight: '700',
     letterSpacing: 1.5,
@@ -932,14 +937,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.divider,
+    borderBottomColor: c.divider,
   },
   costName: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 14,
   },
   costAmount: {
-    color: theme.colors.success,
+    color: c.success,
     fontSize: 14,
     fontWeight: '600',
   },
@@ -959,12 +964,12 @@ const styles = StyleSheet.create({
     borderRadius: 14,
   },
   emptyTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 18,
     fontWeight: '700',
   },
   emptySubtitle: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 13,
     marginTop: 6,
     textAlign: 'center',
@@ -978,9 +983,9 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalContent: {
-    backgroundColor: '#0A0A0D',
+    backgroundColor: c.backgroundSecondary,
     borderTopWidth: 1,
-    borderTopColor: theme.colors.glassBorder,
+    borderTopColor: c.glassBorder,
     padding: 20,
     paddingBottom: 40,
   },
@@ -991,7 +996,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   modalTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 18,
     fontWeight: '700',
   },
@@ -999,19 +1004,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     padding: 14,
     marginBottom: 16,
     borderRadius: 14,
   },
   selectBtnText: {
-    color: theme.colors.textMuted,
+    color: c.textMuted,
     fontSize: 14,
   },
   selectBtnTextSelected: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 14,
     fontWeight: '500',
   },
@@ -1023,18 +1028,18 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   inputLabel: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 11,
     fontWeight: '600',
     marginBottom: 8,
     letterSpacing: 0.5,
   },
   input: {
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     padding: 14,
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 14,
     borderRadius: 14,
   },
@@ -1054,19 +1059,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 14,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.divider,
+    borderBottomColor: c.divider,
   },
   peptideOptionName: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 14,
     fontWeight: '500',
   },
   peptideOptionCategory: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 12,
   },
   stackPeptideInput: {
-    backgroundColor: theme.colors.glassMedium,
+    backgroundColor: c.glassMedium,
     padding: 12,
     marginBottom: 10,
     borderRadius: 14,
@@ -1078,7 +1083,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   stackPeptideInputName: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 14,
     fontWeight: '500',
   },
@@ -1089,7 +1094,7 @@ const styles = StyleSheet.create({
     gap: 8,
     padding: 12,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     borderStyle: 'dashed',
     borderRadius: 14,
   },

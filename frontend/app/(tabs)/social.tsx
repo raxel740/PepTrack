@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useMemo } from 'react';
 import {
   View,
   Text,
@@ -29,6 +30,8 @@ function ActionButton({
   onPress: () => void;
   accent: string;
 }) {
+  const t = useTheme();
+  const styles = useMemo(() => makeSocialStyles(t.colors), [t]);
   return (
     <TouchableOpacity style={styles.actionBtn} onPress={onPress} activeOpacity={0.7}>
       <View style={[styles.actionIconBox, { backgroundColor: accent + '15' }]}>
@@ -47,6 +50,7 @@ function ActionButton({
 export default function SocialScreen() {
   const router = useRouter();
   const t = useTheme();
+  const styles = useMemo(() => makeSocialStyles(t.colors), [t]);
   const [refreshing, setRefreshing] = useState(false);
   const [friends, setFriends] = useState<Friend[]>([]);
   const [pendingRequests, setPendingRequests] = useState(0);
@@ -167,10 +171,10 @@ export default function SocialScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeSocialStyles = (c: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
   },
   scroll: {
     flex: 1,
@@ -191,9 +195,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: theme.colors.cardElevated,
+    backgroundColor: c.cardElevated,
     borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderColor: c.border,
     padding: 12,
     borderRadius: 4,
   },
@@ -205,12 +209,12 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   actionLabel: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 12,
     fontWeight: '600',
   },
   badge: {
-    backgroundColor: theme.colors.error,
+    backgroundColor: c.error,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
@@ -218,7 +222,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   badgeText: {
-    color: '#fff',
+    color: c.text,
     fontSize: 10,
     fontWeight: '700',
   },
@@ -227,9 +231,9 @@ const styles = StyleSheet.create({
   motivationsCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     padding: 16,
     marginBottom: 20,
     borderRadius: 14,
@@ -251,7 +255,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.5,
   },
   motivationsLabel: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 12,
     marginTop: 2,
   },
@@ -260,9 +264,9 @@ const styles = StyleSheet.create({
     height: 32,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     borderRadius: 14,
   },
 
@@ -281,14 +285,14 @@ const styles = StyleSheet.create({
     borderRadius: 14,
   },
   sectionTitle: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 10,
     fontWeight: '700',
     letterSpacing: 2,
     flex: 1,
   },
   sectionCount: {
-    color: theme.colors.textMuted,
+    color: c.textMuted,
     fontSize: 11,
     fontWeight: '600',
   },
@@ -308,13 +312,13 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   emptyTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 18,
     fontWeight: '700',
     letterSpacing: 0.3,
   },
   emptySubtitle: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 13,
     marginTop: 6,
   },

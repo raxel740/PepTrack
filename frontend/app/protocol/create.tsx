@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useMemo } from 'react';
 import {
   View,
   Text,
@@ -28,6 +29,7 @@ const SCHEDULE_OPTIONS = [
 export default function CreateProtocolScreen() {
   const router = useRouter();
   const t = useTheme();
+  const styles = useMemo(() => makeCreateStyles(t.colors), [t]);
   const [name, setName] = useState('');
   const [peptides, setPeptides] = useState<Peptide[]>([]);
   const [selectedPeptides, setSelectedPeptides] = useState<ProtocolPeptide[]>([]);
@@ -276,10 +278,10 @@ export default function CreateProtocolScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeCreateStyles = (c: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
   },
   flex: {
     flex: 1,
@@ -294,22 +296,22 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.lg,
   },
   label: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.md,
     fontWeight: '600',
     marginBottom: theme.spacing.sm,
   },
   input: {
-    backgroundColor: theme.colors.card,
+    backgroundColor: c.card,
     borderRadius: theme.borderRadius.md,
     padding: theme.spacing.md,
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.lg,
     borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderColor: c.border,
   },
   peptideCard: {
-    backgroundColor: theme.colors.card,
+    backgroundColor: c.card,
     borderRadius: theme.borderRadius.md,
     padding: theme.spacing.md,
     marginBottom: theme.spacing.md,
@@ -321,7 +323,7 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.md,
   },
   peptideName: {
-    color: theme.colors.accent,
+    color: c.accent,
     fontSize: theme.fontSize.lg,
     fontWeight: '600',
   },
@@ -329,15 +331,15 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.md,
   },
   fieldLabel: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.sm,
     marginBottom: theme.spacing.xs,
   },
   fieldInput: {
-    backgroundColor: theme.colors.cardElevated,
+    backgroundColor: c.cardElevated,
     borderRadius: theme.borderRadius.sm,
     padding: theme.spacing.sm,
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.md,
   },
   scheduleOptions: {
@@ -348,49 +350,49 @@ const styles = StyleSheet.create({
   scheduleOption: {
     paddingHorizontal: theme.spacing.sm,
     paddingVertical: theme.spacing.xs,
-    backgroundColor: theme.colors.cardElevated,
+    backgroundColor: c.cardElevated,
     borderRadius: theme.borderRadius.sm,
   },
   scheduleOptionActive: {
-    backgroundColor: theme.colors.accent,
+    backgroundColor: c.accent,
   },
   scheduleOptionText: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.sm,
   },
   scheduleOptionTextActive: {
-    color: theme.colors.background,
+    color: c.background,
     fontWeight: '600',
   },
   addButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.card,
+    backgroundColor: c.card,
     borderRadius: theme.borderRadius.md,
     padding: theme.spacing.md,
     borderWidth: 1,
-    borderColor: theme.colors.accent,
+    borderColor: c.accent,
     borderStyle: 'dashed',
     gap: theme.spacing.sm,
   },
   addButtonText: {
-    color: theme.colors.accent,
+    color: c.accent,
     fontSize: theme.fontSize.md,
     fontWeight: '600',
   },
   selectorContainer: {
-    backgroundColor: theme.colors.card,
+    backgroundColor: c.card,
     borderRadius: theme.borderRadius.md,
     marginTop: theme.spacing.sm,
     overflow: 'hidden',
   },
   searchInput: {
     padding: theme.spacing.md,
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.md,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
+    borderBottomColor: c.border,
   },
   selectorList: {
     maxHeight: 200,
@@ -398,24 +400,24 @@ const styles = StyleSheet.create({
   selectorItem: {
     padding: theme.spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
+    borderBottomColor: c.border,
   },
   selectorItemName: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.md,
   },
   selectorItemDose: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.sm,
     marginTop: 2,
   },
   footer: {
     padding: theme.spacing.md,
     borderTopWidth: 1,
-    borderTopColor: theme.colors.border,
+    borderTopColor: c.border,
   },
   saveButton: {
-    backgroundColor: theme.colors.accent,
+    backgroundColor: c.accent,
     borderRadius: theme.borderRadius.md,
     padding: theme.spacing.md,
     alignItems: 'center',
@@ -424,7 +426,7 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   saveButtonText: {
-    color: theme.colors.background,
+    color: c.background,
     fontSize: theme.fontSize.lg,
     fontWeight: '600',
   },

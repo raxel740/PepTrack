@@ -1,0 +1,131 @@
+{
+  "summary": "Iteration 20 - Light Theme Text Contrast Fix Testing. Backend: 20/20 tests PASSED. Frontend: Theme toggle works, but SIGNIFICANT TEXT CONTRAST ISSUES remain in Light Mode across multiple screens.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "Calculator (Light Mode)",
+        "issues": [
+          "Step titles 'Reconstitution' and 'Dosage' appear as very light gray on light background - low contrast",
+          "Input labels 'Custom Concentration', 'Desired Dose', 'Syringe Size' have low contrast",
+          "'Tap to choose...' placeholder text barely visible"
+        ],
+        "priority": "HIGH"
+      },
+      {
+        "screen": "Profile (Light Mode)",
+        "issues": [
+          "Row labels: 'Share Protocols', 'Leaderboard', 'Allow Motivation', 'Side Effects', 'Blood Work', 'Injection Sites', 'Progress Photos', 'Insights', 'Stacking Presets', 'Peptide Safety Finder', 'Settings' - all appear very light gray (nearly invisible)",
+          "Description texts barely visible on white background"
+        ],
+        "priority": "HIGH"
+      },
+      {
+        "screen": "Inventory (Light Mode)",
+        "issues": [
+          "'No Vials' text and 'Add your peptide vials...' description have low contrast",
+          "'Stacks' and 'Costs' tab labels are light gray"
+        ],
+        "priority": "MEDIUM"
+      },
+      {
+        "screen": "Social (Light Mode)",
+        "issues": [
+          "'No Friends Yet' title is very light - low contrast",
+          "'Connect with others...' description barely visible"
+        ],
+        "priority": "MEDIUM"
+      },
+      {
+        "screen": "Protocol (Light Mode)",
+        "issues": [
+          "'BPC-157 Protocol' title is very light",
+          "'1 compounds', 'BPC-157', '250 mcg — daily' text has low contrast"
+        ],
+        "priority": "MEDIUM"
+      },
+      {
+        "screen": "Settings (Light Mode)",
+        "issues": [
+          "CALCULATOR section: 'Default Syringe' and 'Unit Preference' labels have low contrast",
+          "Some description texts are barely visible"
+        ],
+        "priority": "MEDIUM"
+      }
+    ]
+  },
+  "test_results": {
+    "backend_api": {
+      "status": "PASS",
+      "tests_passed": "20/20",
+      "endpoints_verified": [
+        "GET /api/health - 200 OK",
+        "GET /api/ - 200 OK",
+        "POST /api/auth/login - 200 OK",
+        "GET /api/auth/me - 200 OK",
+        "GET /api/peptides - 200 OK (42 peptides)",
+        "GET /api/protocols - 200 OK",
+        "GET /api/stacks - 200 OK"
+      ]
+    },
+    "login": "PASS - testuser@test.com / password123 works",
+    "calculator_tab_dark": "PASS - Compound selector, reconstitution, dosage sections render correctly",
+    "theme_toggle": "PASS - Can switch between Dark and Light mode in Settings",
+    "compound_modal_opens": "PASS - Modal opens showing peptide list with search and filters",
+    "x_button_close": "INCONCLUSIVE - X button visible but Playwright automation cannot click it (may be React Native Web rendering issue)",
+    "light_mode_overall": "FAIL - Significant text contrast issues across multiple screens"
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_api.py",
+    "/app/test_reports/pytest/pytest_iter20.xml"
+  ],
+  "action_items": [
+    "CRITICAL: Fix light mode text contrast - textMuted/textSecondary tokens (#9A9AAE on #F4F4F7) don't meet WCAG contrast requirements",
+    "Update lightColors.textMuted from #9A9AAE to darker value (e.g., #666680)",
+    "Update lightColors.textSecondary from #6A6A7E to darker value",
+    "Review all screens using c.textMuted and c.textSecondary in light mode",
+    "Add data-testid to X close button in compound selector modal for better testability",
+    "Verify X button works via manual testing on actual device/browser"
+  ],
+  "critical_code_review_comments": [
+    "lightColors.textMuted = '#9A9AAE' has insufficient contrast (4.0:1 ratio vs recommended 4.5:1 for normal text)",
+    "lightColors.textDim = '#C0C0CE' is essentially invisible on light backgrounds",
+    "Many components use c.textMuted for labels that should use c.text or c.textPrimary for better readability",
+    "Consider using c.text (#1A1A2E) for primary labels and c.textSecondary only for truly secondary information"
+  ],
+  "updated_files": [],
+  "success_rate": {
+    "backend": "100% (20/20 tests passed)",
+    "frontend": "50% - Dark mode works perfectly, Light mode has significant contrast issues"
+  },
+  "test_credentials": {
+    "email": "testuser@test.com",
+    "password": "password123"
+  },
+  "seed_data_creation": "",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Iteration 20 tested the light theme text contrast fix. Dark mode works correctly. Light mode still has significant text contrast issues - the textMuted (#9A9AAE) and textDim (#C0C0CE) tokens are too light against the light background (#F4F4F7). Key affected screens: Calculator, Profile, Inventory, Social, Protocol, Settings. The X button on compound selector modal is visible but couldn't be automated - needs manual verification.",
+  "mocked_api_note": "Apple In-App Purchases simulated on web, AI Insights falls back to rule-based (LLM key low balance)",
+  "rca_of_issue": {
+    "problem": "Light theme text contrast issues persist despite the makeStyles conversion",
+    "root_cause": "The lightColors tokens defined in theme.ts have insufficient contrast ratios: textMuted (#9A9AAE on #F4F4F7 = ~2.7:1) and textDim (#C0C0CE on #F4F4F7 = ~1.5:1). WCAG AA requires 4.5:1 for normal text.",
+    "affected_files": [
+      "/app/frontend/src/utils/theme.ts - lightColors definition",
+      "All 28+ files using c.textMuted, c.textSecondary, c.textDim"
+    ],
+    "reproduction_steps": [
+      "1. Login with testuser@test.com / password123",
+      "2. Navigate to Profile -> Settings",
+      "3. Scroll to APPEARANCE and click 'Light'",
+      "4. Navigate to Calculator, Profile, Inventory tabs",
+      "5. Observe that secondary text labels are barely visible"
+    ],
+    "mitigation": "Update lightColors in theme.ts: textMuted should be ~#606075, textSecondary should be ~#505065, textDim should be ~#808090 to meet WCAG contrast requirements"
+  }
+}

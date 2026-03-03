@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useMemo } from 'react';
 import {
   View,
   Text,
@@ -26,6 +27,7 @@ interface FriendItem {
 export default function FriendsListScreen() {
   const router = useRouter();
   const t = useTheme();
+  const styles = useMemo(() => makeFriendsListStyles(t.colors), [t]);
   const params = useLocalSearchParams<{ userId: string; userName: string }>();
   const { user } = useAuthStore();
   const [friends, setFriends] = useState<FriendItem[]>([]);
@@ -149,10 +151,10 @@ export default function FriendsListScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeFriendsListStyles = (c: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
   },
   headerBar: {
     flexDirection: 'row',
@@ -161,7 +163,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
+    borderBottomColor: c.border,
   },
   backBtn: {
     width: 40,
@@ -170,7 +172,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   headerTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.xl,
     fontWeight: '600',
   },
@@ -186,7 +188,7 @@ const styles = StyleSheet.create({
     padding: theme.spacing.md,
   },
   countText: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.sm,
     marginBottom: theme.spacing.md,
   },
@@ -197,13 +199,13 @@ const styles = StyleSheet.create({
     padding: theme.spacing.xl,
   },
   privateTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.xl,
     fontWeight: '600',
     marginTop: theme.spacing.md,
   },
   privateSubtext: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.md,
     textAlign: 'center',
     marginTop: theme.spacing.sm,
@@ -213,14 +215,14 @@ const styles = StyleSheet.create({
     paddingVertical: theme.spacing.xxl,
   },
   emptyText: {
-    color: theme.colors.textMuted,
+    color: c.textMuted,
     fontSize: theme.fontSize.lg,
     marginTop: theme.spacing.md,
   },
   addFriendsBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: theme.colors.accent,
+    backgroundColor: c.accent,
     paddingHorizontal: theme.spacing.lg,
     paddingVertical: theme.spacing.sm + 2,
     borderRadius: theme.borderRadius.md,
@@ -228,14 +230,14 @@ const styles = StyleSheet.create({
     gap: theme.spacing.sm,
   },
   addFriendsBtnText: {
-    color: theme.colors.background,
+    color: c.background,
     fontSize: theme.fontSize.md,
     fontWeight: '600',
   },
   friendCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: theme.colors.card,
+    backgroundColor: c.card,
     borderRadius: theme.borderRadius.md,
     padding: theme.spacing.md,
     marginBottom: theme.spacing.sm,
@@ -244,7 +246,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: theme.colors.accent,
+    backgroundColor: c.accent,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -255,7 +257,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
   },
   friendAvatarText: {
-    color: theme.colors.background,
+    color: c.background,
     fontSize: 18,
     fontWeight: 'bold',
   },
@@ -264,7 +266,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   friendName: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.lg,
     fontWeight: '600',
   },
@@ -275,7 +277,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   streakText: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.sm,
   },
 });

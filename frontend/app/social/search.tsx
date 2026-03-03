@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useMemo } from 'react';
 import {
   View,
   Text,
@@ -24,6 +25,7 @@ interface UserResult {
 
 export default function SearchFriendsScreen() {
   const t = useTheme();
+  const styles = useMemo(() => makeSearchStyles(t.colors), [t]);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<UserResult[]>([]);
   const [searching, setSearching] = useState(false);
@@ -135,10 +137,10 @@ export default function SearchFriendsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeSearchStyles = (c: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
   },
   flex: {
     flex: 1,
@@ -152,7 +154,7 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: theme.colors.card,
+    backgroundColor: c.card,
     borderRadius: theme.borderRadius.md,
     paddingHorizontal: theme.spacing.md,
     gap: theme.spacing.sm,
@@ -160,17 +162,17 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     paddingVertical: theme.spacing.md,
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.md,
   },
   searchButton: {
-    backgroundColor: theme.colors.accent,
+    backgroundColor: c.accent,
     borderRadius: theme.borderRadius.md,
     paddingHorizontal: theme.spacing.md,
     justifyContent: 'center',
   },
   searchButtonText: {
-    color: theme.colors.background,
+    color: c.background,
     fontSize: theme.fontSize.md,
     fontWeight: '600',
   },
@@ -181,7 +183,7 @@ const styles = StyleSheet.create({
   userCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: theme.colors.card,
+    backgroundColor: c.card,
     borderRadius: theme.borderRadius.md,
     padding: theme.spacing.md,
     marginBottom: theme.spacing.sm,
@@ -190,23 +192,23 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: theme.colors.accent,
+    backgroundColor: c.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarText: {
-    color: theme.colors.background,
+    color: c.background,
     fontSize: theme.fontSize.lg,
     fontWeight: 'bold',
   },
   userName: {
     flex: 1,
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.lg,
     marginLeft: theme.spacing.md,
   },
   addButton: {
-    backgroundColor: theme.colors.accent,
+    backgroundColor: c.accent,
     borderRadius: theme.borderRadius.md,
     padding: theme.spacing.sm,
     width: 40,
@@ -221,12 +223,12 @@ const styles = StyleSheet.create({
     padding: theme.spacing.xl,
   },
   emptyText: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.lg,
     marginTop: theme.spacing.md,
   },
   emptySubtext: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.md,
     marginTop: theme.spacing.xs,
     textAlign: 'center',

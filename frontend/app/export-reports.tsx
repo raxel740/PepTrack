@@ -1,4 +1,5 @@
 import React, { useState, useCallback } from 'react';
+import { useMemo } from 'react';
 import {
   View,
   Text,
@@ -31,6 +32,7 @@ type DateRange = '7d' | '30d' | '90d' | 'all';
 export default function ExportReportsScreen() {
   const router = useRouter();
   const t = useTheme();
+  const styles = useMemo(() => makeExportReportsStyles(t.colors), [t]);
   const [loading, setLoading] = useState(false);
   const [selectedFormat, setSelectedFormat] = useState<ExportFormat>('summary');
   const [selectedRange, setSelectedRange] = useState<DateRange>('30d');
@@ -330,10 +332,10 @@ ${new Date().toLocaleString()}
   );
 }
 
-const styles = StyleSheet.create({
+const makeExportReportsStyles = (c: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
   },
   header: {
     flexDirection: 'row',
@@ -342,13 +344,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
+    borderBottomColor: c.border,
   },
   backButton: {
     padding: theme.spacing.xs,
   },
   headerTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.lg,
     fontWeight: 'bold',
   },
@@ -365,7 +367,7 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.xl,
   },
   sectionTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.md,
     fontWeight: '600',
     marginBottom: theme.spacing.md,
@@ -374,41 +376,41 @@ const styles = StyleSheet.create({
     gap: theme.spacing.sm,
   },
   optionCard: {
-    backgroundColor: theme.colors.card,
+    backgroundColor: c.card,
     borderRadius: theme.borderRadius.lg,
     padding: theme.spacing.md,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     flexDirection: 'row',
     alignItems: 'center',
     gap: theme.spacing.md,
   },
   optionCardSelected: {
-    borderColor: theme.colors.accent,
-    backgroundColor: theme.colors.accentGlow,
+    borderColor: c.accent,
+    backgroundColor: c.accentGlow,
   },
   optionIcon: {
     width: 48,
     height: 48,
     borderRadius: theme.borderRadius.md,
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     alignItems: 'center',
     justifyContent: 'center',
   },
   optionIconSelected: {
-    backgroundColor: theme.colors.accent,
+    backgroundColor: c.accent,
   },
   optionLabel: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.md,
     fontWeight: '600',
     flex: 1,
   },
   optionLabelSelected: {
-    color: theme.colors.accent,
+    color: c.accent,
   },
   optionDesc: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.xs,
     position: 'absolute',
     bottom: theme.spacing.md,
@@ -422,25 +424,25 @@ const styles = StyleSheet.create({
   rangeButton: {
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.sm,
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderRadius: theme.borderRadius.full,
     borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderColor: c.border,
   },
   rangeButtonSelected: {
-    backgroundColor: theme.colors.accentGlow,
-    borderColor: theme.colors.accent,
+    backgroundColor: c.accentGlow,
+    borderColor: c.accent,
   },
   rangeButtonText: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.sm,
     fontWeight: '500',
   },
   rangeButtonTextSelected: {
-    color: theme.colors.accent,
+    color: c.accent,
   },
   previewCard: {
-    backgroundColor: theme.colors.card,
+    backgroundColor: c.card,
     borderRadius: theme.borderRadius.lg,
     padding: theme.spacing.md,
     flexDirection: 'row',
@@ -452,17 +454,17 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   previewTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.md,
     fontWeight: '600',
   },
   previewText: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.sm,
     marginTop: 2,
   },
   exportButton: {
-    backgroundColor: theme.colors.accent,
+    backgroundColor: c.accent,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -475,17 +477,17 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   exportButtonText: {
-    color: theme.colors.background,
+    color: c.background,
     fontSize: theme.fontSize.md,
     fontWeight: '600',
   },
   additionalSection: {
-    backgroundColor: theme.colors.card,
+    backgroundColor: c.card,
     borderRadius: theme.borderRadius.lg,
     overflow: 'hidden',
   },
   additionalTitle: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.sm,
     fontWeight: '500',
     padding: theme.spacing.md,
@@ -496,14 +498,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: theme.spacing.md,
     borderTopWidth: 1,
-    borderTopColor: theme.colors.divider,
+    borderTopColor: c.divider,
     gap: theme.spacing.md,
   },
   additionalIcon: {
     width: 36,
     height: 36,
     borderRadius: theme.borderRadius.md,
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -511,12 +513,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   additionalLabel: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.md,
     fontWeight: '500',
   },
   additionalDesc: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.xs,
     marginTop: 2,
   },

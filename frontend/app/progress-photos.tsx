@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useMemo } from 'react';
 import {
   View,
   Text,
@@ -30,6 +31,7 @@ interface Photo {
 export default function ProgressPhotosScreen() {
   const router = useRouter();
   const t = useTheme();
+  const styles = useMemo(() => makeProgressPhotosStyles(t.colors), [t]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [photos, setPhotos] = useState<Photo[]>([]);
@@ -169,10 +171,10 @@ export default function ProgressPhotosScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeProgressPhotosStyles = (c: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
   },
   header: {
     flexDirection: 'row',
@@ -181,13 +183,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
+    borderBottomColor: c.border,
   },
   backButton: {
     padding: 4,
   },
   headerTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 18,
     fontWeight: 'bold',
   },
@@ -202,9 +204,9 @@ const styles = StyleSheet.create({
   },
   statsCard: {
     flexDirection: 'row',
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     borderRadius: 12,
     padding: 20,
     marginBottom: 24,
@@ -214,31 +216,31 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   statValue: {
-    color: theme.colors.accent,
+    color: c.accent,
     fontSize: 28,
     fontWeight: 'bold',
   },
   statLabel: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 12,
     marginTop: 4,
   },
   statDivider: {
     width: 1,
-    backgroundColor: theme.colors.divider,
+    backgroundColor: c.divider,
   },
   emptyState: {
     alignItems: 'center',
     paddingVertical: 60,
   },
   emptyTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 18,
     fontWeight: '600',
     marginTop: 16,
   },
   emptySubtitle: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 14,
     marginTop: 8,
     textAlign: 'center',
@@ -248,7 +250,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   monthTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 14,
     fontWeight: '600',
     marginBottom: 12,
@@ -263,7 +265,7 @@ const styles = StyleSheet.create({
     height: PHOTO_SIZE,
     borderRadius: 12,
     overflow: 'hidden',
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
   },
   photo: {
     width: '100%',
@@ -279,7 +281,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
   },
   photoDate: {
-    color: '#fff',
+    color: c.text,
     fontSize: 10,
   },
   modalOverlay: {
@@ -313,17 +315,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalPeptide: {
-    color: '#fff',
+    color: c.text,
     fontSize: 20,
     fontWeight: 'bold',
   },
   modalDose: {
-    color: theme.colors.accent,
+    color: c.accent,
     fontSize: 16,
     marginTop: 4,
   },
   modalDate: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 14,
     marginTop: 8,
   },

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useMemo } from 'react';
 import {
   View,
   Text,
@@ -42,6 +43,7 @@ interface Peptide {
 export default function StackingPresetsScreen() {
   const router = useRouter();
   const t = useTheme();
+  const styles = useMemo(() => makeStackingPresetsStyles(t.colors), [t]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [stacks, setStacks] = useState<Stack[]>([]);
@@ -280,6 +282,7 @@ function CreateStackModal({
   onSaved: () => void;
 }) {
   const t = useTheme();
+  const styles = useMemo(() => makeStackingPresetsStyles(t.colors), [t]);
   const [name, setName] = useState(editingStack?.name || '');
   const [description, setDescription] = useState(editingStack?.description || '');
   const [compounds, setCompounds] = useState<Compound[]>(
@@ -518,10 +521,10 @@ function CreateStackModal({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStackingPresetsStyles = (c: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
   },
   center: {
     flex: 1,
@@ -535,13 +538,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
+    borderBottomColor: c.border,
   },
   backButton: {
     padding: 4,
   },
   headerTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 18,
     fontWeight: 'bold',
   },
@@ -558,9 +561,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 12,
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     padding: 16,
     marginBottom: 20,
     borderRadius: 12,
@@ -569,13 +572,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   infoTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 14,
     fontWeight: '600',
     marginBottom: 4,
   },
   infoText: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 12,
     lineHeight: 18,
   },
@@ -584,13 +587,13 @@ const styles = StyleSheet.create({
     paddingVertical: 48,
   },
   emptyTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 18,
     fontWeight: '600',
     marginTop: 16,
   },
   emptySubtitle: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 14,
     marginTop: 8,
     textAlign: 'center',
@@ -600,21 +603,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: theme.colors.accent,
+    backgroundColor: c.accent,
     paddingHorizontal: 20,
     paddingVertical: 12,
     marginTop: 24,
     borderRadius: 12,
   },
   createButtonText: {
-    color: theme.colors.background,
+    color: c.background,
     fontSize: 14,
     fontWeight: '600',
   },
   stackCard: {
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     borderRadius: 12,
     marginBottom: 12,
     overflow: 'hidden',
@@ -622,7 +625,7 @@ const styles = StyleSheet.create({
   stackHeader: {
     padding: 16,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.divider,
+    borderBottomColor: c.divider,
   },
   stackTitleRow: {
     flexDirection: 'row',
@@ -630,7 +633,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   stackName: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 16,
     fontWeight: '600',
   },
@@ -642,7 +645,7 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   stackDescription: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 12,
     marginTop: 6,
   },
@@ -664,12 +667,12 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   compoundName: {
-    color: theme.colors.accent,
+    color: c.accent,
     fontSize: 12,
     fontWeight: '600',
   },
   compoundDose: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 11,
   },
   applyButton: {
@@ -677,11 +680,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: theme.colors.accent,
+    backgroundColor: c.accent,
     paddingVertical: 12,
   },
   applyButtonText: {
-    color: theme.colors.background,
+    color: c.background,
     fontSize: 13,
     fontWeight: '600',
   },
@@ -692,7 +695,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalContainer: {
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
     borderTopLeftRadius: 4,
     borderTopRightRadius: 4,
     maxHeight: '90%',
@@ -704,19 +707,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 16,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
+    borderBottomColor: c.border,
   },
   modalCancel: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 14,
   },
   modalTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 16,
     fontWeight: '600',
   },
   modalSave: {
-    color: theme.colors.accent,
+    color: c.accent,
     fontSize: 14,
     fontWeight: '600',
   },
@@ -728,19 +731,19 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   formLabel: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 10,
     fontWeight: '700',
     letterSpacing: 1.5,
     marginBottom: 8,
   },
   formInput: {
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     borderRadius: 12,
     padding: 12,
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 14,
   },
   textArea: {
@@ -748,9 +751,9 @@ const styles = StyleSheet.create({
     textAlignVertical: 'top',
   },
   compoundCard: {
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     borderRadius: 12,
     padding: 12,
     marginBottom: 8,
@@ -762,7 +765,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   compoundCardName: {
-    color: theme.colors.accent,
+    color: c.accent,
     fontSize: 13,
     fontWeight: '600',
   },
@@ -777,7 +780,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   miniLabel: {
-    color: theme.colors.textMuted,
+    color: c.textMuted,
     fontSize: 9,
     fontWeight: '600',
     letterSpacing: 0.5,
@@ -786,10 +789,10 @@ const styles = StyleSheet.create({
   miniInput: {
     backgroundColor: 'rgba(0,0,0,0.3)',
     borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderColor: c.border,
     borderRadius: 12,
     padding: 8,
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 13,
   },
   unitButtons: {
@@ -800,22 +803,22 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 8,
     alignItems: 'center',
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     borderRadius: 12,
   },
   unitButtonActive: {
-    backgroundColor: theme.colors.accent,
-    borderColor: theme.colors.accent,
+    backgroundColor: c.accent,
+    borderColor: c.accent,
   },
   unitButtonText: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 11,
     fontWeight: '600',
   },
   unitButtonTextActive: {
-    color: theme.colors.background,
+    color: c.background,
   },
   addCompoundButton: {
     flexDirection: 'row',
@@ -829,7 +832,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   addCompoundText: {
-    color: theme.colors.accent,
+    color: c.accent,
     fontSize: 13,
     fontWeight: '500',
   },
@@ -844,7 +847,7 @@ const styles = StyleSheet.create({
   },
   pickerContainer: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
     marginTop: 60,
   },
   pickerHeader: {
@@ -853,10 +856,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 16,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
+    borderBottomColor: c.border,
   },
   pickerTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 16,
     fontWeight: '600',
   },
@@ -864,17 +867,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     margin: 12,
     paddingHorizontal: 12,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     borderRadius: 12,
   },
   searchInput: {
     flex: 1,
     padding: 10,
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 14,
   },
   pickerList: {
@@ -883,14 +886,14 @@ const styles = StyleSheet.create({
   pickerItem: {
     padding: 14,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.divider,
+    borderBottomColor: c.divider,
   },
   pickerItemName: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 14,
   },
   pickerItemCategory: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 11,
     marginTop: 2,
   },

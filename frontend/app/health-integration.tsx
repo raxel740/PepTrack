@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useMemo } from 'react';
 import {
   View,
   Text,
@@ -36,6 +37,7 @@ const HOURS = Array.from({ length: 24 }, (_, i) => i);
 export default function HealthIntegrationScreen() {
   const router = useRouter();
   const t = useTheme();
+  const styles = useMemo(() => makeHealthIntegrationStyles(t.colors), [t]);
   const [loading, setLoading] = useState(true);
   
   // Health state
@@ -378,10 +380,10 @@ export default function HealthIntegrationScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeHealthIntegrationStyles = (c: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
   },
   center: {
     flex: 1,
@@ -395,13 +397,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
+    borderBottomColor: c.border,
   },
   backButton: {
     padding: 4,
   },
   headerTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 18,
     fontWeight: 'bold',
   },
@@ -424,19 +426,19 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   sectionTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 16,
     fontWeight: '600',
   },
   card: {
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     borderRadius: 4,
     padding: 16,
   },
   cardDescription: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 13,
     lineHeight: 20,
     marginBottom: 16,
@@ -451,7 +453,7 @@ const styles = StyleSheet.create({
   },
   webNoticeText: {
     flex: 1,
-    color: theme.colors.warning,
+    color: c.warning,
     fontSize: 12,
     lineHeight: 18,
   },
@@ -467,7 +469,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   connectedText: {
-    color: theme.colors.success,
+    color: c.success,
     fontSize: 12,
     fontWeight: '600',
   },
@@ -484,12 +486,12 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   healthStatValue: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 18,
     fontWeight: 'bold',
   },
   healthStatLabel: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 11,
   },
   connectBtn: {
@@ -497,7 +499,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: theme.colors.accent,
+    backgroundColor: c.accent,
     paddingVertical: 12,
     borderRadius: 4,
   },
@@ -505,7 +507,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   connectBtnText: {
-    color: theme.colors.background,
+    color: c.background,
     fontSize: 14,
     fontWeight: '600',
   },
@@ -513,11 +515,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 12,
     borderWidth: 1,
-    borderColor: theme.colors.error,
+    borderColor: c.error,
     borderRadius: 4,
   },
   disconnectBtnText: {
-    color: theme.colors.error,
+    color: c.error,
     fontSize: 14,
   },
   settingRow: {
@@ -526,12 +528,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   settingLabel: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 14,
   },
   divider: {
     height: 1,
-    backgroundColor: theme.colors.divider,
+    backgroundColor: c.divider,
     marginVertical: 16,
   },
   pickerRow: {
@@ -541,7 +543,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   pickerLabel: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 13,
   },
   pickerValue: {
@@ -550,7 +552,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   pickerValueText: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 14,
   },
   optionsList: {
@@ -571,17 +573,17 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 12,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.divider,
+    borderBottomColor: c.divider,
   },
   optionItemActive: {
-    backgroundColor: theme.colors.accentGlow,
+    backgroundColor: c.accentGlow,
   },
   optionText: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 13,
   },
   optionTextActive: {
-    color: theme.colors.accent,
+    color: c.accent,
     fontWeight: '600',
   },
   testBtn: {
@@ -591,11 +593,11 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 12,
     borderWidth: 1,
-    borderColor: theme.colors.accent,
+    borderColor: c.accent,
     borderRadius: 4,
   },
   testBtnText: {
-    color: theme.colors.accent,
+    color: c.accent,
     fontSize: 13,
     fontWeight: '500',
   },
@@ -603,13 +605,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 10,
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     padding: 14,
     borderRadius: 4,
   },
   infoText: {
     flex: 1,
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 12,
     lineHeight: 18,
   },

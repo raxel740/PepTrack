@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useMemo } from 'react';
 import {
   View,
   Text,
@@ -18,6 +19,7 @@ type LeaderboardType = 'streak' | 'adherence';
 
 export default function LeaderboardScreen() {
   const t = useTheme();
+  const styles = useMemo(() => makeLeaderboardStyles(t.colors), [t]);
   const [selectedType, setSelectedType] = useState<LeaderboardType>('streak');
   const [streakLeaderboard, setStreakLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [adherenceLeaderboard, setAdherenceLeaderboard] = useState<LeaderboardEntry[]>([]);
@@ -165,21 +167,21 @@ export default function LeaderboardScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeLeaderboardStyles = (c: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
   },
   loadingContainer: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
     justifyContent: 'center',
     alignItems: 'center',
   },
   toggleContainer: {
     flexDirection: 'row',
     margin: theme.spacing.md,
-    backgroundColor: theme.colors.card,
+    backgroundColor: c.card,
     borderRadius: theme.borderRadius.md,
     padding: 4,
   },
@@ -193,15 +195,15 @@ const styles = StyleSheet.create({
     gap: theme.spacing.xs,
   },
   toggleButtonActive: {
-    backgroundColor: theme.colors.accent,
+    backgroundColor: c.accent,
   },
   toggleText: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.md,
     fontWeight: '600',
   },
   toggleTextActive: {
-    color: theme.colors.background,
+    color: c.background,
   },
   scroll: {
     flex: 1,
@@ -213,25 +215,25 @@ const styles = StyleSheet.create({
   entryCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: theme.colors.card,
+    backgroundColor: c.card,
     borderRadius: theme.borderRadius.md,
     padding: theme.spacing.md,
     marginBottom: theme.spacing.sm,
   },
   currentUserCard: {
     borderWidth: 1,
-    borderColor: theme.colors.accent,
+    borderColor: c.accent,
   },
   rankBadge: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: theme.colors.cardElevated,
+    backgroundColor: c.cardElevated,
     alignItems: 'center',
     justifyContent: 'center',
   },
   rankText: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.sm,
     fontWeight: 'bold',
   },
@@ -239,13 +241,13 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: theme.colors.accent,
+    backgroundColor: c.accent,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: theme.spacing.md,
   },
   avatarText: {
-    color: theme.colors.background,
+    color: c.background,
     fontSize: theme.fontSize.md,
     fontWeight: 'bold',
   },
@@ -254,12 +256,12 @@ const styles = StyleSheet.create({
     marginLeft: theme.spacing.md,
   },
   userName: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.md,
     fontWeight: '600',
   },
   currentUserText: {
-    color: theme.colors.accent,
+    color: c.accent,
   },
   valueContainer: {
     flexDirection: 'row',
@@ -267,7 +269,7 @@ const styles = StyleSheet.create({
     gap: theme.spacing.xs,
   },
   valueText: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.lg,
     fontWeight: 'bold',
   },
@@ -277,12 +279,12 @@ const styles = StyleSheet.create({
     paddingVertical: theme.spacing.xxl,
   },
   emptyText: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.lg,
     marginTop: theme.spacing.md,
   },
   emptySubtext: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.md,
     marginTop: theme.spacing.xs,
     textAlign: 'center',

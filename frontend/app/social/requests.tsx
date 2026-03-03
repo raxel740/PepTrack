@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useMemo } from 'react';
 import {
   View,
   Text,
@@ -17,6 +18,7 @@ import { FriendRequest } from '../../src/types';
 
 export default function FriendRequestsScreen() {
   const t = useTheme();
+  const styles = useMemo(() => makeRequestsStyles(t.colors), [t]);
   const [requests, setRequests] = useState<FriendRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -133,14 +135,14 @@ export default function FriendRequestsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeRequestsStyles = (c: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
   },
   loadingContainer: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -150,7 +152,7 @@ const styles = StyleSheet.create({
   requestCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: theme.colors.card,
+    backgroundColor: c.card,
     borderRadius: theme.borderRadius.md,
     padding: theme.spacing.md,
     marginBottom: theme.spacing.sm,
@@ -159,12 +161,12 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: theme.colors.accent,
+    backgroundColor: c.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarText: {
-    color: theme.colors.background,
+    color: c.background,
     fontSize: theme.fontSize.lg,
     fontWeight: 'bold',
   },
@@ -173,12 +175,12 @@ const styles = StyleSheet.create({
     marginLeft: theme.spacing.md,
   },
   userName: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.lg,
     fontWeight: '600',
   },
   requestText: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.sm,
   },
   actions: {
@@ -193,10 +195,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   acceptButton: {
-    backgroundColor: theme.colors.success,
+    backgroundColor: c.success,
   },
   declineButton: {
-    backgroundColor: theme.colors.cardElevated,
+    backgroundColor: c.cardElevated,
   },
   emptyState: {
     flex: 1,
@@ -205,12 +207,12 @@ const styles = StyleSheet.create({
     padding: theme.spacing.xl,
   },
   emptyText: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.lg,
     marginTop: theme.spacing.md,
   },
   emptySubtext: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.md,
     marginTop: theme.spacing.xs,
   },

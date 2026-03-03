@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useMemo } from 'react';
 import {
   View,
   Text,
@@ -149,6 +150,7 @@ function formatLabel(date: string, total: number): string {
 
 export default function AnalyticsScreen() {
   const t = useTheme();
+  const styles = useMemo(() => makeAnalyticsStyles(t.colors), [t]);
   const { user } = useAuthStore();
   const [period, setPeriod] = useState<Period>('7d');
   const [dailyData, setDailyData] = useState<DayData[]>([]);
@@ -596,7 +598,7 @@ export default function AnalyticsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeAnalyticsStyles = (c: any) => StyleSheet.create({
   container: { flex: 1 },
   header: {
     flexDirection: 'row',
@@ -606,7 +608,7 @@ const styles = StyleSheet.create({
     paddingVertical: theme.spacing.sm,
   },
   title: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.xxl,
     fontWeight: '700',
   },
@@ -621,7 +623,7 @@ const styles = StyleSheet.create({
   scrollContent: { padding: theme.spacing.md, paddingBottom: 40 },
   periodRow: {
     flexDirection: 'row',
-    backgroundColor: theme.colors.card,
+    backgroundColor: c.card,
     borderRadius: theme.borderRadius.lg,
     padding: 4,
     marginBottom: theme.spacing.md,
@@ -633,12 +635,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   periodText: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.sm,
     fontWeight: '600',
   },
   customRange: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.xs,
     textAlign: 'center',
     marginBottom: theme.spacing.sm,
@@ -650,34 +652,34 @@ const styles = StyleSheet.create({
   },
   statCard: {
     flex: 1,
-    backgroundColor: theme.colors.card,
+    backgroundColor: c.card,
     borderRadius: theme.borderRadius.md,
     padding: theme.spacing.md,
     borderLeftWidth: 3,
   },
   statValue: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.xxl,
     fontWeight: '700',
   },
   statLabel: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.xs,
     marginTop: 2,
   },
   chartCard: {
-    backgroundColor: theme.colors.card,
+    backgroundColor: c.card,
     borderRadius: theme.borderRadius.lg,
     padding: theme.spacing.md,
     marginBottom: theme.spacing.md,
   },
   chartTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.lg,
     fontWeight: '600',
   },
   chartSubtitle: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.xs,
     marginTop: 2,
   },
@@ -686,12 +688,12 @@ const styles = StyleSheet.create({
     paddingVertical: 40,
   },
   emptyText: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.md,
     marginTop: 12,
   },
   emptySubtext: {
-    color: theme.colors.textMuted,
+    color: c.textMuted,
     fontSize: theme.fontSize.sm,
     marginTop: 4,
   },
@@ -709,13 +711,13 @@ const styles = StyleSheet.create({
     minHeight: 4,
   },
   dowLabel: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 10,
     marginTop: 6,
     fontWeight: '600',
   },
   dowAvg: {
-    color: theme.colors.textMuted,
+    color: c.textMuted,
     fontSize: 9,
     marginTop: 2,
   },
@@ -730,26 +732,26 @@ const styles = StyleSheet.create({
     width: 110,
   },
   peptideRank: {
-    color: theme.colors.textMuted,
+    color: c.textMuted,
     fontSize: theme.fontSize.xs,
     width: 24,
   },
   peptideName: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.sm,
     flex: 1,
   },
   peptideBarWrap: {
     flex: 1,
     height: 8,
-    backgroundColor: theme.colors.cardElevated,
+    backgroundColor: c.cardElevated,
     borderRadius: 14,
     marginHorizontal: 8,
     overflow: 'hidden',
   },
   peptideBar: { height: '100%', borderRadius: 4 },
   peptideCount: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.sm,
     width: 32,
     textAlign: 'right',
@@ -757,18 +759,18 @@ const styles = StyleSheet.create({
   shareCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: theme.colors.card,
+    backgroundColor: c.card,
     borderRadius: theme.borderRadius.lg,
     padding: theme.spacing.md,
     borderWidth: 1,
   },
   shareTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.md,
     fontWeight: '600',
   },
   shareSubtitle: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.xs,
     marginTop: 2,
   },
@@ -786,29 +788,29 @@ const styles = StyleSheet.create({
     padding: theme.spacing.lg,
   },
   modalTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.xl,
     fontWeight: '700',
   },
   modalSubtitle: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.sm,
     marginBottom: theme.spacing.md,
   },
   inputLabel: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.sm,
     marginBottom: 4,
     marginTop: 8,
   },
   modalInput: {
-    backgroundColor: theme.colors.inputBg,
+    backgroundColor: c.inputBg,
     borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderColor: c.border,
     borderRadius: theme.borderRadius.sm,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.md,
   },
   modalActions: {
@@ -822,7 +824,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: theme.borderRadius.sm,
   },
-  modalCancelText: { color: theme.colors.textSecondary, fontWeight: '600' },
+  modalCancelText: { color: c.textSecondary, fontWeight: '600' },
   modalApply: {
     paddingHorizontal: 20,
     paddingVertical: 10,
@@ -842,31 +844,31 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   remindersSubtitle: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.sm,
     marginBottom: theme.spacing.md,
   },
   reminderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: theme.colors.cardElevated,
+    backgroundColor: c.cardElevated,
     borderRadius: theme.borderRadius.sm,
     padding: 10,
     marginBottom: 8,
   },
   reminderToggle: { padding: 4, marginRight: 8 },
   reminderName: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.md,
   },
   timeInput: {
-    backgroundColor: theme.colors.inputBg,
+    backgroundColor: c.inputBg,
     borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderColor: c.border,
     borderRadius: theme.borderRadius.sm,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.sm,
     width: 70,
     textAlign: 'center',

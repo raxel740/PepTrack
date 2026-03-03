@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
@@ -24,10 +24,14 @@ import { authAPI, profilePictureAPI, userFriendsAPI } from '../../src/services/a
 import { AnimatedCard } from '../../src/utils/animations';
 
 function GlassCard({ children, style }: { children: React.ReactNode; style?: any }) {
+  const t = useTheme();
+  const styles = useMemo(() => makeProfileStyles(t.colors), [t]);
   return <View style={[styles.glassCard, style]}>{children}</View>;
 }
 
 function StatBox({ icon, iconColor, value, label }: { icon: string; iconColor: string; value: number; label: string }) {
+  const t = useTheme();
+  const styles = useMemo(() => makeProfileStyles(t.colors), [t]);
   return (
     <View style={styles.statBox}>
       <View style={[styles.statIconBox, { backgroundColor: iconColor + '15' }]}>
@@ -45,6 +49,7 @@ function PrivacyToggle({
   icon: string; iconColor: string; label: string; description: string; enabled: boolean; onToggle: () => void 
 }) {
   const t = useTheme();
+  const styles = useMemo(() => makeProfileStyles(t.colors), [t]);
   return (
     <TouchableOpacity style={styles.privacyRow} onPress={onToggle} activeOpacity={0.7}>
       <View style={[styles.privacyIcon, { backgroundColor: iconColor + '15' }]}>
@@ -69,6 +74,7 @@ export default function ProfileScreen() {
   const router = useRouter();
   const t = useTheme();
   const { user, logout, updateProfile, setUser } = useAuthStore();
+  const styles = useMemo(() => makeProfileStyles(t.colors), [t]);
   const [refreshing, setRefreshing] = useState(false);
   const [friendCount, setFriendCount] = useState(0);
   const [editingBio, setEditingBio] = useState(false);
@@ -520,10 +526,10 @@ export default function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeProfileStyles = (c: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
   },
   scroll: {
     flex: 1,
@@ -568,7 +574,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: theme.colors.background,
+    borderColor: c.background,
   },
   uploadOverlay: {
     position: 'absolute',
@@ -582,17 +588,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   uploadText: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 20,
   },
   userName: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 22,
     fontWeight: '700',
     letterSpacing: 0.3,
   },
   userEmail: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 13,
     marginTop: 4,
   },
@@ -600,19 +606,19 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingHorizontal: 32,
     paddingVertical: 8,
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     borderRadius: 12,
   },
   bioText: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 13,
     textAlign: 'center',
     lineHeight: 18,
   },
   bioPlaceholder: {
-    color: theme.colors.textMuted,
+    color: c.textMuted,
     fontSize: 13,
     textAlign: 'center',
     fontStyle: 'italic',
@@ -624,21 +630,21 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     borderRadius: 12,
   },
   memberText: {
-    color: theme.colors.textMuted,
+    color: c.textMuted,
     fontSize: 11,
   },
 
   // Glass Card
   glassCard: {
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     borderRadius: 14,
     marginBottom: 12,
   },
@@ -658,14 +664,14 @@ const styles = StyleSheet.create({
     letterSpacing: -0.5,
   },
   statTitle: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 11,
     marginTop: 4,
     letterSpacing: 0.5,
   },
   statDivider: {
     width: 1,
-    backgroundColor: theme.colors.divider,
+    backgroundColor: c.divider,
   },
 
   // Streak Card
@@ -686,19 +692,19 @@ const styles = StyleSheet.create({
     borderRadius: 0,
   },
   statValue: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 24,
     fontWeight: '700',
   },
   statLabel: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 10,
     textAlign: 'center',
     letterSpacing: 0.5,
   },
   streakDivider: {
     width: 1,
-    backgroundColor: theme.colors.divider,
+    backgroundColor: c.divider,
     marginVertical: 4,
   },
 
@@ -718,7 +724,7 @@ const styles = StyleSheet.create({
     borderRadius: 0,
   },
   sectionTitle: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 10,
     fontWeight: '700',
     letterSpacing: 2,
@@ -731,7 +737,7 @@ const styles = StyleSheet.create({
     padding: 14,
     gap: 12,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.divider,
+    borderBottomColor: c.divider,
   },
   privacyIcon: {
     width: 34,
@@ -744,12 +750,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   privacyLabel: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 13,
     fontWeight: '500',
   },
   privacyDesc: {
-    color: theme.colors.textMuted,
+    color: c.textMuted,
     fontSize: 11,
     marginTop: 2,
   },
@@ -758,9 +764,9 @@ const styles = StyleSheet.create({
     height: 28,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.glassMedium,
+    backgroundColor: c.glassMedium,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     borderRadius: 0,
   },
 
@@ -771,7 +777,7 @@ const styles = StyleSheet.create({
     padding: 14,
     gap: 12,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.divider,
+    borderBottomColor: c.divider,
   },
   menuRowLast: {
     borderBottomWidth: 0,
@@ -785,7 +791,7 @@ const styles = StyleSheet.create({
   },
   menuLabel: {
     flex: 1,
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 14,
     fontWeight: '500',
   },
@@ -797,9 +803,9 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalContent: {
-    backgroundColor: '#0A0A0D',
+    backgroundColor: c.backgroundSecondary,
     borderTopWidth: 1,
-    borderTopColor: theme.colors.glassBorder,
+    borderTopColor: c.glassBorder,
     padding: 20,
     paddingBottom: 40,
     borderTopLeftRadius: 16,
@@ -812,13 +818,13 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   modalTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 16,
     fontWeight: '700',
     letterSpacing: 0.3,
   },
   modalCancel: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 14,
   },
   modalSave: {
@@ -826,27 +832,27 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   bioInput: {
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     borderRadius: 12,
     padding: 14,
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 14,
     minHeight: 100,
     textAlignVertical: 'top',
   },
   nameInput: {
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     borderRadius: 12,
     padding: 14,
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 16,
   },
   charCount: {
-    color: theme.colors.textMuted,
+    color: c.textMuted,
     fontSize: 11,
     textAlign: 'right',
     marginTop: 8,
@@ -854,9 +860,9 @@ const styles = StyleSheet.create({
 
   // Insights Card
   insightsCard: {
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     borderRadius: 14,
     padding: 16,
     marginTop: 12,
@@ -867,12 +873,12 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   insightsTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 14,
     fontWeight: '600',
   },
   insightsSubtitle: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 11,
     marginTop: 2,
   },

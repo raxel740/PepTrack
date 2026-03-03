@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useMemo } from 'react';
 import {
   View,
   Text,
@@ -23,6 +24,7 @@ interface ExpandableSection {
 export default function ResourcesScreen() {
   const router = useRouter();
   const t = useTheme();
+  const styles = useMemo(() => makeResourcesStyles(t.colors), [t]);
   const [expandedSections, setExpandedSections] = useState<string[]>(['legitimate']);
 
   const toggleSection = (id: string) => {
@@ -311,10 +313,10 @@ export default function ResourcesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeResourcesStyles = (c: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
   },
   header: {
     flexDirection: 'row',
@@ -323,13 +325,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
+    borderBottomColor: c.border,
   },
   backButton: {
     padding: theme.spacing.xs,
   },
   headerTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.lg,
     fontWeight: 'bold',
   },
@@ -340,27 +342,27 @@ const styles = StyleSheet.create({
     padding: theme.spacing.md,
   },
   introCard: {
-    backgroundColor: theme.colors.card,
+    backgroundColor: c.card,
     borderRadius: theme.borderRadius.lg,
     padding: theme.spacing.lg,
     alignItems: 'center',
     marginBottom: theme.spacing.lg,
   },
   introTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.xl,
     fontWeight: 'bold',
     marginTop: theme.spacing.sm,
   },
   introText: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.md,
     textAlign: 'center',
     marginTop: theme.spacing.sm,
     lineHeight: 22,
   },
   sectionCard: {
-    backgroundColor: theme.colors.card,
+    backgroundColor: c.card,
     borderRadius: theme.borderRadius.lg,
     marginBottom: theme.spacing.md,
     overflow: 'hidden',
@@ -385,26 +387,26 @@ const styles = StyleSheet.create({
     marginRight: theme.spacing.md,
   },
   sectionTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.md,
     fontWeight: '600',
     flex: 1,
   },
   sectionContent: {
     borderTopWidth: 1,
-    borderTopColor: theme.colors.border,
+    borderTopColor: c.border,
   },
   contentContainer: {
     padding: theme.spacing.md,
   },
   paragraph: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.md,
     lineHeight: 22,
     marginBottom: theme.spacing.md,
   },
   subheading: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.md,
     fontWeight: '600',
     marginTop: theme.spacing.sm,
@@ -414,14 +416,14 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.md,
   },
   bulletItem: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.sm,
     lineHeight: 22,
     paddingLeft: theme.spacing.sm,
   },
   warningBox: {
     flexDirection: 'row',
-    backgroundColor: theme.colors.error + '15',
+    backgroundColor: c.error + '15',
     borderRadius: theme.borderRadius.md,
     padding: theme.spacing.md,
     marginTop: theme.spacing.md,
@@ -429,13 +431,13 @@ const styles = StyleSheet.create({
   },
   warningText: {
     flex: 1,
-    color: theme.colors.error,
+    color: c.error,
     fontSize: theme.fontSize.sm,
     lineHeight: 20,
   },
   infoBox: {
     flexDirection: 'row',
-    backgroundColor: theme.colors.accent + '15',
+    backgroundColor: c.accent + '15',
     borderRadius: theme.borderRadius.md,
     padding: theme.spacing.md,
     marginTop: theme.spacing.md,
@@ -443,7 +445,7 @@ const styles = StyleSheet.create({
   },
   infoText: {
     flex: 1,
-    color: theme.colors.accent,
+    color: c.accent,
     fontSize: theme.fontSize.sm,
     lineHeight: 20,
   },
@@ -456,7 +458,7 @@ const styles = StyleSheet.create({
   },
   disclaimerText: {
     flex: 1,
-    color: theme.colors.textMuted,
+    color: c.textMuted,
     fontSize: theme.fontSize.xs,
     lineHeight: 18,
   },

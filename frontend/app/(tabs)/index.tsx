@@ -42,6 +42,7 @@ export default function CalculatorScreen() {
   const router = useRouter();
   const { user } = useAuthStore();
   const t = useTheme();
+  const s = useMemo(() => makeCalcStyles(t.colors), [t]);
   const scrollRef = useRef<ScrollView>(null);
 
   const [peptides, setPeptides] = useState<Peptide[]>([]);
@@ -405,14 +406,14 @@ export default function CalculatorScreen() {
                   <Text style={s.modalSubtitle}>{peptides.length} available</Text>
                 </View>
               </View>
-              <TouchableOpacity style={s.modalCloseBtn} onPress={() => { setShowPeptideModal(false); setPeptideSearch(''); }} hitSlop={16}>
-                <Ionicons name="close" size={18} color="#666" />
+              <TouchableOpacity style={s.modalCloseBtn} onPress={() => { setShowPeptideModal(false); setPeptideSearch(''); }} hitSlop={{ top: 16, bottom: 16, left: 16, right: 16 }}>
+                <Ionicons name="close" size={22} color={t.colors.textMuted} />
               </TouchableOpacity>
             </View>
 
             <View style={s.modalSearchContainer}>
               <View style={s.modalSearch}>
-                <Ionicons name="search" size={15} color="#555" />
+                <Ionicons name="search" size={15} color={t.colors.textMuted} />
                 <TextInput
                   style={s.modalSearchInput}
                   placeholder="Search peptides or compounds..."
@@ -422,7 +423,7 @@ export default function CalculatorScreen() {
                 />
                 {peptideSearch.length > 0 && (
                   <TouchableOpacity onPress={() => setPeptideSearch('')} hitSlop={12} style={s.searchClear}>
-                    <Ionicons name="close-circle" size={16} color="#555" />
+                    <Ionicons name="close-circle" size={16} color={t.colors.textMuted} />
                   </TouchableOpacity>
                 )}
               </View>
@@ -526,15 +527,15 @@ export default function CalculatorScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: theme.colors.background },
+const makeCalcStyles = (c: any) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: c.background },
   content: { padding: 16, paddingTop: 8, gap: 12 },
 
   // ─── Card Container ───
   card: {
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     borderRadius: 16,
     padding: 18,
   },
@@ -560,13 +561,13 @@ const s = StyleSheet.create({
     fontWeight: '800',
   },
   stepTitle: {
-    color: '#fff',
+    color: c.text,
     fontSize: 17,
     fontWeight: '700',
     letterSpacing: 0.2,
   },
   stepDesc: {
-    color: '#555',
+    color: c.textMuted,
     fontSize: 12,
     marginTop: 3,
     lineHeight: 16,
@@ -593,13 +594,13 @@ const s = StyleSheet.create({
     borderRadius: 12,
   },
   selectorLabel: {
-    color: '#555',
+    color: c.textMuted,
     fontSize: 10,
     fontWeight: '700',
     letterSpacing: 1.5,
   },
   selectorValue: {
-    color: '#fff',
+    color: c.text,
     fontSize: 15,
     fontWeight: '600',
     marginTop: 2,
@@ -609,7 +610,7 @@ const s = StyleSheet.create({
     height: 32,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    backgroundColor: c.glass,
     borderRadius: 10,
   },
 
@@ -621,7 +622,7 @@ const s = StyleSheet.create({
     marginTop: 14,
     paddingTop: 14,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.04)',
+    borderTopColor: c.divider,
   },
   metaChip: {
     borderWidth: 1,
@@ -631,10 +632,10 @@ const s = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: 8,
   },
-  metaChipText: { color: theme.colors.accent, fontSize: 10, fontWeight: '600', letterSpacing: 0.5 },
-  metaDivider: { width: 1, height: 12, backgroundColor: 'rgba(255,255,255,0.06)' },
-  metaText: { color: '#888', fontSize: 12 },
-  metaDim: { color: '#555', fontSize: 12 },
+  metaChipText: { color: c.accent, fontSize: 10, fontWeight: '600', letterSpacing: 0.5 },
+  metaDivider: { width: 1, height: 12, backgroundColor: c.glassBorder },
+  metaText: { color: c.textSecondary, fontSize: 12 },
+  metaDim: { color: c.textMuted, fontSize: 12 },
 
   // ─── Fields ───
   fieldGroup: {
@@ -644,18 +645,18 @@ const s = StyleSheet.create({
     marginBottom: 10,
   },
   fieldLabel: {
-    color: '#aaa',
+    color: c.textSecondary,
     fontSize: 13,
     fontWeight: '600',
     letterSpacing: 0.2,
   },
   fieldUnit: {
-    color: '#555',
+    color: c.textMuted,
     fontSize: 11,
     fontWeight: '500',
   },
   fieldHint: {
-    color: '#444',
+    color: c.textDim,
     fontSize: 11,
     marginTop: 2,
     marginBottom: 6,
@@ -665,7 +666,7 @@ const s = StyleSheet.create({
   },
   divider: {
     height: 1,
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    backgroundColor: c.glass,
     marginVertical: 16,
   },
 
@@ -674,38 +675,38 @@ const s = StyleSheet.create({
   chip: {
     paddingHorizontal: 14,
     paddingVertical: 9,
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: c.glassStrong,
     borderRadius: 10,
     minWidth: 42,
     alignItems: 'center',
   },
   chipActive: {
-    backgroundColor: theme.colors.accent,
-    borderColor: theme.colors.accent,
+    backgroundColor: c.accent,
+    borderColor: c.accent,
   },
   chipOutline: { borderColor: 'rgba(0,230,118,0.2)' },
-  chipText: { color: '#888', fontSize: 13, fontWeight: '500' },
+  chipText: { color: c.textSecondary, fontSize: 13, fontWeight: '500' },
   chipTextActive: { color: '#000', fontWeight: '700' },
 
   // ─── Inline Input ───
   inlineInput: {
     marginTop: 10,
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.accent + '30',
+    borderColor: c.accent + '30',
     borderRadius: 12,
   },
-  inlineInputField: { padding: 14, color: '#fff', fontSize: 15 },
+  inlineInputField: { padding: 14, color: c.text, fontSize: 15 },
 
   // ─── Input ───
   input: {
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: c.glassStrong,
     padding: 14,
-    color: '#fff',
+    color: c.text,
     fontSize: 15,
     borderRadius: 12,
     marginTop: 8,
@@ -735,7 +736,7 @@ const s = StyleSheet.create({
     marginBottom: 8,
   },
   concLabel: {
-    color: '#666',
+    color: c.textMuted,
     fontSize: 10,
     fontWeight: '700',
     letterSpacing: 1.5,
@@ -747,7 +748,7 @@ const s = StyleSheet.create({
   },
   concValue: { fontSize: 24, fontWeight: '700' },
   concUnit: { fontSize: 13, fontWeight: '500' },
-  concHelper: { color: '#555', fontSize: 11 },
+  concHelper: { color: c.textMuted, fontSize: 11 },
 
   // ─── Quick Dose ───
   quickRow: {
@@ -757,7 +758,7 @@ const s = StyleSheet.create({
     marginTop: 12,
   },
   quickLabel: {
-    color: '#555',
+    color: c.textMuted,
     fontSize: 11,
     fontWeight: '500',
   },
@@ -771,9 +772,9 @@ const s = StyleSheet.create({
   },
   quickChipActive: {
     backgroundColor: 'rgba(0,230,118,0.1)',
-    borderColor: theme.colors.accent,
+    borderColor: c.accent,
   },
-  quickChipText: { color: theme.colors.accent, fontSize: 12, fontWeight: '500' },
+  quickChipText: { color: c.accent, fontSize: 12, fontWeight: '500' },
   quickChipTextActive: { fontWeight: '700' },
 
   // ─── Syringe Selector ───
@@ -786,18 +787,18 @@ const s = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     paddingVertical: 14,
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: c.glassStrong,
     borderRadius: 12,
     gap: 4,
   },
   syringeOptionActive: {
-    backgroundColor: theme.colors.accent,
-    borderColor: theme.colors.accent,
+    backgroundColor: c.accent,
+    borderColor: c.accent,
   },
   syringeOptionText: {
-    color: '#aaa',
+    color: c.textSecondary,
     fontSize: 15,
     fontWeight: '700',
   },
@@ -805,14 +806,14 @@ const s = StyleSheet.create({
     color: '#000',
   },
   syringeOptionSub: {
-    color: '#555',
+    color: c.textMuted,
     fontSize: 10,
     fontWeight: '500',
   },
 
   // ─── Result Card ───
   resultCard: {
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
     borderRadius: 16,
     overflow: 'hidden',
@@ -825,7 +826,7 @@ const s = StyleSheet.create({
     paddingBottom: 0,
   },
   resultHeaderText: {
-    color: '#fff',
+    color: c.text,
     fontSize: 17,
     fontWeight: '700',
   },
@@ -835,7 +836,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 18,
   },
   resultLabelSmall: {
-    color: '#555',
+    color: c.textMuted,
     fontSize: 10,
     fontWeight: '700',
     letterSpacing: 2,
@@ -863,17 +864,17 @@ const s = StyleSheet.create({
   resultMetaSep: {
     width: 1,
     height: 24,
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: c.glassStrong,
   },
   resultMetaLabel: {
-    color: '#555',
+    color: c.textMuted,
     fontSize: 10,
     fontWeight: '600',
     letterSpacing: 0.5,
     marginBottom: 4,
   },
   resultMetaValue: {
-    color: '#aaa',
+    color: c.textSecondary,
     fontSize: 14,
     fontWeight: '600',
   },
@@ -882,7 +883,7 @@ const s = StyleSheet.create({
   syringeVisualBox: {
     backgroundColor: 'rgba(0,0,0,0.2)',
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.04)',
+    borderTopColor: c.divider,
     padding: 16,
   },
 
@@ -894,10 +895,10 @@ const s = StyleSheet.create({
     paddingHorizontal: 18,
     paddingVertical: 14,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.04)',
+    borderTopColor: c.divider,
   },
   calcSummaryText: {
-    color: '#555',
+    color: c.textMuted,
     fontSize: 11,
     lineHeight: 16,
     flex: 1,
@@ -906,9 +907,9 @@ const s = StyleSheet.create({
   // ─── Modal ───
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.85)', justifyContent: 'flex-end' },
   modalSheet: {
-    backgroundColor: '#0A0A0D',
+    backgroundColor: c.backgroundSecondary,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.08)',
+    borderTopColor: c.glassStrong,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     maxHeight: '85%',
@@ -920,7 +921,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     padding: 18,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.04)',
+    borderBottomColor: c.divider,
   },
   modalHeadLeft: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   modalIconBox: {
@@ -931,14 +932,14 @@ const s = StyleSheet.create({
     backgroundColor: 'rgba(0,230,118,0.1)',
     borderRadius: 10,
   },
-  modalTitle: { color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 0.3 },
-  modalSubtitle: { color: '#555', fontSize: 11, marginTop: 2 },
+  modalTitle: { color: c.text, fontSize: 16, fontWeight: '700', letterSpacing: 0.3 },
+  modalSubtitle: { color: c.textMuted, fontSize: 11, marginTop: 2 },
   modalCloseBtn: {
     width: 32,
     height: 32,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    backgroundColor: c.glass,
     borderRadius: 10,
   },
   modalSearchContainer: { padding: 12, paddingTop: 8 },
@@ -946,15 +947,15 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: c.glass,
     paddingHorizontal: 14,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
+    borderColor: c.glassBorder,
     borderRadius: 12,
   },
-  modalSearchInput: { flex: 1, padding: 12, color: '#fff', fontSize: 14 },
+  modalSearchInput: { flex: 1, padding: 12, color: c.text, fontSize: 14 },
   searchClear: { padding: 4 },
-  searchResultCount: { color: '#555', fontSize: 11, marginTop: 8, marginLeft: 4 },
+  searchResultCount: { color: c.textMuted, fontSize: 11, marginTop: 8, marginLeft: 4 },
 
   filterTabs: {
     flexDirection: 'row',
@@ -968,16 +969,16 @@ const s = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 7,
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
+    borderColor: c.glassBorder,
     borderRadius: 10,
   },
   filterTabActive: {
-    backgroundColor: theme.colors.accent,
-    borderColor: theme.colors.accent,
+    backgroundColor: c.accent,
+    borderColor: c.accent,
   },
-  filterTabText: { color: '#666', fontSize: 11, fontWeight: '600' },
+  filterTabText: { color: c.textMuted, fontSize: 11, fontWeight: '600' },
   filterTabTextActive: { color: '#000' },
 
   modalSectionHead: {
@@ -986,7 +987,7 @@ const s = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    backgroundColor: '#070709',
+    backgroundColor: c.backgroundSecondary,
   },
   oilSectionHead: { borderTopWidth: 1, borderTopColor: 'rgba(255,184,0,0.12)' },
   sectionIconSmall: {
@@ -997,15 +998,15 @@ const s = StyleSheet.create({
     backgroundColor: 'rgba(0,230,118,0.1)',
     borderRadius: 8,
   },
-  modalSectionHeadText: { color: theme.colors.accent, fontSize: 10, fontWeight: '700', letterSpacing: 1.5 },
+  modalSectionHeadText: { color: c.accent, fontSize: 10, fontWeight: '700', letterSpacing: 1.5 },
   sectionBadge: {
     marginLeft: 'auto',
     paddingHorizontal: 8,
     paddingVertical: 2,
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    backgroundColor: c.glass,
     borderRadius: 8,
   },
-  sectionBadgeText: { color: '#555', fontSize: 10, fontWeight: '600' },
+  sectionBadgeText: { color: c.textMuted, fontSize: 10, fontWeight: '600' },
 
   modalItem: {
     flexDirection: 'row',
@@ -1013,7 +1014,7 @@ const s = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.03)',
+    borderBottomColor: c.divider,
   },
   modalItemActive: { backgroundColor: 'rgba(0,230,118,0.04)' },
   itemIndicator: {
@@ -1025,7 +1026,7 @@ const s = StyleSheet.create({
   },
   itemContent: { flex: 1 },
   itemNameRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  modalItemName: { color: '#ddd', fontSize: 14, fontWeight: '500' },
+  modalItemName: { color: c.text, fontSize: 14, fontWeight: '500' },
   statusBadge: {
     paddingHorizontal: 6,
     paddingVertical: 2,
@@ -1034,11 +1035,11 @@ const s = StyleSheet.create({
     borderColor: 'rgba(0,230,118,0.2)',
     borderRadius: 8,
   },
-  statusBadgeText: { color: theme.colors.accent, fontSize: 8, fontWeight: '700', letterSpacing: 0.5 },
+  statusBadgeText: { color: c.accent, fontSize: 8, fontWeight: '700', letterSpacing: 0.5 },
   itemMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
-  modalItemMeta: { color: '#555', fontSize: 11 },
-  itemDot: { color: '#333', fontSize: 11 },
-  modalItemDose: { color: '#444', fontSize: 11 },
+  modalItemMeta: { color: c.textMuted, fontSize: 11 },
+  itemDot: { color: c.textDim, fontSize: 11 },
+  modalItemDose: { color: c.textDim, fontSize: 11 },
 
   modalFooterLink: {
     flexDirection: 'row',
@@ -1061,6 +1062,6 @@ const s = StyleSheet.create({
     backgroundColor: 'rgba(0,230,118,0.1)',
     borderRadius: 8,
   },
-  footerLinkTitle: { color: theme.colors.accent, fontSize: 13, fontWeight: '600' },
-  footerLinkSub: { color: '#444', fontSize: 11, marginTop: 2 },
+  footerLinkTitle: { color: c.accent, fontSize: 13, fontWeight: '600' },
+  footerLinkSub: { color: c.textDim, fontSize: 11, marginTop: 2 },
 });

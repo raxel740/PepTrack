@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useMemo } from 'react';
 import {
   View,
   Text,
@@ -45,6 +46,7 @@ const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 export default function WidgetRemindersScreen() {
   const router = useRouter();
   const t = useTheme();
+  const styles = useMemo(() => makeWidgetRemindersStyles(t.colors), [t]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [reminders, setReminders] = useState<ManualReminder[]>([]);
@@ -556,10 +558,10 @@ export default function WidgetRemindersScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeWidgetRemindersStyles = (c: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
   },
   header: {
     flexDirection: 'row',
@@ -568,13 +570,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
+    borderBottomColor: c.border,
   },
   backButton: {
     padding: theme.spacing.xs,
   },
   headerTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.lg,
     fontWeight: 'bold',
   },
@@ -594,21 +596,21 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.md,
   },
   sectionTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.md,
     fontWeight: '600',
   },
   sectionSubtitle: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.sm,
     marginTop: 4,
   },
   widgetPreview: {
-    backgroundColor: theme.colors.card,
+    backgroundColor: c.card,
     borderRadius: theme.borderRadius.lg,
     padding: theme.spacing.lg,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
   },
   widgetHeader: {
     flexDirection: 'row',
@@ -617,27 +619,27 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.md,
   },
   widgetLabel: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.sm,
     fontWeight: '500',
   },
   widgetPeptide: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.xxl,
     fontWeight: 'bold',
   },
   widgetDose: {
-    color: theme.colors.accent,
+    color: c.accent,
     fontSize: theme.fontSize.lg,
     marginTop: 4,
   },
   widgetTime: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.md,
     marginTop: 8,
   },
   widgetEmpty: {
-    color: theme.colors.textMuted,
+    color: c.textMuted,
     fontSize: theme.fontSize.lg,
     textAlign: 'center',
     paddingVertical: theme.spacing.lg,
@@ -648,7 +650,7 @@ const styles = StyleSheet.create({
     marginTop: theme.spacing.lg,
     paddingTop: theme.spacing.md,
     borderTopWidth: 1,
-    borderTopColor: theme.colors.border,
+    borderTopColor: c.border,
   },
   widgetStat: {
     flexDirection: 'row',
@@ -656,13 +658,13 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   widgetStatText: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.sm,
   },
   widgetInfo: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: theme.colors.accentGlow,
+    backgroundColor: c.accentGlow,
     borderRadius: theme.borderRadius.md,
     padding: theme.spacing.md,
     marginTop: theme.spacing.md,
@@ -670,17 +672,17 @@ const styles = StyleSheet.create({
   },
   widgetInfoText: {
     flex: 1,
-    color: theme.colors.accent,
+    color: c.accent,
     fontSize: theme.fontSize.sm,
     lineHeight: 20,
   },
   reminderCard: {
-    backgroundColor: theme.colors.card,
+    backgroundColor: c.card,
     borderRadius: theme.borderRadius.lg,
     padding: theme.spacing.md,
     marginBottom: theme.spacing.sm,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
   },
   reminderMain: {
     flexDirection: 'row',
@@ -692,12 +694,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   reminderName: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.lg,
     fontWeight: '600',
   },
   reminderDose: {
-    color: theme.colors.accent,
+    color: c.accent,
     fontSize: theme.fontSize.sm,
   },
   reminderDetails: {
@@ -710,7 +712,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   reminderDetailText: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.sm,
   },
   deleteButton: {
@@ -723,40 +725,40 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: theme.spacing.xxl,
-    backgroundColor: theme.colors.card,
+    backgroundColor: c.card,
     borderRadius: theme.borderRadius.lg,
   },
   emptyText: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.lg,
     marginTop: theme.spacing.md,
   },
   emptySubtext: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.md,
     marginTop: theme.spacing.xs,
     textAlign: 'center',
     paddingHorizontal: theme.spacing.lg,
   },
   createButton: {
-    backgroundColor: theme.colors.accent,
+    backgroundColor: c.accent,
     paddingHorizontal: theme.spacing.lg,
     paddingVertical: theme.spacing.sm,
     borderRadius: theme.borderRadius.md,
     marginTop: theme.spacing.md,
   },
   createButtonText: {
-    color: theme.colors.background,
+    color: c.background,
     fontSize: theme.fontSize.md,
     fontWeight: '600',
   },
   infoCard: {
-    backgroundColor: theme.colors.card,
+    backgroundColor: c.card,
     borderRadius: theme.borderRadius.lg,
     padding: theme.spacing.md,
   },
   infoTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.md,
     fontWeight: '600',
     marginBottom: theme.spacing.md,
@@ -768,14 +770,14 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.sm,
   },
   infoText: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.sm,
     flex: 1,
   },
   // Modal styles
   modalContainer: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -784,19 +786,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
+    borderBottomColor: c.border,
   },
   modalCancel: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.md,
   },
   modalTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.lg,
     fontWeight: '600',
   },
   modalSave: {
-    color: theme.colors.accent,
+    color: c.accent,
     fontSize: theme.fontSize.md,
     fontWeight: '600',
   },
@@ -811,55 +813,55 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   formLabel: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.sm,
     fontWeight: '500',
     marginBottom: theme.spacing.sm,
   },
   input: {
-    backgroundColor: theme.colors.inputBg,
+    backgroundColor: c.inputBg,
     borderWidth: 1,
-    borderColor: theme.colors.inputBorder,
+    borderColor: c.inputBorder,
     borderRadius: theme.borderRadius.md,
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.sm,
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.md,
   },
   dropdownButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: theme.colors.inputBg,
+    backgroundColor: c.inputBg,
     borderWidth: 1,
-    borderColor: theme.colors.inputBorder,
+    borderColor: c.inputBorder,
     borderRadius: theme.borderRadius.md,
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.sm,
   },
   dropdownText: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.md,
   },
   dropdownPlaceholder: {
-    color: theme.colors.textMuted,
+    color: c.textMuted,
     fontSize: theme.fontSize.md,
   },
   dropdown: {
-    backgroundColor: theme.colors.card,
+    backgroundColor: c.card,
     borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderColor: c.border,
     borderRadius: theme.borderRadius.md,
     marginTop: theme.spacing.sm,
     maxHeight: 200,
   },
   searchInput: {
-    backgroundColor: theme.colors.inputBg,
+    backgroundColor: c.inputBg,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
+    borderBottomColor: c.border,
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.sm,
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.md,
   },
   dropdownList: {
@@ -869,10 +871,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
+    borderBottomColor: c.border,
   },
   dropdownItemText: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.md,
   },
   unitButtons: {
@@ -883,38 +885,38 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: theme.spacing.sm,
     borderRadius: theme.borderRadius.md,
-    backgroundColor: theme.colors.inputBg,
+    backgroundColor: c.inputBg,
     borderWidth: 1,
-    borderColor: theme.colors.inputBorder,
+    borderColor: c.inputBorder,
     alignItems: 'center',
   },
   unitButtonActive: {
-    backgroundColor: theme.colors.accentGlow,
-    borderColor: theme.colors.accent,
+    backgroundColor: c.accentGlow,
+    borderColor: c.accent,
   },
   unitButtonText: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.sm,
     fontWeight: '500',
   },
   unitButtonTextActive: {
-    color: theme.colors.accent,
+    color: c.accent,
   },
   timeInputContainer: {
     gap: 4,
   },
   timeInput: {
-    backgroundColor: theme.colors.inputBg,
+    backgroundColor: c.inputBg,
     borderWidth: 1,
-    borderColor: theme.colors.inputBorder,
+    borderColor: c.inputBorder,
     borderRadius: theme.borderRadius.md,
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.sm,
-    color: theme.colors.text,
+    color: c.text,
     fontSize: theme.fontSize.md,
   },
   timeHint: {
-    color: theme.colors.textMuted,
+    color: c.textMuted,
     fontSize: theme.fontSize.xs,
   },
   daysContainer: {
@@ -926,22 +928,22 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: theme.spacing.sm,
     borderRadius: theme.borderRadius.md,
-    backgroundColor: theme.colors.inputBg,
+    backgroundColor: c.inputBg,
     borderWidth: 1,
-    borderColor: theme.colors.inputBorder,
+    borderColor: c.inputBorder,
     alignItems: 'center',
   },
   dayButtonActive: {
-    backgroundColor: theme.colors.accentGlow,
-    borderColor: theme.colors.accent,
+    backgroundColor: c.accentGlow,
+    borderColor: c.accent,
   },
   dayButtonText: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.xs,
     fontWeight: '500',
   },
   dayButtonTextActive: {
-    color: theme.colors.accent,
+    color: c.accent,
   },
   quickDays: {
     flexDirection: 'row',
@@ -951,11 +953,11 @@ const styles = StyleSheet.create({
   quickDayButton: {
     paddingHorizontal: theme.spacing.sm,
     paddingVertical: theme.spacing.xs,
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderRadius: theme.borderRadius.full,
   },
   quickDayText: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: theme.fontSize.xs,
   },
 });

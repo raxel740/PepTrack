@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect , useMemo } from 'react';
 import {
   View,
   Text,
@@ -61,6 +61,8 @@ function SettingRow({
   glassColor: string;
   dividerColor: string;
 }) {
+  const _t = useTheme();
+  const styles = useMemo(() => makeSettingsStyles(_t.colors), [_t]);
   return (
     <View style={[styles.settingRow, isLast && styles.settingRowLast, { borderBottomColor: dividerColor }]}>
       <View style={styles.settingIconBox}>
@@ -106,6 +108,8 @@ function ActionRow({
   dividerColor: string;
   errorColor: string;
 }) {
+  const _t = useTheme();
+  const styles = useMemo(() => makeSettingsStyles(_t.colors), [_t]);
   return (
     <TouchableOpacity 
       style={[styles.settingRow, isLast && styles.settingRowLast, { borderBottomColor: dividerColor }]} 
@@ -143,6 +147,7 @@ export default function SettingsScreen() {
     console.log('[Settings] Building theme for mode:', themeMode, 'text color:', colors.text);
     return { colors: { ...colors, accent: preset.accent, accentDark: preset.accentDark, success: preset.success, warning: preset.warning } };
   }, [themeMode, activePresetId]);
+  const styles = React.useMemo(() => makeSettingsStyles(t.colors), [t]);
   
   const { user, updateProfile, logout } = useAuthStore();
   const { isEnabled: passcodeEnabled, enablePasscode, disablePasscode, verifyPasscode, loadPasscodeState } = usePasscodeStore();
@@ -828,10 +833,10 @@ export default function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeSettingsStyles = (c: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
   },
   animatedContainer: {
     flex: 1,
@@ -851,14 +856,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.divider,
+    borderBottomColor: c.divider,
   },
   backBtn: {
     width: 40,
     height: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderRadius: 14,
   },
   headerCenter: {
@@ -866,13 +871,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   headerTitle: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 18,
     fontWeight: '700',
     letterSpacing: 0.3,
   },
   headerSubtitle: {
-    color: theme.colors.textMuted,
+    color: c.textMuted,
     fontSize: 11,
     marginTop: 2,
   },
@@ -895,7 +900,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
   },
   sectionTitle: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 11,
     fontWeight: '700',
     letterSpacing: 2,
@@ -903,9 +908,9 @@ const styles = StyleSheet.create({
 
   // Glass Card
   glassCard: {
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     borderRadius: 14,
     overflow: 'hidden',
   },
@@ -917,7 +922,7 @@ const styles = StyleSheet.create({
     padding: 14,
     gap: 12,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.divider,
+    borderBottomColor: c.divider,
   },
   settingRowLast: {
     borderBottomWidth: 0,
@@ -933,31 +938,31 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   settingLabel: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 14,
     fontWeight: '500',
   },
   settingDesc: {
-    color: theme.colors.textMuted,
+    color: c.textMuted,
     fontSize: 11,
     marginTop: 2,
   },
   badgeContainer: {
-    backgroundColor: theme.colors.error,
+    backgroundColor: c.error,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 14,
     marginRight: 8,
   },
   badgeText: {
-    color: '#fff',
+    color: c.text,
     fontSize: 10,
     fontWeight: '700',
   },
 
   // Color Grid
   inlineLabel: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 11,
     fontWeight: '600',
     letterSpacing: 0.5,
@@ -989,7 +994,7 @@ const styles = StyleSheet.create({
     borderColor: '#FFFFFF',
   },
   colorLabel: {
-    color: theme.colors.textMuted,
+    color: c.textMuted,
     fontSize: 9,
     textAlign: 'center',
     letterSpacing: 0.3,
@@ -1006,18 +1011,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     paddingVertical: 12,
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     borderRadius: 12,
   },
   modeLabel: {
-    color: theme.colors.textMuted,
+    color: c.textMuted,
     fontSize: 14,
     fontWeight: '500',
   },
   settingDescription: {
-    color: theme.colors.textMuted,
+    color: c.textMuted,
     fontSize: 11,
     marginTop: 2,
   },
@@ -1029,7 +1034,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: 14,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.divider,
+    borderBottomColor: c.divider,
   },
   prefRowLast: {
     borderBottomWidth: 0,
@@ -1038,12 +1043,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   prefLabel: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 14,
     fontWeight: '500',
   },
   prefDesc: {
-    color: theme.colors.textMuted,
+    color: c.textMuted,
     fontSize: 11,
     marginTop: 2,
   },
@@ -1051,9 +1056,9 @@ const styles = StyleSheet.create({
   // Segmented Control
   segmentedControl: {
     flexDirection: 'row',
-    backgroundColor: theme.colors.glassMedium,
+    backgroundColor: c.glassMedium,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     borderRadius: 14,
     padding: 3,
   },
@@ -1063,10 +1068,10 @@ const styles = StyleSheet.create({
     borderRadius: 14,
   },
   segmentActive: {
-    backgroundColor: theme.colors.accent,
+    backgroundColor: c.accent,
   },
   segmentText: {
-    color: theme.colors.textSecondary,
+    color: c.textSecondary,
     fontSize: 12,
     fontWeight: '600',
   },
@@ -1096,12 +1101,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   accountEmail: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 14,
     fontWeight: '600',
   },
   accountMeta: {
-    color: theme.colors.textMuted,
+    color: c.textMuted,
     fontSize: 11,
     marginTop: 2,
   },
@@ -1117,25 +1122,25 @@ const styles = StyleSheet.create({
     height: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.glass,
+    backgroundColor: c.glass,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: c.glassBorder,
     borderRadius: 14,
     marginBottom: 12,
   },
   footerAppName: {
-    color: theme.colors.text,
+    color: c.text,
     fontSize: 16,
     fontWeight: '700',
     letterSpacing: 1,
   },
   footerVersion: {
-    color: theme.colors.textMuted,
+    color: c.textMuted,
     fontSize: 11,
     marginTop: 4,
   },
   footerTagline: {
-    color: theme.colors.textDim,
+    color: c.textDim,
     fontSize: 10,
     marginTop: 8,
     letterSpacing: 0.5,
@@ -1147,13 +1152,13 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: 10,
     padding: 14,
-    backgroundColor: theme.colors.accentGlow,
+    backgroundColor: c.accentGlow,
     borderTopWidth: 1,
-    borderTopColor: theme.colors.divider,
+    borderTopColor: c.divider,
   },
   widgetPromoText: {
     flex: 1,
-    color: theme.colors.accent,
+    color: c.accent,
     fontSize: 12,
     lineHeight: 18,
   },
