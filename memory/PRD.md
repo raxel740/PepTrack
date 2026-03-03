@@ -109,6 +109,12 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
   - Side Effects Logger
   - Blood Work Tracker
   - Progress Photos
+- **Light Theme Fix**: Complete fix for text visibility in light mode
+  - Root cause: Zustand selectors weren't triggering re-renders properly
+  - Solution: Used useMemo with explicit themeMode selector in Settings screen
+  - Updated themeStore to use localStorage directly for web (persistence fix)
+  - All primary labels now visible with proper dark text color (#1A1A2E)
+  - Settings screen fully functional in both dark and light modes
 - Profile page already had TRACKING section with same links
 
 ### Testing Summary
@@ -119,6 +125,7 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
 - Session 4: Visual verification via screenshots (login, calculator, profile, social pages)
 - Iteration 17: 100% frontend (calculator UI redesign - all 11 features tested and passed)
 - Iteration 18: 100% (injection sites - 14/14 backend tests, all 12 frontend features verified)
+- Session 5: Visual verification - Light theme working correctly on Settings screen
 
 ## Remaining Backlog
 - **P2**: Further backend route splitting (server.py ~3100 lines)

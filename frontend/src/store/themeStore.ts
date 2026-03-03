@@ -1,5 +1,24 @@
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
+
+// Web-safe storage helper that uses localStorage directly for web
+const storage = {
+  setItem: async (key: string, value: string) => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      localStorage.setItem(key, value);
+    } else {
+      await AsyncStorage.setItem(key, value);
+    }
+  },
+  getItem: async (key: string): Promise<string | null> => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      return localStorage.getItem(key);
+    } else {
+      return await AsyncStorage.getItem(key);
+    }
+  }
+};
 
 export type ThemeMode = 'dark' | 'light';
 
@@ -44,21 +63,21 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
 
   setPreset: (id: string) => {
     set({ activePresetId: id });
-    AsyncStorage.setItem('theme_preset', id);
+    storage.setItem('theme_preset', id);
   },
 
   setThemeMode: (mode: ThemeMode) => {
     set({ themeMode: mode });
-    AsyncStorage.setItem('theme_mode', mode);
+    storage.setItem('theme_mode', mode);
   },
 
   loadPreset: async () => {
     try {
-      const stored = await AsyncStorage.getItem('theme_preset');
+      const stored = await storage.getItem('theme_preset');
       if (stored && THEME_PRESETS.some(p => p.id === stored)) {
         set({ activePresetId: stored });
       }
-      const mode = await AsyncStorage.getItem('theme_mode');
+      const mode = await storage.getItem('theme_mode');
       console.log('[ThemeStore] Loaded theme_mode from storage:', mode);
       if (mode === 'dark' || mode === 'light') {
         set({ themeMode: mode, isLoaded: true });

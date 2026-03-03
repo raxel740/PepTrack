@@ -13,7 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme } from '../src/utils/theme';
+import { theme, useTheme } from '../src/utils/theme';
 import { bloodworkAPI } from '../src/services/api';
 
 interface BloodMarker {

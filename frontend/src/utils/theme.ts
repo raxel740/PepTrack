@@ -1,6 +1,6 @@
 import { useThemeStore, THEME_PRESETS, ThemeMode } from '../store/themeStore';
 
-const darkColors = {
+export const darkColors = {
   background: '#050508',
   backgroundSecondary: '#0A0A0F',
   card: '#0D0D12',
@@ -39,7 +39,7 @@ const darkColors = {
   info: '#38BDF8',
 };
 
-const lightColors = {
+export const lightColors = {
   background: '#F4F4F7',
   backgroundSecondary: '#EAEAEF',
   card: '#FFFFFF',
@@ -120,14 +120,11 @@ export function getTheme() {
 
 // Reactive hook using Zustand store
 export function useTheme() {
-  // Subscribe to both values to ensure re-render on change
-  const { activePresetId, themeMode } = useThemeStore((s) => ({ 
-    activePresetId: s.activePresetId, 
-    themeMode: s.themeMode 
-  }));
+  // Use separate selectors to ensure proper re-render triggering
+  const activePresetId = useThemeStore((s) => s.activePresetId);
+  const themeMode = useThemeStore((s) => s.themeMode);
   const preset = THEME_PRESETS.find(p => p.id === activePresetId) || THEME_PRESETS[0];
+  // Log for debugging
+  console.log('[useTheme] Building theme with mode:', themeMode);
   return buildTheme(themeMode, preset);
 }
-
-// Re-export the context hook for components that need guaranteed re-render
-export { useThemeContext } from '../context/ThemeContext';

@@ -15,7 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { theme, useTheme, useThemeContext } from '../src/utils/theme';
+import { theme, useTheme, lightColors, darkColors } from '../src/utils/theme';
 import { useAuthStore } from '../src/store/authStore';
 import { useThemeStore, THEME_PRESETS } from '../src/store/themeStore';
 import { usePasscodeStore } from '../src/store/passcodeStore';
@@ -56,32 +56,26 @@ function SettingRow({
   onToggle: () => void;
   isLast?: boolean;
   accent: string;
-  textColor?: string;
-  textMutedColor?: string;
-  glassColor?: string;
-  dividerColor?: string;
+  textColor: string;
+  textMutedColor: string;
+  glassColor: string;
+  dividerColor: string;
 }) {
-  const t = useThemeContext();
-  const finalTextColor = textColor || t.colors.text;
-  const finalTextMutedColor = textMutedColor || t.colors.textMuted;
-  const finalGlassColor = glassColor || t.colors.glass;
-  const finalDividerColor = dividerColor || t.colors.divider;
-  
   return (
-    <View style={[styles.settingRow, isLast && styles.settingRowLast, { borderBottomColor: finalDividerColor }]}>
+    <View style={[styles.settingRow, isLast && styles.settingRowLast, { borderBottomColor: dividerColor }]}>
       <View style={styles.settingIconBox}>
         <Ionicons name={icon as any} size={18} color={iconColor} />
       </View>
       <View style={styles.settingContent}>
-        <Text style={[styles.settingLabel, { color: finalTextColor }]}>{label}</Text>
-        {description && <Text style={[styles.settingDesc, { color: finalTextMutedColor }]}>{description}</Text>}
+        <Text style={{ color: textColor, fontSize: 14, fontWeight: '500' }}>{label}</Text>
+        {description && <Text style={{ color: textMutedColor, fontSize: 11, marginTop: 2 }}>{description}</Text>}
       </View>
       <Switch
         value={value}
         onValueChange={onToggle}
-        trackColor={{ false: finalGlassColor, true: accent + '60' }}
-        thumbColor={value ? accent : finalTextMutedColor}
-        ios_backgroundColor={finalGlassColor}
+        trackColor={{ false: glassColor, true: accent + '60' }}
+        thumbColor={value ? accent : textMutedColor}
+        ios_backgroundColor={glassColor}
       />
     </View>
   );
@@ -107,20 +101,14 @@ function ActionRow({
   onPress: () => void;
   isLast?: boolean;
   destructive?: boolean;
-  textColor?: string;
-  textMutedColor?: string;
-  dividerColor?: string;
-  errorColor?: string;
+  textColor: string;
+  textMutedColor: string;
+  dividerColor: string;
+  errorColor: string;
 }) {
-  const t = useThemeContext();
-  const finalTextColor = textColor || t.colors.text;
-  const finalTextMutedColor = textMutedColor || t.colors.textMuted;
-  const finalDividerColor = dividerColor || t.colors.divider;
-  const finalErrorColor = errorColor || t.colors.error;
-  
   return (
     <TouchableOpacity 
-      style={[styles.settingRow, isLast && styles.settingRowLast, { borderBottomColor: finalDividerColor }]} 
+      style={[styles.settingRow, isLast && styles.settingRowLast, { borderBottomColor: dividerColor }]} 
       onPress={onPress}
       activeOpacity={0.7}
     >
@@ -128,23 +116,35 @@ function ActionRow({
         <Ionicons name={icon as any} size={18} color={iconColor} />
       </View>
       <View style={styles.settingContent}>
-        <Text style={[styles.settingLabel, { color: finalTextColor }, destructive && { color: finalErrorColor }]}>{label}</Text>
+        <Text style={{ color: destructive ? errorColor : textColor, fontSize: 14, fontWeight: '500' }}>{label}</Text>
       </View>
       {badge && (
-        <View style={[styles.badgeContainer, { backgroundColor: finalErrorColor }]}>
+        <View style={[styles.badgeContainer, { backgroundColor: errorColor }]}>
           <Text style={styles.badgeText}>{badge}</Text>
         </View>
       )}
-      <Ionicons name="chevron-forward" size={16} color={finalTextMutedColor} />
+      <Ionicons name="chevron-forward" size={16} color={textMutedColor} />
     </TouchableOpacity>
   );
 }
 
 export default function SettingsScreen() {
   const router = useRouter();
-  const t = useTheme();
+  // Get themeMode directly to ensure re-render when it changes
+  const themeMode = useThemeStore((s) => s.themeMode);
+  const activePresetId = useThemeStore((s) => s.activePresetId);
+  const setPreset = useThemeStore((s) => s.setPreset);
+  const setThemeMode = useThemeStore((s) => s.setThemeMode);
+  
+  // Build theme directly from current state
+  const t = React.useMemo(() => {
+    const preset = THEME_PRESETS.find(p => p.id === activePresetId) || THEME_PRESETS[0];
+    const colors = themeMode === 'light' ? lightColors : darkColors;
+    console.log('[Settings] Building theme for mode:', themeMode, 'text color:', colors.text);
+    return { colors: { ...colors, accent: preset.accent, accentDark: preset.accentDark, success: preset.success, warning: preset.warning } };
+  }, [themeMode, activePresetId]);
+  
   const { user, updateProfile, logout } = useAuthStore();
-  const { activePresetId, setPreset, themeMode, setThemeMode } = useThemeStore();
   const { isEnabled: passcodeEnabled, enablePasscode, disablePasscode, verifyPasscode, loadPasscodeState } = usePasscodeStore();
   const { status: subStatus, purchaseSubscription, restorePurchase, loadSubscriptionState } = useSubscriptionStore();
   const [settings, setSettings] = useState<NotificationSettings>({
@@ -397,6 +397,10 @@ export default function SettingsScreen() {
                   iconColor={t.colors.accent}
                   label="Request Permissions"
                   onPress={handleRequestPermissions}
+                  textColor={t.colors.text}
+                  textMutedColor={t.colors.textMuted}
+                  dividerColor={t.colors.divider}
+                  errorColor={t.colors.error}
                 />
                 <ActionRow
                   icon="trash"
@@ -405,6 +409,10 @@ export default function SettingsScreen() {
                   badge={scheduledCount > 0 ? String(scheduledCount) : undefined}
                   onPress={handleClearNotifications}
                   isLast
+                  textColor={t.colors.text}
+                  textMutedColor={t.colors.textMuted}
+                  dividerColor={t.colors.divider}
+                  errorColor={t.colors.error}
                 />
               </View>
             )}
@@ -525,6 +533,10 @@ export default function SettingsScreen() {
                   iconColor={t.colors.accent}
                   label="Widget Reminders"
                   onPress={() => router.push('/widget-reminders' as any)}
+                  textColor={t.colors.text}
+                  textMutedColor={t.colors.textMuted}
+                  dividerColor={t.colors.divider}
+                  errorColor={t.colors.error}
                 />
                 <View style={styles.widgetPromo}>
                   <Ionicons name="sparkles" size={16} color={t.colors.accent} />
@@ -605,6 +617,10 @@ export default function SettingsScreen() {
                 iconColor={t.colors.error}
                 label={Platform.OS === 'ios' ? 'Apple Health' : 'Health Connect'}
                 onPress={() => router.push('/health-integration' as any)}
+                textColor={t.colors.text}
+                textMutedColor={t.colors.textMuted}
+                dividerColor={t.colors.divider}
+                errorColor={t.colors.error}
               />
               <ActionRow
                 icon="calendar"
@@ -612,6 +628,10 @@ export default function SettingsScreen() {
                 label="Weekly Progress Summary"
                 onPress={() => router.push('/health-integration' as any)}
                 isLast
+                textColor={t.colors.text}
+                textMutedColor={t.colors.textMuted}
+                dividerColor={t.colors.divider}
+                errorColor={t.colors.error}
               />
             </View>
           </View>
@@ -767,6 +787,10 @@ export default function SettingsScreen() {
                 onPress={handleDeleteAccount}
                 isLast
                 destructive
+                textColor={t.colors.text}
+                textMutedColor={t.colors.textMuted}
+                dividerColor={t.colors.divider}
+                errorColor={t.colors.error}
               />
             </View>
           </View>
