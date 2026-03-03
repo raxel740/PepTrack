@@ -7,7 +7,7 @@ import requests
 import os
 import uuid
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://peptide-social-v1.preview.emergentagent.com')
+BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://dose-calc-demo.preview.emergentagent.com')
 
 class TestPushTokenEndpoints:
     """Push notification token endpoint tests"""

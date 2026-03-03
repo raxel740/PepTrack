@@ -34,7 +34,7 @@ export default function ResourcesScreen() {
     {
       id: 'legitimate',
       title: 'Finding Legitimate Suppliers',
-      icon: 'checkmark-shield',
+      icon: 'shield-checkmark' as any,
       iconColor: theme.colors.success,
       content: (
         <View style={styles.contentContainer}>

@@ -109,7 +109,7 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
 - **P3**: Frontend protocol/index.tsx decomposition
 
 ## Expo Go Connection
-- **URL**: `https://peptide-social-v1.preview.emergentagent.com`
+- **URL**: `https://dose-calc-demo.preview.emergentagent.com`
 - **Expo Token**: Configured for account `axelzammit`
 - **Method**: Open Expo Go -> Enter URL manually -> paste the URL above
 - **Fix**: Set `EXPO_PACKAGER_PROXY_URL` to rewrite Metro bundle URLs to public domain (no port), bypassing ngrok entirely

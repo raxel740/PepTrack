@@ -13,6 +13,7 @@ interface AuthState {
   checkAuth: () => Promise<void>;
   updateProfile: (updates: Partial<User>) => Promise<void>;
   setUser: (user: User) => void;
+  setToken: (token: string) => Promise<void>;
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({
@@ -56,6 +57,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
   
   setUser: (user: User) => {
-    set({ user });
+    set({ user, isAuthenticated: true });
+  },
+
+  setToken: async (token: string) => {
+    const AsyncStorage = (await import('@react-native-async-storage/async-storage')).default;
+    await AsyncStorage.setItem('auth_token', token);
   },
 }));

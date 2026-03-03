@@ -10,7 +10,7 @@
     "newArchEnabled": true,
     "owner": "axelzammit",
     "updates": {
-      "url": "https://peptide-social-v1.preview.emergentagent.com"
+      "url": "https://dose-calc-demo.preview.emergentagent.com"
     },
     "runtimeVersion": {
       "policy": "sdkVersion"

@@ -488,6 +488,44 @@ export default function SettingsScreen() {
             </View>
           )}
 
+          {/* TRACKING SECTION */}
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <View style={styles.sectionIcon}>
+                <Ionicons name="locate" size={14} color="#4CAF50" />
+              </View>
+              <Text style={styles.sectionTitle}>TRACKING</Text>
+            </View>
+            
+            <View style={styles.glassCard}>
+              <ActionRow
+                icon="body"
+                iconColor="#4CAF50"
+                label="Injection Sites"
+                onPress={() => router.push('/injection-sites' as any)}
+              />
+              <ActionRow
+                icon="warning"
+                iconColor="#FF9800"
+                label="Side Effects Logger"
+                onPress={() => router.push('/side-effects' as any)}
+              />
+              <ActionRow
+                icon="flask"
+                iconColor="#9C27B0"
+                label="Blood Work Tracker"
+                onPress={() => router.push('/bloodwork' as any)}
+              />
+              <ActionRow
+                icon="images"
+                iconColor={t.colors.accent}
+                label="Progress Photos"
+                onPress={() => router.push('/progress-photos' as any)}
+                isLast
+              />
+            </View>
+          </View>
+
           {/* HEALTH & FITNESS SECTION */}
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
@@ -889,6 +927,11 @@ const styles = StyleSheet.create({
     color: theme.colors.textMuted,
     fontSize: 14,
     fontWeight: '500',
+  },
+  settingDescription: {
+    color: theme.colors.textMuted,
+    fontSize: 11,
+    marginTop: 2,
   },
 
   // Preference Rows

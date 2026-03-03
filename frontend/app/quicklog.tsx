@@ -67,7 +67,7 @@ export default function QuickLogScreen() {
           {logged ? (
             <Ionicons name="checkmark-circle" size={80} color={theme.colors.success} />
           ) : (
-            <Ionicons name="syringe" size={80} color={theme.colors.accent} />
+            <Ionicons name={"syringe" as any} size={80} color={theme.colors.accent} />
           )}
         </View>
 

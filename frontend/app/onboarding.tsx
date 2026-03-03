@@ -16,7 +16,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { theme, useTheme } from '../src/utils/theme';
 import { useAuthStore } from '../src/store/authStore';
 import { useSubscriptionStore } from '../src/store/subscriptionStore';
-import { peptidesAPI, authAPI } from '../src/services/api';
+import { peptidesAPI, authAPI, onboardingAPI } from '../src/services/api';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const ONBOARDING_COMPLETE_KEY = 'peptrack_onboarding_complete';
@@ -69,7 +69,7 @@ export default function OnboardingScreen() {
 
   const handleComplete = async () => {
     try {
-      await authAPI.completeOnboarding({ selected_peptides: selectedPeptides, interested_peptides: interestedPeptides });
+      await onboardingAPI.save({ selected_peptides: selectedPeptides, interested_peptides: interestedPeptides });
       await AsyncStorage.setItem(ONBOARDING_COMPLETE_KEY, 'true');
     } catch {}
     router.replace('/(tabs)');

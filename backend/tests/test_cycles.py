@@ -5,7 +5,7 @@ import pytest
 import requests
 import os
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://peptide-social-v1.preview.emergentagent.com')
+BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://dose-calc-demo.preview.emergentagent.com')
 
 class TestCyclesAPI:
     """Cycle Builder endpoint tests"""
