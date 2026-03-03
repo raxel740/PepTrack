@@ -15,12 +15,13 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, Link } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { theme } from '../../src/utils/theme';
+import { theme, useTheme } from '../../src/utils/theme';
 import { useAuthStore } from '../../src/store/authStore';
 
 const LOGO_URL = 'https://customer-assets.emergentagent.com/job_5383b000-ec7f-413b-8926-a526d4a07be7/artifacts/4dxmw59n_PepTrackLogo3.png';
 
 export default function RegisterScreen() {
+  const t = useTheme();
   const router = useRouter();
   const { register } = useAuthStore();
   const [displayName, setDisplayName] = useState('');
@@ -61,7 +62,7 @@ export default function RegisterScreen() {
   };
   
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: t.colors.background }]}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.flex}

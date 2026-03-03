@@ -10,16 +10,16 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: t.colors.accent,
-        tabBarInactiveTintColor: theme.colors.textSecondary,
+        tabBarInactiveTintColor: t.colors.textSecondary,
         tabBarStyle: {
-          backgroundColor: theme.colors.background,
-          borderTopColor: theme.colors.border,
+          backgroundColor: t.colors.background,
+          borderTopColor: t.colors.border,
           paddingBottom: 5,
           paddingTop: 5,
           height: 60,
         },
-        headerStyle: { backgroundColor: theme.colors.background },
-        headerTintColor: theme.colors.text,
+        headerStyle: { backgroundColor: t.colors.background },
+        headerTintColor: t.colors.text,
         headerTitleStyle: { fontWeight: '600' },
       }}
     >

@@ -86,6 +86,13 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
   - Helper text on custom concentration ("Leave blank to use calculated value")
   - Quick dose chips with "Common:" label
   - All calculation logic preserved identically
+- **Dark/Light Theme Toggle**: Added theme mode support across the entire app
+  - Theme store (`themeStore.ts`) now includes `themeMode` state ('dark' | 'light') with AsyncStorage persistence
+  - Light color palette defined in `theme.ts` with appropriate background, card, glass, text, and accent colors
+  - `useTheme()` hook returns mode-aware colors
+  - Theme toggle UI added to Settings > Appearance (Dark/Light buttons with moon/sun icons)
+  - Dynamic background applied to: root layout, tab bar, all tab screens, auth screens, settings
+  - StatusBar style toggles between light/dark based on theme mode
 
 ### Testing Summary
 - Iteration 12-13: 100% (tracking, insights, refactor)

@@ -336,7 +336,7 @@ export default function InventoryScreen() {
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.container} edges={['top']}>
+      <SafeAreaView style={[styles.container, { backgroundColor: t.colors.background }]} edges={['top']}>
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={t.colors.accent} />
         </View>
@@ -345,7 +345,7 @@ export default function InventoryScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={[styles.container, { backgroundColor: t.colors.background }]} edges={['top']}>
       {/* Tab Switcher */}
       <View style={styles.tabRow}>
         {(['vials', 'stacks', 'costs'] as const).map((tab) => (

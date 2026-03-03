@@ -121,7 +121,7 @@ export default function ProtocolScreen() {
   };
 
   return (
-    <SafeAreaView style={s.container} edges={['top']}>
+    <SafeAreaView style={[s.container, { backgroundColor: t.colors.background }]} edges={['top']}>
       {/* Sharp glass sub-tabs */}
       <View style={s.subTabBar}>
         {(['protocols', 'cycles'] as SubTab[]).map(tab => (

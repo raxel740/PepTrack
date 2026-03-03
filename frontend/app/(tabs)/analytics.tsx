@@ -322,8 +322,8 @@ export default function AnalyticsScreen() {
   ];
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      <View style={styles.header}>
+    <SafeAreaView style={[styles.container, { backgroundColor: t.colors.background }]}>
+      <View style={[styles.header, { backgroundColor: t.colors.background }]}>
         <Text style={styles.title}>Analytics</Text>
         <View style={styles.headerActions}>
           <TouchableOpacity

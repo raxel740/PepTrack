@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+export type ThemeMode = 'dark' | 'light';
+
 export interface ThemePreset {
   id: string;
   name: string;
@@ -23,13 +25,16 @@ export const THEME_PRESETS: ThemePreset[] = [
 
 interface ThemeState {
   activePresetId: string;
+  themeMode: ThemeMode;
   getPreset: () => ThemePreset;
   setPreset: (id: string) => void;
+  setThemeMode: (mode: ThemeMode) => void;
   loadPreset: () => Promise<void>;
 }
 
 export const useThemeStore = create<ThemeState>((set, get) => ({
   activePresetId: 'peptrack',
+  themeMode: 'dark',
 
   getPreset: () => {
     return THEME_PRESETS.find(p => p.id === get().activePresetId) || THEME_PRESETS[0];
@@ -40,10 +45,19 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
     AsyncStorage.setItem('theme_preset', id);
   },
 
+  setThemeMode: (mode: ThemeMode) => {
+    set({ themeMode: mode });
+    AsyncStorage.setItem('theme_mode', mode);
+  },
+
   loadPreset: async () => {
     const stored = await AsyncStorage.getItem('theme_preset');
     if (stored && THEME_PRESETS.some(p => p.id === stored)) {
       set({ activePresetId: stored });
+    }
+    const mode = await AsyncStorage.getItem('theme_mode');
+    if (mode === 'dark' || mode === 'light') {
+      set({ themeMode: mode });
     }
   },
 }));

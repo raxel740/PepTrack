@@ -161,7 +161,7 @@ export default function RootLayout() {
 
   if (isLoading) {
     return (
-      <View style={styles.loading}>
+      <View style={[styles.loading, { backgroundColor: t.colors.background }]}>
         <ActivityIndicator size="large" color={theme.colors.accent} />
       </View>
     );
@@ -170,7 +170,7 @@ export default function RootLayout() {
   // Show lock screen overlay when passcode is enabled and app is locked
   if (isLoaded && isLocked && isAuthenticated) {
     return (
-      <View style={styles.lockOverlay} data-testid="passcode-lock-screen">
+      <View style={[styles.lockOverlay, { backgroundColor: t.colors.background }]} data-testid="passcode-lock-screen">
         <StatusBar style="light" />
         <PasscodePad
           mode="unlock"
@@ -191,13 +191,13 @@ export default function RootLayout() {
 
   return (
     <>
-      <StatusBar style="light" />
+      <StatusBar style={t.colors.background === '#050508' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: theme.colors.background },
-          headerTintColor: theme.colors.text,
+          headerStyle: { backgroundColor: t.colors.background },
+          headerTintColor: t.colors.text,
           headerTitleStyle: { fontWeight: '600' },
-          contentStyle: { backgroundColor: theme.colors.background },
+          contentStyle: { backgroundColor: t.colors.background },
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -229,12 +229,10 @@ export default function RootLayout() {
 const styles = StyleSheet.create({
   loading: {
     flex: 1,
-    backgroundColor: theme.colors.background,
     justifyContent: 'center',
     alignItems: 'center',
   },
   lockOverlay: {
     flex: 1,
-    backgroundColor: theme.colors.background,
   },
 });

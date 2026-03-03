@@ -116,7 +116,7 @@ export default function SettingsScreen() {
   const router = useRouter();
   const t = useTheme();
   const { user, updateProfile, logout } = useAuthStore();
-  const { activePresetId, setPreset } = useThemeStore();
+  const { activePresetId, setPreset, themeMode, setThemeMode } = useThemeStore();
   const { isEnabled: passcodeEnabled, enablePasscode, disablePasscode, verifyPasscode, loadPasscodeState } = usePasscodeStore();
   const { status: subStatus, purchaseSubscription, restorePurchase, loadSubscriptionState } = useSubscriptionStore();
   const [settings, setSettings] = useState<NotificationSettings>({
@@ -278,16 +278,16 @@ export default function SettingsScreen() {
   const currentPreset = THEME_PRESETS.find(p => p.id === activePresetId) || THEME_PRESETS[0];
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={[styles.container, { backgroundColor: t.colors.background }]} edges={['top']}>
       <Animated.View style={[styles.animatedContainer, { opacity: fadeAnim }]}>
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} hitSlop={12}>
-            <Ionicons name="chevron-back" size={24} color={theme.colors.text} />
+            <Ionicons name="chevron-back" size={24} color={t.colors.text} />
           </TouchableOpacity>
           <View style={styles.headerCenter}>
-            <Text style={styles.headerTitle}>Settings</Text>
-            <Text style={styles.headerSubtitle}>Customize your experience</Text>
+            <Text style={[styles.headerTitle, { color: t.colors.text }]}>Settings</Text>
+            <Text style={[styles.headerSubtitle, { color: t.colors.textMuted }]}>Customize your experience</Text>
           </View>
           <View style={{ width: 40 }} />
         </View>
@@ -524,7 +524,31 @@ export default function SettingsScreen() {
             </View>
 
             <View style={styles.glassCard}>
-              <Text style={styles.inlineLabel}>Accent Color</Text>
+              <Text style={[styles.inlineLabel, { color: t.colors.textSecondary }]}>Theme</Text>
+              <View style={styles.modeRow}>
+                {([
+                  { id: 'dark' as const, icon: 'moon', label: 'Dark' },
+                  { id: 'light' as const, icon: 'sunny', label: 'Light' },
+                ] as const).map((opt) => {
+                  const active = themeMode === opt.id;
+                  return (
+                    <TouchableOpacity
+                      key={opt.id}
+                      style={[styles.modeOption, active && { backgroundColor: t.colors.accent, borderColor: t.colors.accent }]}
+                      onPress={() => setThemeMode(opt.id)}
+                      activeOpacity={0.7}
+                      data-testid={`theme-mode-${opt.id}`}
+                    >
+                      <Ionicons name={opt.icon as any} size={18} color={active ? '#000' : t.colors.textMuted} />
+                      <Text style={[styles.modeLabel, active && { color: '#000', fontWeight: '700' }]}>{opt.label}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              <View style={{ height: 1, backgroundColor: t.colors.divider, marginVertical: 16 }} />
+
+              <Text style={[styles.inlineLabel, { color: t.colors.textSecondary }]}>Accent Color</Text>
               <View style={styles.colorGrid}>
                 {THEME_PRESETS.map((preset) => {
                   const isActive = activePresetId === preset.id;
@@ -843,6 +867,28 @@ const styles = StyleSheet.create({
     fontSize: 9,
     textAlign: 'center',
     letterSpacing: 0.3,
+  },
+  modeRow: {
+    flexDirection: 'row',
+    gap: 10,
+    paddingHorizontal: 14,
+  },
+  modeOption: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 12,
+    backgroundColor: theme.colors.glass,
+    borderWidth: 1,
+    borderColor: theme.colors.glassBorder,
+    borderRadius: 12,
+  },
+  modeLabel: {
+    color: theme.colors.textMuted,
+    fontSize: 14,
+    fontWeight: '500',
   },
 
   // Preference Rows
