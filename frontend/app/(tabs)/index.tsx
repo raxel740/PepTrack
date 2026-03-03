@@ -35,7 +35,7 @@ function parseQuickDoses(range: string): number[] {
   if (min === max) return [min];
   const mid = Math.round((min + max) / 2);
   if (max - min <= min * 0.2) return [min, max];
-  return [min, mid, max];
+  return [...new Set([min, mid, max])];
 }
 
 export default function CalculatorScreen() {
