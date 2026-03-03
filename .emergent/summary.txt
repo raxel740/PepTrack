@@ -1,192 +1,173 @@
 <analysis>**original_problem_statement**: Build a cross-platform mobile app and web app called PepTrack — a peptide reconstitution and dosage calculator with built-in social accountability features.
 
+The user's most recent request is to perform a fresh remake of the entire code, starting with the most important tasks first. The primary goal is to clean up the code to resolve persistent issues with building the app for the iOS App Store via the Emergent platform. The user wants to keep every single feature and UI component.
+
 **PRODUCT REQUIREMENTS**:
 - **Core Calculator**: Reconstitution and Dosage calculators with a visual syringe diagram and a peptide selector dropdown.
 - **Dose Tracking & Scheduling**: Personal protocols, calendar view, dose logging, streaks, and configurable push notification reminders.
 - **Analytics**: A dedicated tab with dose history charts, adherence stats, and shareable progress cards.
 - **Social & Accountability**: Friends system with privacy controls, activity feed, Motivate button, and an optional leaderboard.
 - **User Onboarding**: A questionnaire for new users to pre-select their peptides of interest.
-- **User Profile & Settings**: Profile with stats (streak, total doses), profile picture, bio, theme switcher, and comprehensive privacy controls.
-- **Peptide Database**: Info cards for various peptides and a community request feature with duplicate detection.
+- **User Profile & Settings**: Profile with stats, profile picture, bio, theme switcher, and privacy controls.
+- **Peptide Database**: Info cards for various peptides and a community request feature.
+- **Injection Site Rotation Tracker**: A fully functional UI to track and log injection sites, with recommendations for the next site.
+- **Themes**: Functional dark and light theme options.
 - **Tech Stack**: Expo for mobile/web, FastAPI backend, MongoDB database.
-- **Design**: Dark theme with a clean, modern, minimal UI and customizable accent colors.
-- **New Features Requested**:
-    - iOS Home/Lock Screen Widgets with countdown timers and quick-logging.
-    - Apple Health/Google Fit Integration.
-    - Weekly Progress Summary Notifications.
-    - Photo Capture in dose logging flow.
-    - Stacking Presets Frontend UI.
-    - Progress Photos Gallery.
-    - Injection Site Rotation Tracker.
-    - Side Effects Logger.
-    - Blood Work Tracker.
-    - AI-Powered Insights.
-    - In-app monthly subscription (.99 USD via Apple Pay).
-    - Revamped user onboarding guide.
-    - Passcode/Face ID lock screen.
-    - Functional compound category filters.
-    - Removal of automatic keyboard focus on input fields.
-    - Versatile widgets (e.g., adherence chart) on both home and lock screens.
-    - Dark and light theme options.
+- **Goal**: Clean up the entire codebase to enable a successful iOS App Store deployment from the Emergent platform.
 
 **User's preferred language**: English
 
 **what currently exists?**
-The application is a mature full-stack solution with a React Native/Expo frontend and a FastAPI/MongoDB backend. In this session, the agent focused heavily on UI/UX enhancements and resolving critical deployment blockers.
+The application is a full-stack solution with a React Native/Expo frontend and a FastAPI/MongoDB backend. In this session, the agent successfully implemented a full-featured Injection Sites tracker and resolved a complex, app-wide bug preventing the light theme from displaying text correctly.
 
-Key accomplishments include:
-- **UI/UX Polish**:
-    - Implemented app-wide rounded corners on containers for a modern look.
-    - Completely redesigned the calculator UI with a step-by-step card layout for improved usability and clarity.
-    - Added a full-featured dark/light theme switcher in the settings, with theme state managed by Zustand.
-    - Removed colored background tints from setting icons for a cleaner appearance.
-- **Bug & Deployment Fixes**:
-    - Resolved a duplicate key error in the calculator's quick dose mapping.
-    - Systematically addressed a series of EAS (Expo Application Services) build failures by:
-        - Removing the widget target from the iOS build configuration () which was causing a credentials error.
-        - Correcting non-square image assets (, ) that failed schema validation.
-        - Adding a  field to  to fix a duplicate native module dependency ().
-        - Fixing numerous TypeScript errors that could have contributed to build failures.
-        - Correcting auth redirect logic to be environment-aware.
+Following this, the user requested a comprehensive code cleanup to address underlying issues preventing successful iOS deployment. The agent started this process by analyzing the codebase and beginning the frontend cleanup phase, but this work is still in its early stages.
 
 **Last working item**:
-- **Last item agent was working**: Fixing a cascade of Expo Application Services (EAS) build failures that were preventing the app from being deployed. The user triggered the deployment agent multiple times, and the agent applied several code-level fixes in response to the build logs.
+- **Last item agent was working**: The agent was in the initial stages of a comprehensive code cleanup requested by the user. Specifically, it was fixing TypeScript errors in  after having corrected theme-related issues in other files.
 - **Status**: IN PROGRESS
 - **Agent Testing Done**: N
-- **Which testing method agent to use?**: The user needs to invoke the  again to verify if the latest batch of fixes (TypeScript errors, icon issues, dependency resolutions) have resolved the build failures.
+- **Which testing method agent to use?**: After the cleanup is complete, the  should be used to perform full regression testing on both frontend and backend to ensure no functionality was broken.
 - **User Testing Done**: N
 
 **All Pending/In progress Issue list**:
 - **Issue 1: EAS Deployment Failures (P0)**
-    - **Description**: The EAS build process for creating an iOS IPA is failing. The agent has attempted multiple fixes based on error logs from the deployment agent. The root causes have included missing credentials for widget targets, non-square icon assets, duplicate native dependencies, and TypeScript errors.
-    - **Status**: IN PROGRESS
-    - **Next debug checklist**:
-        1.  Instruct the user to run the  again.
-        2.  Carefully analyze the new build logs for any remaining errors. The previous errors have been addressed, but a new one may surface.
-        3.  If it fails again, the most likely culprits are dependency mismatches or further configuration issues in  or .
-    - **Why fix this issue and what will be achieved with the fix?**: Resolving this is critical for creating a deployable build of the application for testing (e.g., on TestFlight) and production.
+    - **Description**: This is the overarching issue from the previous session that prompted the user to request a code cleanup. The EAS build process for iOS is failing. While the agent has not run the deployment agent in this session, the cleanup task is the chosen strategy to resolve this. The root causes are likely a combination of TypeScript errors, dependency conflicts, and misconfigurations in  or .
+    - **Status**: IN PROGRESS (being addressed by the code cleanup task)
+    - **Is recurring issue?**: Y
+    - **Should Test frontend/backend/both after fix?**: Both, followed by a call to the .
 
 - **Issue 2: AI-Powered Insights Activation (P1)**
-    - **Description**: The backend integration with GPT-5.2 is complete, but it currently falls back to a rule-based system because the user's Emergent LLM key lacks balance.
+    - **Description**: The backend integration with GPT-5.2 is complete but falls back to a rule-based system because the user's Emergent LLM key lacks balance.
     - **Status**: BLOCKED
-    - **Blocked on other issue**: User action required. The user needs to add balance to their Emergent LLM Key via their Emergent Profile.
+    - **Blocked on other issue**: User action required. The user needs to add balance to their Emergent LLM Key.
 
 **In progress Task List**:
-There are no partially completed feature tasks; the main in-progress item is the deployment issue.
+- **Task 1: Comprehensive Code Cleanup (P0)**
+    - **Description**: A user-requested task to refactor and clean the entire codebase to resolve deployment blockers.
+    - **Where to resume**: Continue fixing the TypeScript errors in . The agent had identified that the types for  and notification scheduling had changed and was in the process of updating the function signatures and calls.
+    - **What will be achieved with this?**: A cleaner, more stable codebase with no TypeScript or linting errors, which should resolve the iOS deployment failures.
+    - **Status**: IN PROGRESS
+    - **Should Test frontend/backend/both after fix?**: Both
 
 **Upcoming and Future Tasks**
 - **Upcoming Tasks**:
-    - **P0: Verify EAS Build Success**: Confirm that the deployment agent can now successfully build the app.
-    - **P1: User Verification of Expo Go Tunnel Fix**: The user was never asked to confirm the ngrok tunnel fix from the previous session. This should be verified so they can test on their device.
-    - **P2: Test & Verify Versatile Widgets**: The SwiftUI code for enhanced widgets is written but untested. This requires a successful EAS build and deployment to a physical iOS device.
-    - **P3: Test Subscription Flow via TestFlight**: The Apple IAP flow is currently mocked. A successful build needs to be deployed to TestFlight to test the real purchase and restore flow.
-
+    - **P0: Complete Frontend Cleanup**: Systematically go through the  directory, fix all remaining TypeScript and linting errors, remove unused code, and ensure all components correctly use the dynamic theme.
+    - **P1: Fix Deployment Configurations**: Review and correct , , and ensure all icon/asset files meet the required specifications. This was a source of failure in the previous session.
+    - **P2: Full Regression Testing**: After the cleanup, run the  to verify all application features (Calculator, Profile, Settings, Injection Tracker, etc.) are working correctly.
+    - **P3: Attempt iOS Deployment**: Instruct the user to run the  to see if the cleanup has resolved the build failures.
 - **Future Tasks**:
     - **P2: Full Implementation of Scaffolded Features**: The tracking screens (HealthKit, Photo Gallery, etc.) are accessible but the underlying services (, ) are still scaffolds and require full implementation.
-    - **P3: Backend Route Refactoring**: Continue refactoring  by extracting API routes into separate modules (e.g., , ).
-    - **P3: App Store Deployment**: Once all features are stable and tested, begin the process of deploying the app to the Apple App Store and Google Play Store.
+    - **P3: Backend Route Refactoring**: The agent correctly identified that refactoring the monolithic  is high-risk. This should be done after the app is stable and deployable, by extracting API routes into a  directory.
 
 **Completed work in this session**
-- **UI: App-wide Rounded Containers**: Applied  to major UI containers across the application.
-- **UI: Calculator Redesign**: Rebuilt the calculator screen with a cleaner, step-based card layout. Validated with the testing agent (100% pass rate).
-- **UI: Dark/Light Theme**: Implemented a theme switcher in settings, created light/dark color palettes, and updated all major screens to be theme-reactive.
-- **UI: Settings Cleanup**: Removed colored background tints from setting screen icons.
-- **Bug Fix: Duplicate Key Error**: Fixed a React error () in the calculator's quick dose list by deduplicating the array.
-- **Deployment Fixes**:
-    - **Widget Target**: Removed the  plugin from  to prevent the widget extension from being included in the build, which was causing a signing credential error.
-    - **Asset Validation**: Resized non-square icons (, ) from 512x513 to 512x512 and created a missing .
-    - **Dependency Resolution**: Added a  field to  to force a single version of , resolving a duplicate native module warning.
-    - **TypeScript Errors**: Corrected multiple TS errors related to missing style definitions, incorrect store types, and mismatched function calls.
-    - **Auth URLs**: Fixed hardcoded URLs in the auth flow to be environment-aware.
+- **Feature: Injection Site Tracker**:
+    - Implemented a complete UI for tracking injection sites in .
+    - Features include body area tabs, site status legends (Ready, Resting, Recent), a Best choice recommendation, and modals for logging injections and adding custom sites.
+    - Added navigation links from the Profile and Settings pages.
+    - Verified with the  (100% pass rate).
+- **Bug Fix: Light Theme Text Visibility**:
+    - Resolved a complex, app-wide bug where text became unreadable in light mode.
+    - The fix involved creating a  helper to use  for web persistence, fixing a race condition on app load, and refactoring  to use  to correctly propagate theme changes to child components.
+    - Corrected numerous files where a faulty  command had broken  definitions.
+- **PRD Update**: Updated  to reflect the completion of the Injection Site Tracker.
 
 **Earlier issues found/mentioned but not fixed**
-- None. All issues raised in this session were addressed.
+- None. The agent addressed all issues raised during this session before the user requested the full code cleanup.
 
 **Known issue recurrence from previous fork**
-- None.
+- **Issue**: EAS Deployment Failures.
+- **Recurrence count**: This issue persisted from the last fork and is the primary reason for the current code cleanup task.
+- **Status**: IN PROGRESS
 
 **Code Architecture**
-resolutions
+
 
 **Key Technical Concepts**
-- **Frontend**: React Native, Expo, Expo Router, TypeScript
-- **State Management**: Zustand (for auth, passcode, subscription, and now theme state)
+- **Frontend**: React Native, Expo, TypeScript, Zustand
 - **Backend**: Python, FastAPI
-- **Database**: MongoDB with  ODM
-- **Deployment**: Expo Application Services (EAS) for builds.
+- **Database**: MongoDB
+- **Theming**: A dynamic dark/light theme system managed by Zustand, with persistence handled by a custom  wrapper for web.
+- **State Management**: Zustand is used for auth, theme, and other global state. The session involved complex debugging related to how Zustand selectors and component re-renders interact.
 
 **key DB schema**
 - No changes made in this session.
 
 **changes in tech stack**
-- Added  to  to manage dependency conflicts.
+- A custom storage helper () was created to abstract  and  for cross-platform theme persistence.
 
 **All files of reference**
-- **Frontend Config**: , , , , 
-- **Frontend Theme**: , 
-- **Frontend Screens**: , , , , , and nearly all other screens in  to apply theme-aware styles.
-- **Frontend State**: 
-- **Frontend Services**: 
+- **Core of Current Task**: 
+- **Recently Completed/Fixed**:
+    -  (new feature)
+    -  (major theme fix)
+    -  (theme logic)
+    -  (theme state)
+    -  (new persistence layer)
+    -  (theme fix)
+- **Awaiting Refactor/Cleanup**: 
 
 **Areas that need refactoring**:
-- : Remains a large monolithic file. Extracting API routes into a  directory is the next logical step.
-- : Remains a very large component (>600 lines) that would benefit from decomposition.
+- : Still a large monolithic file. This was deferred to after the deployment is fixed.
+- : Remains a very large component that could be broken down.
 
 **key api endpoints**
-- No new or modified API endpoints in this session.
+- 
+- 
 
 **Critical Info for New Agent**
-- **Deployment is the Top Priority**: The primary task is to get a successful EAS build. The user will trigger the . You must analyze the logs from that and fix any remaining issues. The agent has already fixed a lot of common problems (widgets, assets, dependencies, TS errors), so look for new, more subtle errors.
-- **AI Insights Still Blocked**: The AI feature is coded but inactive due to the user's Emergent LLM Key balance. Inform the user they need to add funds if they wish to enable it.
-- **Mocked & Untested Features**: The subscription and versatile widget features are coded but cannot be fully tested without a successful device build (via EAS). Resolving the deployment blocker is a prerequisite for verifying these features.
+- **Primary Goal**: The user's top priority is to get a clean, working codebase that can be successfully deployed to the iOS App Store. The code cleanup is the strategy for this. Prioritize fixes that directly impact build stability: TypeScript errors, dependency checks, and configuration files (, ).
+- **Resume Cleanup**: Your immediate task is to resume the frontend cleanup by fixing the TypeScript errors in .
+- **Backend Refactor is Deferred**: Do not attempt to refactor  at this time. The agent correctly assessed this as too high-risk until the frontend and deployment are stabilized.
+- **Theme Fix Context**: A major part of the session was spent on a complex theme bug. The solution involved using  in parent components and creating a custom  wrapper. Be aware of this pattern if other theme issues arise.
+- **Deployment Credentials**: The user cannot upload iOS credentials ( files) directly to the platform. After the code is cleaned and tested, the final step will be to help the user export the code to GitHub so they can run the An Expo user account is required to proceed.
+
+Log in to EAS with email or username (exit and run eas login --help to see other login options)
+Input is required, but stdin is not readable. Failed to display prompt: Email or username process locally.
 
 **documents and test reports created in this job**
 -  (Updated)
--  (Last successful test report for the calculator redesign)
+-  (Successful test report for the Injection Sites feature)
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  : User requested to fix the 3rd deployment failure. (In Progress)
-2.  : User requested to fix the 2nd deployment failure. (Completed, led to more fixes)
-3.  : User requested theme switching. (Completed)
-4.  : User requested to fix the 1st deployment failure. (Completed, led to more fixes)
-5.  : User provided a screenshot of a duplicate key runtime error. (Completed)
-6.  : User requested a UI tweak on the settings page. (Completed)
-7.  : User requested a redesign of the calculator screen. (Completed)
-8.  : User finished the border-radius task. (Interrupted by next request)
-9.  : User approved the initial plan from the previous session. (Superseded by UI change requests)
-10. : User requested rounded corners on UI elements. (Completed)
+1.   - User confirmed the plan for a full code cleanup. (In Progress)
+2.   - User clarified their goals for the code cleanup. (Acknowledged)
+3.   - User initiated the code cleanup request. (Acknowledged)
+4.   - User asked about iOS deployment credentials. (Resolved by support agent info)
+5.   - User prompted the agent to continue after it tried to finish prematurely. (Acknowledged)
+6.   - User requested the light theme fix. (Completed)
+7.   - User approved finishing the injection sites task. (Completed)
+8.   - Agent message. (Completed)
+9.   - User requested the injection sites feature. (Completed)
+10.  - User prompt to start the session. (Completed)
 
 **Project Health Check:**
-- **Broken**: EAS Deployment pipeline.
+- **Broken**: EAS Deployment pipeline. This is the main issue the current cleanup task aims to fix.
 - **Mocked**:
-    - **Apple In-App Purchases**: The subscription flow uses mocked data.
-    - **AI Insights**: The LLM integration falls back to a rule-based system due to an inactive Emergent LLM Key.
-    - **Native Widgets**: The SwiftUI code is written but untested and is currently excluded from the build to prevent deployment errors.
+    - Apple In-App Purchases
+    - AI Insights (blocked on user's LLM key balance)
+    - Native Widgets (untested and excluded from build)
+- **In Refactor**: The entire codebase, with a focus on the frontend first.
 
 **3rd Party Integrations**
 - **Emergent-managed Google Auth**
 - 
+-  (Currently being fixed)
 - 
 - 
-- 
-- 
-- 
--  (Unmaintained, flagged by expo-doctor)
--  (scaffolded, causing dependency conflicts)
--  (scaffolded)
 - 
 - : For LLM access. Uses Emergent LLM Key.
-- : For mocking Apple IAP subscriptions.
+- 
 
 **Testing status**
-- **Testing agent used after significant changes**: YES. Used to validate the calculator redesign, with 100% pass rate.
+- **Testing agent used after significant changes**: YES. Used to validate the new Injection Sites feature.
 - **Troubleshoot agent used after agent stuck in loop**: NO.
 - **Test files created**: None.
-- **Known regressions**: None identified.
+- **Known regressions**: None identified, but a full regression test is required after the code cleanup.
 
 **Credentials to test flow:**
-- Use  and  with password .
-- EAS username: .
+- Usernames: , , 
+- Password: 
+- **Note**: The login may require an email format (e.g., ), which was not explicitly stated in the credentials but was discovered during testing.
 
 **What agent forgot to execute**
-The agent correctly prioritized the user's requests. The primary incomplete task is resolving the deployment build failures, which was the final and most complex task undertaken in the session and is still in progress.</analysis>
+- The agent correctly pivoted from a risky backend refactor to a more pragmatic frontend-first cleanup, aligning with the user's primary goal of fixing deployment. No major tasks were forgotten; the current task is simply incomplete.</analysis>

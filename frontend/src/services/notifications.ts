@@ -10,6 +10,8 @@ Notifications.setNotificationHandler({
     shouldShowAlert: true,
     shouldPlaySound: true,
     shouldSetBadge: true,
+    shouldShowBanner: true,
+    shouldShowList: true,
   }),
 });
 
@@ -73,8 +75,9 @@ export async function scheduleDoseReminder(
     // Parse time
     const [hours, minutes] = reminderTime.split(':').map(Number);
     
-    // Calculate trigger
-    const trigger: Notifications.NotificationTriggerInput = {
+    // Calculate trigger - use type assertion for compatibility
+    const trigger = {
+      type: 'daily' as const,
       hour: hours,
       minute: minutes,
       repeats: true,
@@ -88,7 +91,7 @@ export async function scheduleDoseReminder(
         sound: true,
         priority: Notifications.AndroidNotificationPriority.HIGH,
       },
-      trigger,
+      trigger: trigger as any,
       identifier: identifier || `dose_${peptideName}_${reminderTime}`,
     });
 
@@ -119,7 +122,8 @@ export async function scheduleNudgeReminder(
       nudgeHours = 0;
     }
 
-    const trigger: Notifications.NotificationTriggerInput = {
+    const trigger = {
+      type: 'daily' as const,
       hour: nudgeHours,
       minute: nudgeMinutes,
       repeats: true,
@@ -133,7 +137,7 @@ export async function scheduleNudgeReminder(
         sound: true,
         priority: Notifications.AndroidNotificationPriority.HIGH,
       },
-      trigger,
+      trigger: trigger as any,
       identifier: `nudge_${peptideName}_${originalTime}`,
     });
 

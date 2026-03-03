@@ -9,7 +9,7 @@ import json
 import uuid
 
 # Backend URL from environment
-BACKEND_URL = "https://dose-calc-demo.preview.emergentagent.com"
+BACKEND_URL = "https://dose-tracker-v2.preview.emergentagent.com"
 API_BASE = f"{BACKEND_URL}/api"
 
 class Colors:

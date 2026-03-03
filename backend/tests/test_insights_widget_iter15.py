@@ -7,7 +7,7 @@ import requests
 import os
 from datetime import datetime
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://dose-calc-demo.preview.emergentagent.com')
+BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://dose-tracker-v2.preview.emergentagent.com')
 
 class TestInsightsAndWidgetDataIteration15:
     """Test new features: AI Insights (rule-based fallback) and Enhanced Widget Data"""

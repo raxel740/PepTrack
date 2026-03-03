@@ -4,6 +4,7 @@ export const darkColors = {
   background: '#050508',
   backgroundSecondary: '#0A0A0F',
   card: '#0D0D12',
+  cardBg: '#0D0D12',
   cardElevated: '#141419',
   cardHover: '#18181F',
   glass: 'rgba(255,255,255,0.03)',

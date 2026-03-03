@@ -16,7 +16,7 @@ from datetime import datetime
 BASE_URL = os.environ.get('EXPO_PUBLIC_BACKEND_URL', os.environ.get('REACT_APP_BACKEND_URL', '')).rstrip('/')
 if not BASE_URL:
     # Fallback for testing
-    BASE_URL = 'https://dose-calc-demo.preview.emergentagent.com'
+    BASE_URL = 'https://dose-tracker-v2.preview.emergentagent.com'
 
 
 class TestSetup:

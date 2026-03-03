@@ -10,7 +10,7 @@
     "newArchEnabled": true,
     "owner": "axelzammit",
     "updates": {
-      "url": "https://dose-calc-demo.preview.emergentagent.com"
+      "url": "https://dose-tracker-v2.preview.emergentagent.com"
     },
     "runtimeVersion": {
       "policy": "sdkVersion"
