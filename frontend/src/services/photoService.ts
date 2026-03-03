@@ -73,7 +73,7 @@ export async function takePhoto(): Promise<PhotoResult | null> {
     const asset = result.assets[0];
     return {
       uri: asset.uri,
-      base64: asset.base64,
+      base64: asset.base64 ?? undefined,
       width: asset.width,
       height: asset.height,
     };
@@ -109,7 +109,7 @@ export async function pickPhoto(): Promise<PhotoResult | null> {
     const asset = result.assets[0];
     return {
       uri: asset.uri,
-      base64: asset.base64,
+      base64: asset.base64 ?? undefined,
       width: asset.width,
       height: asset.height,
     };

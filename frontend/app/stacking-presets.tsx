@@ -279,6 +279,7 @@ function CreateStackModal({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const t = useTheme();
   const [name, setName] = useState(editingStack?.name || '');
   const [description, setDescription] = useState(editingStack?.description || '');
   const [compounds, setCompounds] = useState<Compound[]>(
@@ -340,10 +341,16 @@ function CreateStackModal({
 
     setSaving(true);
     try {
+      const peptides = compounds.map(c => ({
+        peptide_id: c.peptide_id,
+        peptide_name: c.peptide_name,
+        dose_mcg: c.dose,
+        frequency: 'daily',
+      }));
       const data = {
         name: name.trim(),
         description: description.trim(),
-        compounds,
+        peptides,
       };
 
       if (editingStack) {

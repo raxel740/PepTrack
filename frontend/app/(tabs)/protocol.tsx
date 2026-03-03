@@ -154,6 +154,7 @@ export default function ProtocolScreen() {
 
 // ============ PROTOCOLS LIST ============
 function ProtocolsList({ protocols, loading, onLogDose, router }: any) {
+  const t = useTheme();
   if (loading) return <View style={s.center}><ActivityIndicator size="large" color={t.colors.accent} /></View>;
   return (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={s.listContent} showsVerticalScrollIndicator={false}>
@@ -193,6 +194,7 @@ function ProtocolsList({ protocols, loading, onLogDose, router }: any) {
 // ============ CYCLES LIST + TEMPLATES ============
 function CyclesList({ cycles, loading, onDelete, onView, onCreateNew, onCloneTemplate }: any) {
   const router = useRouter();
+  const t = useTheme();
   if (loading) return <View style={s.center}><ActivityIndicator size="large" color={t.colors.accent} /></View>;
   return (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={s.listContent} showsVerticalScrollIndicator={false}>
@@ -262,6 +264,7 @@ function CyclesList({ cycles, loading, onDelete, onView, onCreateNew, onCloneTem
 
 // ============ CYCLE CREATOR MODAL ============
 function CycleCreatorModal({ visible, onClose, onCreated, template }: { visible: boolean; onClose: () => void; onCreated: () => void; template?: any }) {
+  const t = useTheme();
   const [name, setName] = useState(template?.name || '');
   const [durationWeeks, setDurationWeeks] = useState(String(template?.duration_weeks || 12));
   const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);

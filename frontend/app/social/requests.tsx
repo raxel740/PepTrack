@@ -16,6 +16,7 @@ import { friendsAPI } from '../../src/services/api';
 import { FriendRequest } from '../../src/types';
 
 export default function FriendRequestsScreen() {
+  const t = useTheme();
   const [requests, setRequests] = useState<FriendRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);

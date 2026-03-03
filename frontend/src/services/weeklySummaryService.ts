@@ -130,7 +130,6 @@ export async function scheduleWeeklySummary(
         weekday,
         hour,
         minute,
-        repeats: true,
       },
     });
 

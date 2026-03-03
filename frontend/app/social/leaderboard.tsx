@@ -17,6 +17,7 @@ import { LeaderboardEntry } from '../../src/types';
 type LeaderboardType = 'streak' | 'adherence';
 
 export default function LeaderboardScreen() {
+  const t = useTheme();
   const [selectedType, setSelectedType] = useState<LeaderboardType>('streak');
   const [streakLeaderboard, setStreakLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [adherenceLeaderboard, setAdherenceLeaderboard] = useState<LeaderboardEntry[]>([]);

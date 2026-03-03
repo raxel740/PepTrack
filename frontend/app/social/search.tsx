@@ -23,6 +23,7 @@ interface UserResult {
 }
 
 export default function SearchFriendsScreen() {
+  const t = useTheme();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<UserResult[]>([]);
   const [searching, setSearching] = useState(false);

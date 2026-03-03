@@ -10,7 +10,7 @@
     "newArchEnabled": true,
     "owner": "axelzammit",
     "updates": {
-      "url": "https://dose-tracker-v2.preview.emergentagent.com"
+      "url": "https://u.expo.dev/5cbb75cd-af94-4288-825d-311c0d69418d"
     },
     "runtimeVersion": {
       "policy": "sdkVersion"
@@ -72,7 +72,7 @@
         "expo-splash-screen",
         {
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 200,
+          "imageWidth": 512,
           "resizeMode": "contain",
           "backgroundColor": "#0D0D0D"
         }
