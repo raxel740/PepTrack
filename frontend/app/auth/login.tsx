@@ -58,8 +58,9 @@ export default function LoginScreen() {
   const handleGoogleLogin = async () => {
     setGoogleLoading(true);
     try {
-      const backendUrl = Constants.expoConfig?.extra?.backendUrl || process.env.EXPO_PUBLIC_BACKEND_URL || '';
-      const origin = backendUrl.replace('/api', '').replace(/\/$/, '');
+      const origin = Platform.OS === 'web'
+        ? window.location.origin
+        : (Constants.expoConfig?.extra?.backendUrl || process.env.EXPO_PUBLIC_BACKEND_URL || '').replace('/api', '').replace(/\/$/, '');
       const redirectUrl = `${origin}/auth/callback`;
       const authUrl = `https://auth.emergentagent.com/?redirect=${encodeURIComponent(redirectUrl)}`;
       await Linking.openURL(authUrl);
@@ -74,8 +75,9 @@ export default function LoginScreen() {
   const handleAppleLogin = async () => {
     setAppleLoading(true);
     try {
-      const backendUrl = Constants.expoConfig?.extra?.backendUrl || process.env.EXPO_PUBLIC_BACKEND_URL || '';
-      const origin = backendUrl.replace('/api', '').replace(/\/$/, '');
+      const origin = Platform.OS === 'web'
+        ? window.location.origin
+        : (Constants.expoConfig?.extra?.backendUrl || process.env.EXPO_PUBLIC_BACKEND_URL || '').replace('/api', '').replace(/\/$/, '');
       const redirectUrl = `${origin}/auth/apple-callback`;
       const appleClientId = process.env.EXPO_PUBLIC_APPLE_CLIENT_ID || '';
       

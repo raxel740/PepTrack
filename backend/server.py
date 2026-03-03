@@ -198,8 +198,9 @@ async def google_auth(data: GoogleAuthRequest):
     try:
         # Call Emergent Auth to get user data
         async with httpx.AsyncClient() as client:
+            auth_base = os.environ.get("EMERGENT_AUTH_URL", "https://demobackend.emergentagent.com")
             response = await client.get(
-                "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data",
+                f"{auth_base}/auth/v1/env/oauth/session-data",
                 headers={"X-Session-ID": data.session_id},
                 timeout=10.0
             )
