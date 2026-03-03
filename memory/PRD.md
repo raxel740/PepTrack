@@ -140,6 +140,10 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
   - Resized icon.png and adaptive-icon.png to 1024x1024 RGB (no alpha) for iOS
   - Resized splash-icon.png to 512x512
 - **Zero TypeScript errors** confirmed via `npx tsc --noEmit`
+- **EAS Build Validator**: Created `scripts/validate-eas-build.js` (run via `yarn validate-build`)
+  - 25 automated checks: app.json, eas.json, icons (size/alpha), TypeScript, plugins, entitlements, .env
+  - 4 informational warnings: native-only deps (react-native-health, health-connect, shared-group-preferences) and missing react-native-iap in package.json
+  - Result: READY FOR EAS BUILD
 
 ### Testing Summary (Session 6)
 - Iteration 19: 100% backend (20/20 API tests), 100% frontend (13/13 features verified)
