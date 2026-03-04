@@ -76,6 +76,13 @@
           "resizeMode": "contain",
           "backgroundColor": "#0D0D0D"
         }
+      ],
+      [
+        "react-native-app-clip",
+        {
+          "name": "PepTrack Clip",
+          "groupIdentifier": "group.com.axelzammit.peptrack"
+        }
       ]
     ],
     "experiments": {

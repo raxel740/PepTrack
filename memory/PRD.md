@@ -159,6 +159,7 @@ Build a cross-platform mobile app and web app called "PepTrack" — a peptide re
 - **Hardcoded Color Replacement**: Replaced 350+ hardcoded hex colors (#fff, #555, #aaa etc.) with semantic tokens (c.text, c.textMuted, c.textSecondary)
 - **Light Theme Tokens**: Updated WCAG-failing color tokens for proper contrast ratios (all 5 text tokens now pass AA 4.5:1)
 - **X Button Fix**: Enlarged compound selector close button hit area and made icon color theme-aware
+- **App Clip**: Configured `react-native-app-clip` plugin with lightweight Calculator-only experience (`app/clip.tsx`), 1800x1200 header image generated
 - **Zero TypeScript errors** confirmed
 
 ## Remaining Backlog
