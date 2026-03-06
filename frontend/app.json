@@ -26,8 +26,8 @@
         "NSHealthUpdateUsageDescription": "PepTrack can update your health data with peptide dosing information."
       },
       "entitlements": {
-        "com.apple.security.application-groups": [
-          "group.com.peptrack.app.widget"
+        "com.apple.developer.associated-appclip-app-identifiers": [
+          "$(AppIdentifierPrefix)com.axelzammit.peptrack.Clip"
         ],
         "com.apple.developer.healthkit": true,
         "com.apple.developer.healthkit.access": []
@@ -80,8 +80,7 @@
       [
         "react-native-app-clip",
         {
-          "name": "PepTrack Clip",
-          "groupIdentifier": "group.com.axelzammit.peptrack"
+          "name": "PepTrack Clip"
         }
       ]
     ],
